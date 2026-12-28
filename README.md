@@ -91,3 +91,10 @@ All results below are strictly **`in_silico_only=True`, `experimentally_validate
 | **Real Cross-Scale Fusion** | Real TCGA-BRCA RPPA (`n=458`, 49 proteins, 3 seeds) | CNA `0.0563` · Naive concat `0.1517` · **Gated CV fusion `0.1720`** · mRNA `0.1734`. | [v31/report.md](research/benchmarks/v31/report.md) |
 | **Full-Scale Knowledge Graph** | UniProt + STRING v12 + Ensembl + BiGG `iAB_RBC_283` | **`2,326` nodes / `3,535` provenance-tagged edges** with contradiction detection. | [v31/report.md](research/benchmarks/v31/report.md) |
 | **Google Colab T4 Scale-Up** | Turnkey 16 GB VRAM notebook for `PPI-3`/`PPI-4` | [notebooks/asclepia_colab_t4_scale.ipynb](notebooks/asclepia_colab_t4_scale.ipynb) | — |
+
+### `v3.2.0-ppi3` — Colab T4 Scale-Up (`5,000` Reviewed Human Proteins, `~24.5%` Proteome)
+| Dataset / Split | `InductivePPIHead` ROC-AUC | PR-AUC | Calibrated ECE | `GATPPI` | `Cosine` | Report |
+|---|---:|---:|---:|---:|---:|---|
+| PPI-3 `node_disjoint` (`26,350` functional edges) | **`0.8657 ± 0.0043`** | `0.8681` | **`0.0420`** | `0.6928` | `0.5800` | [ppi3_report.md](research/benchmarks/ppi/ppi3_report.md) |
+| PPI-3 `cluster_disjoint` (`4,721` homology clusters) | **`0.8662 ± 0.0029`** | `0.8661` | **`0.0423`** | `0.6982` | `0.5791` | [ppi3_report.md](research/benchmarks/ppi/ppi3_report.md) |
+| PPI-3 **Physical** (`escore ≥ 0.4`, `13,638` edges) | **`0.8622 ± 0.0071`** | — | **`0.0499`** | — | — | [ppi3_report.md](research/benchmarks/ppi/ppi3_report.md) |

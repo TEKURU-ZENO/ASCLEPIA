@@ -1,0 +1,45 @@
+{
+  "benchmark_id": "ppi3_colab_t4_scale",
+  "generated_at": "2026-12-28T15:38:15.215829+00:00",
+  "git_commit": "8e9c3f66f4100cad6e8b9dae122e71f005c530df",
+  "n_proteins": 5000,
+  "proteome_fraction_approx": 0.2451,
+  "n_functional_edges": 26350,
+  "n_physical_edges_escore04": 13638,
+  "n_homology_clusters": 4721,
+  "dataset_provenance": {
+    "uniprot_sha256": "7a09757647f2c2a40792c412334e1c06c6be87ed52bd68f38ce6e985ef953d1d",
+    "string_sha256": "a0a5538071d78369c61bd8c393c980904142cf2201cdbd4d8187e3fee8097d5c",
+    "esm2_650m_emb_sha256": "442417882ac3af4834a8f9503552a2298bf70f7a00db87e2ebb536989ba3d226",
+    "is_synthetic": false
+  },
+  "functional_results_3seed_degree_matched": {
+    "node_disjoint": {
+      "inductive_head_roc_auc_mean": 0.8657,
+      "inductive_head_roc_auc_std": 0.0043,
+      "inductive_head_pr_auc_mean": 0.8681,
+      "raw_ece_mean": 0.0692,
+      "calibrated_ece_mean": 0.042,
+      "gat_roc_auc_mean": 0.6928,
+      "graphsage_roc_auc_mean": 0.514,
+      "cosine_roc_auc_mean": 0.58
+    },
+    "cluster_disjoint": {
+      "inductive_head_roc_auc_mean": 0.8662,
+      "inductive_head_roc_auc_std": 0.0029,
+      "inductive_head_pr_auc_mean": 0.8661,
+      "raw_ece_mean": 0.0705,
+      "calibrated_ece_mean": 0.0423,
+      "gat_roc_auc_mean": 0.6982,
+      "graphsage_roc_auc_mean": 0.5252,
+      "cosine_roc_auc_mean": 0.5791
+    }
+  },
+  "physical_escore_04_results_3seed": {
+    "n_edges": 13638,
+    "inductive_head_roc_auc_mean": 0.8622,
+    "inductive_head_roc_auc_std": 0.0071,
+    "calibrated_ece_mean": 0.0499
+  },
+  "runtime_seconds": 221.2
+}
