@@ -1,0 +1,423 @@
+{
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "engine_02_protein_gpu": {
+    "n_proteins": 250,
+    "n_edges": 3837,
+    "encoder_ablation": {
+      "biophysical_128d": {
+        "transductive_graphsage": {
+          "best_val_roc_auc": 0.7873,
+          "test_roc_auc": 0.7834,
+          "test_pr_auc": 0.7506,
+          "test_brier": 0.2517,
+          "test_ece": 0.2294
+        },
+        "transductive_gat": {
+          "best_val_roc_auc": 0.795,
+          "test_roc_auc": 0.801,
+          "test_pr_auc": 0.8002,
+          "test_brier": 0.2979,
+          "test_ece": 0.2361
+        },
+        "inductive_gat_3seeds": {
+          "roc_auc_mean": 0.3783,
+          "roc_auc_std": 0.0158,
+          "pr_auc_mean": 0.4071
+        }
+      },
+      "esm2_t6_8M_320d": {
+        "embedding_dim": 320,
+        "transductive_graphsage": {
+          "best_val_roc_auc": 0.9249,
+          "test_roc_auc": 0.9191,
+          "test_pr_auc": 0.8924,
+          "test_brier": 0.1088,
+          "test_ece": 0.0405
+        },
+        "transductive_gat": {
+          "best_val_roc_auc": 0.9022,
+          "test_roc_auc": 0.8979,
+          "test_pr_auc": 0.8756,
+          "test_brier": 0.1514,
+          "test_ece": 0.1356
+        },
+        "inductive_graphsage_3seeds": {
+          "roc_auc_mean": 0.316,
+          "roc_auc_std": 0.0308,
+          "pr_auc_mean": 0.395
+        },
+        "inductive_gat_3seeds": {
+          "roc_auc_mean": 0.4146,
+          "roc_auc_std": 0.0318,
+          "pr_auc_mean": 0.4546
+        }
+      },
+      "esm2_t30_150M_640d": {
+        "embedding_dim": 640,
+        "transductive_graphsage": {
+          "best_val_roc_auc": 0.9327,
+          "test_roc_auc": 0.9228,
+          "test_pr_auc": 0.913,
+          "test_brier": 0.1099,
+          "test_ece": 0.0418
+        },
+        "transductive_gat": {
+          "best_val_roc_auc": 0.9096,
+          "test_roc_auc": 0.9017,
+          "test_pr_auc": 0.8774,
+          "test_brier": 0.1513,
+          "test_ece": 0.1415
+        },
+        "inductive_graphsage_3seeds": {
+          "roc_auc_mean": 0.3294,
+          "roc_auc_std": 0.0071,
+          "pr_auc_mean": 0.3995
+        },
+        "inductive_gat_3seeds": {
+          "roc_auc_mean": 0.4354,
+          "roc_auc_std": 0.0158,
+          "pr_auc_mean": 0.4633
+        }
+      }
+    },
+    "rcsb_pdb_crystal_structures": {
+      "BRAF_4MNF": {
+        "n_residues": 514,
+        "radius_of_gyration": 25.09,
+        "n_contacts": 1924,
+        "contact_density": 3.743,
+        "mean_bfactor": 48.601,
+        "candidate_buried_or_pocket_residues": [
+          {
+            "chain": "A",
+            "resseq": 647,
+            "resname": "TYR",
+            "contact_count": 16
+          },
+          {
+            "chain": "B",
+            "resseq": 647,
+            "resname": "TYR",
+            "contact_count": 15
+          },
+          {
+            "chain": "B",
+            "resseq": 640,
+            "resname": "TYR",
+            "contact_count": 15
+          },
+          {
+            "chain": "B",
+            "resseq": 641,
+            "resname": "ALA",
+            "contact_count": 15
+          },
+          {
+            "chain": "B",
+            "resseq": 591,
+            "resname": "LYS",
+            "contact_count": 15
+          }
+        ]
+      },
+      "EGFR_1M17": {
+        "n_residues": 312,
+        "radius_of_gyration": 22.175,
+        "n_contacts": 1113,
+        "contact_density": 3.567,
+        "mean_bfactor": 60.61,
+        "candidate_buried_or_pocket_residues": [
+          {
+            "chain": "A",
+            "resseq": 867,
+            "resname": "TYR",
+            "contact_count": 15
+          },
+          {
+            "chain": "A",
+            "resseq": 872,
+            "resname": "ASP",
+            "contact_count": 15
+          },
+          {
+            "chain": "A",
+            "resseq": 828,
+            "resname": "LYS",
+            "contact_count": 15
+          },
+          {
+            "chain": "A",
+            "resseq": 827,
+            "resname": "VAL",
+            "contact_count": 15
+          },
+          {
+            "chain": "A",
+            "resseq": 819,
+            "resname": "VAL",
+            "contact_count": 15
+          }
+        ]
+      },
+      "KRAS_4OBE": {
+        "n_residues": 339,
+        "radius_of_gyration": 20.775,
+        "n_contacts": 1313,
+        "contact_density": 3.873,
+        "mean_bfactor": 13.864,
+        "candidate_buried_or_pocket_residues": [
+          {
+            "chain": "B",
+            "resseq": 150,
+            "resname": "GLN",
+            "contact_count": 16
+          },
+          {
+            "chain": "B",
+            "resseq": 81,
+            "resname": "VAL",
+            "contact_count": 16
+          },
+          {
+            "chain": "A",
+            "resseq": 82,
+            "resname": "PHE",
+            "contact_count": 16
+          },
+          {
+            "chain": "A",
+            "resseq": 81,
+            "resname": "VAL",
+            "contact_count": 16
+          },
+          {
+            "chain": "B",
+            "resseq": 82,
+            "resname": "PHE",
+            "contact_count": 15
+          }
+        ]
+      },
+      "TP53_1TUP": {
+        "n_residues": 585,
+        "radius_of_gyration": 30.224,
+        "n_contacts": 2325,
+        "contact_density": 3.974,
+        "mean_bfactor": 33.764,
+        "candidate_buried_or_pocket_residues": [
+          {
+            "chain": "C",
+            "resseq": 278,
+            "resname": "PRO",
+            "contact_count": 19
+          },
+          {
+            "chain": "B",
+            "resseq": 135,
+            "resname": "CYS",
+            "contact_count": 18
+          },
+          {
+            "chain": "B",
+            "resseq": 278,
+            "resname": "PRO",
+            "contact_count": 18
+          },
+          {
+            "chain": "C",
+            "resseq": 134,
+            "resname": "PHE",
+            "contact_count": 17
+          },
+          {
+            "chain": "A",
+            "resseq": 278,
+            "resname": "PRO",
+            "contact_count": 17
+          }
+        ]
+      }
+    },
+    "_best_esm_embs_shape": [
+      250,
+      640
+    ]
+  },
+  "engine_01_clinvar_nt": {
+    "n_unique_usable_variants": 625,
+    "n_pathogenic": 204,
+    "n_benign": 421,
+    "n_genes": 12,
+    "test_genes": [
+      "APC",
+      "MLH1",
+      "MSH2",
+      "PTEN"
+    ],
+    "n_train": 423,
+    "n_test": 202,
+    "logistic_regression": {
+      "roc_auc": 0.9449,
+      "pr_auc": 0.8892,
+      "brier": 0.081,
+      "ece": 0.058
+    },
+    "mlp": {
+      "roc_auc": 0.9534,
+      "pr_auc": 0.8932,
+      "brier": 0.0794,
+      "ece": 0.0548
+    },
+    "grantham_baseline_roc_auc": 0.826,
+    "nucleotide_transformer_50m": {
+      "available": false,
+      "reason": "'EsmConfig' object has no attribute 'is_decoder'"
+    },
+    "caveat": "ClinVar clinical significance benchmark (distinct from general biochemical impact)."
+  },
+  "engine_03_recon1_neural_ode": {
+    "recon1_human_gsmm": {
+      "model_id": "RECON1",
+      "n_reactions": 3741,
+      "n_metabolites": 2766,
+      "n_genes": 0,
+      "objective_reaction": "S6T14g",
+      "status": "optimal",
+      "optimal_objective_value": -0.0,
+      "mass_balance_max_residual": 1.86e-09,
+      "solve_seconds": 0.247
+    },
+    "pathway_neural_ode": {
+      "n_train_traj": 90,
+      "n_test_traj": 30,
+      "heldout_rollout_rmse": 0.04859
+    }
+  },
+  "engine_04_tcga_expanded_gpu": {
+    "n_samples_with_pam50": 451,
+    "feature_dims": {
+      "genomics": 118,
+      "proteomics": 49,
+      "transcriptomics": 118
+    },
+    "subtype_counts": {
+      "BRCA_Basal": 87,
+      "BRCA_Her2": 34,
+      "BRCA_LumA": 221,
+      "BRCA_LumB": 92,
+      "BRCA_Normal": 17
+    },
+    "poe_vae": {
+      "ari": 0.3559,
+      "nmi": 0.465,
+      "recon_r2": {
+        "genomics": 0.1628,
+        "proteomics": 0.3999,
+        "transcriptomics": 0.3081
+      },
+      "missing_modality_curve": [
+        {
+          "dropped": [],
+          "ari": 0.3559
+        },
+        {
+          "dropped": [
+            "genomics"
+          ],
+          "ari": 0.2172
+        },
+        {
+          "dropped": [
+            "genomics",
+            "proteomics"
+          ],
+          "ari": 0.3105
+        }
+      ]
+    },
+    "contrastive_mrna_to_rppa": {
+      "n_test": 113,
+      "recall_at_1": 0.0265,
+      "recall_at_5": 0.2124,
+      "recall_at_10": 0.3717,
+      "median_rank": 18.0
+    },
+    "cross_attention_pam50": {
+      "full_3omics_accuracy": 0.823,
+      "missing_cna_accuracy": 0.8584
+    }
+  },
+  "engine_05_visium_full_gpu": {
+    "full_spots": 2695,
+    "n_hvg": 200,
+    "n_domains_kmeans": 7,
+    "knn": {
+      "n_edges": 8291,
+      "gcn": 0.8985,
+      "residual_sage": 0.9616,
+      "non_spatial_mlp": 0.9641
+    },
+    "top_10_morans_i": [
+      [
+        "Ttr",
+        0.8933
+      ],
+      [
+        "Gpr88",
+        0.8736
+      ],
+      [
+        "Mbp",
+        0.8573
+      ],
+      [
+        "Cck",
+        0.8526
+      ],
+      [
+        "Penk",
+        0.8517
+      ],
+      [
+        "Nrgn",
+        0.8513
+      ],
+      [
+        "Ppp1r1b",
+        0.8505
+      ],
+      [
+        "Slc17a7",
+        0.8449
+      ],
+      [
+        "Pcp4",
+        0.8436
+      ],
+      [
+        "Pde10a",
+        0.8264
+      ]
+    ],
+    "delaunay": {
+      "n_edges": 8051,
+      "gcn": 0.9121,
+      "residual_sage": 0.9629,
+      "non_spatial_mlp": 0.9604
+    }
+  },
+  "engine_06_seq_vae_gpu": {
+    "n_train_windows": 200,
+    "n_test_windows": 49,
+    "seq_len": 64,
+    "heldout_token_recon_acc": 0.2015,
+    "n_sampled": 16,
+    "mean_developability_score": 0.8879,
+    "mean_novelty_vs_train": 0.6963,
+    "pairwise_diversity": 0.9082,
+    "in_silico_only": true,
+    "experimentally_validated": false
+  },
+  "total_wall_seconds": 38.83
+}

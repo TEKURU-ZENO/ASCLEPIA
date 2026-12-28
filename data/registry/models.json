@@ -99,5 +99,102 @@
     "checkpoint_path": null,
     "registered_at": "2026-12-28T05:27:47.913735+00:00",
     "extra": {}
+  },
+  "multiomics_tcga_brca_gpu_v2": {
+    "model_id": "multiomics_tcga_brca_gpu_v2",
+    "name": "TCGA-BRCA Multi-Omics Suite (PoE-VAE / InfoNCE / Cross-Attention)",
+    "version": "2.0.0",
+    "engine": "multiomics_engine",
+    "category": "task_specific",
+    "architecture": "PoE-VAE + InfoNCE + Cross-Attention Transformer",
+    "training_dataset_ids": [
+      "tcga_brca_expanded_multiomics"
+    ],
+    "split_strategy": "heldout_25pct_cohort",
+    "metrics": {
+      "poe_vae_ari": 0.3559,
+      "retrieval_r5": 0.2124,
+      "cross_attn_pam50_acc": 0.823
+    },
+    "limitations": [],
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\multiomics_cross_attn_tcga.pt",
+    "registered_at": "2026-12-28T09:08:10.407940+00:00",
+    "extra": {}
+  },
+  "pathway_neural_ode_mapk_v2": {
+    "model_id": "pathway_neural_ode_mapk_v2",
+    "name": "PathwayNeuralODE (MAPK/p53 Dynamics)",
+    "version": "2.0.0",
+    "engine": "cellular_engine",
+    "category": "simulator",
+    "architecture": "RK4 Neural ODE (hidden=48)",
+    "training_dataset_ids": [
+      "ode_mapk_120_trajectories"
+    ],
+    "split_strategy": "heldout_30_trajectories",
+    "metrics": {
+      "n_train_traj": 90.0,
+      "n_test_traj": 30.0,
+      "heldout_rollout_rmse": 0.04859
+    },
+    "limitations": [],
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\pathway_neural_ode_mapk.pt",
+    "registered_at": "2026-12-28T09:08:10.409843+00:00",
+    "extra": {}
+  },
+  "ppi_graphsage_esm2_t30_150M_640d": {
+    "model_id": "ppi_graphsage_esm2_t30_150M_640d",
+    "name": "GraphSAGE PPI (esm2_t30_150M_640d)",
+    "version": "2.0.0",
+    "engine": "protein_engine",
+    "category": "task_specific",
+    "architecture": "2-layer GraphSAGE (hidden=128) + Symmetric Head",
+    "training_dataset_ids": [
+      "uniprot_human_expanded",
+      "string_human_expanded_700"
+    ],
+    "split_strategy": "transductive_70_10_20_and_inductive_3seed",
+    "metrics": {
+      "best_val_roc_auc": 0.9327,
+      "test_roc_auc": 0.9228,
+      "test_pr_auc": 0.913,
+      "test_brier": 0.1099,
+      "test_ece": 0.0418
+    },
+    "limitations": [
+      "Inductive cold-start performance remains modest even with ESM-2; scale to larger interactomes."
+    ],
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\ppi_graphsage_esm2_150m.pt",
+    "registered_at": "2026-12-28T09:08:10.407169+00:00",
+    "extra": {}
+  },
+  "spatial_residual_sage_visium_v2": {
+    "model_id": "spatial_residual_sage_visium_v2",
+    "name": "Spatial Residual GraphSAGE (10x Visium Mouse Brain, 2,695 spots)",
+    "version": "2.0.0",
+    "engine": "tissue_engine",
+    "category": "task_specific",
+    "architecture": "Residual GraphSAGE (hidden=64)",
+    "training_dataset_ids": [
+      "10x_visium_mouse_brain_ant_v1"
+    ],
+    "split_strategy": "heldout_30pct_spots",
+    "metrics": {
+      "knn_residual_sage_acc": 0.9616,
+      "knn_gcn_acc": 0.8985,
+      "knn_mlp_acc": 0.9641
+    },
+    "limitations": [],
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\spatial_residual_sage_visium.pt",
+    "registered_at": "2026-12-28T09:08:10.408551+00:00",
+    "extra": {}
   }
 }
