@@ -1,0 +1,24 @@
+manifest_version: "1.0.0"
+scale_ladder:
+  PPI-0:
+    path: data/external/reference_proteins.json
+    n_proteins: 16
+    purpose: unit_and_regression_tests
+    is_fixture: true
+  PPI-1:
+    path: data/raw/real_world/uniprot_human_signaling.json
+    n_proteins: 80
+    interactions: data/raw/real_world/string_human_ppi_700.json
+    purpose: fast_development_benchmark
+    interaction_type: functional_association (STRING v12 combined_score >= 700)
+  PPI-1.5:
+    path: data/raw/real_world/uniprot_human_expanded.json
+    n_proteins: 250
+    interactions: data/raw/real_world/string_human_expanded_700.json
+    n_edges: 3837
+    purpose: remediated_inductive_and_homology_benchmark
+    interaction_type: functional_association (STRING v12 combined_score >= 700)
+  PPI-2:
+    path: data/raw/real_world/uniprot_human_ppi2.json
+    interactions: data/raw/real_world/string_human_ppi2_700.json
+    purpose: scaled_inductive_and_physical_vs_functional_benchmark

@@ -1,0 +1,15 @@
+manifest_version: "1.0.0"
+reference_build: GRCh38
+datasets:
+  ensembl_cds:
+    path: data/raw/real_world/ensembl_human_cds.json
+    n_transcripts: 8
+  tp53_orthologs:
+    path: data/raw/real_world/ensembl_tp53_orthologs.json
+    n_species: 8
+  clinvar_expanded:
+    path: data/raw/real_world/clinvar_expanded.json
+    note: "Clinical pathogenicity labels (distinct from biochemical functional impact)."
+  clinvar_review_filtered:
+    path: data/raw/real_world/clinvar_reviewed.json
+    note: "Filtered to >= 1-star review status excluding conflicting interpretations."

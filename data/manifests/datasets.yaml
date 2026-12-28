@@ -1,0 +1,53 @@
+manifest_version: "1.0.0"
+policy: "No raw large artifacts committed to Git; every dataset must record portable path, source_uri, license, SHA-256, and explicit is_synthetic/is_fixture flags."
+datasets:
+  - id: asclepia_ref_proteins_v0.2
+    path: data/external/reference_proteins.json
+    is_fixture: true
+    is_synthetic: false
+    license: Apache-2.0
+  - id: asclepia_ref_cds_v0.3
+    path: data/external/reference_cds.json
+    is_fixture: true
+    is_synthetic: false
+    license: Apache-2.0
+  - id: uniprot_human_signaling_v1
+    path: data/raw/real_world/uniprot_human_signaling.json
+    is_fixture: false
+    is_synthetic: false
+    license: CC BY 4.0
+  - id: string_human_ppi_700_v12
+    path: data/raw/real_world/string_human_ppi_700.json
+    is_fixture: false
+    is_synthetic: false
+    license: CC BY 4.0
+  - id: bigg_e_coli_core_v1
+    path: data/raw/real_world/bigg_e_coli_core.json
+    is_fixture: false
+    is_synthetic: false
+    license: BiGG Open Academic
+  - id: ensembl_human_cds_grch38
+    path: data/raw/real_world/ensembl_human_cds.json
+    is_fixture: false
+    is_synthetic: false
+    license: Apache-2.0 / Open
+  - id: ensembl_tp53_orthologs_v1
+    path: data/raw/real_world/ensembl_tp53_orthologs.json
+    is_fixture: false
+    is_synthetic: false
+    license: Apache-2.0 / Open
+  - id: ncbi_clinvar_sample_v1
+    path: data/raw/real_world/clinvar_variants_sample.json
+    is_fixture: false
+    is_synthetic: false
+    license: Public Domain
+  - id: tcga_brca_pancan_3omics_v1
+    path: data/raw/real_world/tcga_brca_matched_multiomics.json
+    is_fixture: false
+    is_synthetic: false
+    license: TCGA Open Access
+  - id: 10x_visium_mouse_brain_ant_v1
+    path: data/raw/real_world/visium_mouse_brain/spatial/tissue_positions_list.csv
+    is_fixture: false
+    is_synthetic: false
+    license: 10x Genomics CC BY 4.0

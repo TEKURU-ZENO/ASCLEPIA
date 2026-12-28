@@ -34,11 +34,24 @@ def main() -> int:
                 if req not in obj:
                     errors.append(f"Ledger line {i} missing required field '{req}'")
 
+    for mname in ("datasets.yaml", "proteins.yaml", "genome.yaml", "cohorts.yaml"):
+        if not (ROOT / "data" / "manifests" / mname).exists():
+            errors.append(f"Missing canonical manifest: data/manifests/{mname}")
+
+    mreg_path = ROOT / "data" / "registry" / "models.json"
+    if not mreg_path.exists():
+        errors.append("Missing data/registry/models.json")
+    else:
+        models = json.loads(mreg_path.read_text(encoding="utf-8"))
+        for mid, card in models.items():
+            if not card.get("metrics"):
+                errors.append(f"Model card '{mid}' has empty metrics.")
+
     if errors:
         for e in errors:
             print(f"[FAIL] {e}")
         return 1
-    print(f"[OK] Validated {len(data)} portable dataset entries and benchmark ledger.")
+    print(f"[OK] Validated {len(data)} datasets, 4 YAML manifests, model registry, and benchmark ledger.")
     return 0
 
 

@@ -1,0 +1,20 @@
+manifest_version: "1.0.0"
+cohorts:
+  tcga_brca_expanded:
+    path: data/raw/real_world/tcga_brca_expanded_multiomics.json
+    study_id: brca_tcga_pan_can_atlas_2018
+    modalities: [transcriptomics, proteomics, genomics]
+    split_unit: patient_id
+    is_synthetic: false
+  tcga_luad_independent:
+    path: data/raw/real_world/tcga_luad_expanded_multiomics.json
+    study_id: luad_tcga_pan_can_atlas_2018
+    modalities: [transcriptomics, proteomics, genomics]
+    split_unit: patient_id
+    is_synthetic: false
+  visium_mouse_brain:
+    path: data/raw/real_world/visium_mouse_brain
+    organism: Mus musculus
+    platform: 10x Genomics Visium v1.1.0
+    split_unit: spatial_block
+    is_synthetic: false

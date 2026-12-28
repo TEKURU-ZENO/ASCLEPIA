@@ -1,295 +1,327 @@
 {
   "asclepia_cross_scale_integrator_v0.9": {
+    "architecture": "Typed Contract DAG + Monte Carlo Uncertainty Propagation",
+    "category": "integration",
+    "checkpoint_path": null,
+    "engine": "integration_engine",
+    "extra": {},
+    "intended_use": "Cross-scale computational hypothesis exploration.",
+    "license": "Apache-2.0",
+    "limitations": [
+      "Organism-scale physiological modeling is explicitly unsupported."
+    ],
+    "metrics": {
+      "best_single_scale_r2": 0.4324,
+      "integrated_ablation_r2": 0.7777,
+      "integration_gain_r2": 0.3453
+    },
     "model_id": "asclepia_cross_scale_integrator_v0.9",
     "name": "Cross-Scale Evidence-Aware Integrator",
-    "version": "0.9.0",
-    "engine": "integration_engine",
-    "category": "integration",
-    "architecture": "Typed Contract DAG + Monte Carlo Uncertainty Propagation",
+    "registered_at": "2026-12-28T05:27:47.914339+00:00",
+    "split_strategy": "scenario_validation",
     "training_dataset_ids": [
       "asclepia_ref_proteins_v0.2",
       "asclepia_ref_cds_v0.3"
     ],
-    "split_strategy": "scenario_validation",
-    "metrics": {
-      "integrated_ablation_r2": 0.7777,
-      "best_single_scale_r2": 0.4324,
-      "integration_gain_r2": 0.3453
-    },
-    "limitations": [
-      "Organism-scale physiological modeling is explicitly unsupported."
-    ],
-    "intended_use": "Cross-scale computational hypothesis exploration.",
-    "license": "Apache-2.0",
-    "checkpoint_path": null,
-    "registered_at": "2026-12-28T05:27:47.914339+00:00",
-    "extra": {}
+    "version": "0.9.0"
   },
   "asclepia_poe_vae_infonce_v0.5": {
-    "model_id": "asclepia_poe_vae_infonce_v0.5",
-    "name": "Multi-Omics PoE-VAE + InfoNCE",
-    "version": "0.5.0",
-    "engine": "multiomics_engine",
-    "category": "task_specific",
     "architecture": "Product-of-Experts VAE + Symmetric InfoNCE Encoder",
-    "training_dataset_ids": [
-      "asclepia_synthetic_multiomics_v0.5"
+    "category": "task_specific",
+    "checkpoint_path": null,
+    "engine": "multiomics_engine",
+    "extra": {},
+    "intended_use": "Cross-modal representation learning research.",
+    "license": "Apache-2.0",
+    "limitations": [
+      "Evaluated on synthetic matched 4-omics cohort; validate on TCGA/ROSMAP before biological claims."
     ],
-    "split_strategy": "heldout_cohort_25pct",
     "metrics": {
       "poe_vae_ari": 0.4145,
       "poe_vae_silhouette": 0.2836,
       "retrieval_recall_at_1": 0.3333,
       "retrieval_recall_at_5": 0.8667
     },
-    "limitations": [
-      "Evaluated on synthetic matched 4-omics cohort; validate on TCGA/ROSMAP before biological claims."
-    ],
-    "intended_use": "Cross-modal representation learning research.",
-    "license": "Apache-2.0",
-    "checkpoint_path": null,
+    "model_id": "asclepia_poe_vae_infonce_v0.5",
+    "name": "Multi-Omics PoE-VAE + InfoNCE",
     "registered_at": "2026-12-28T05:27:47.912998+00:00",
-    "extra": {}
+    "split_strategy": "heldout_cohort_25pct",
+    "training_dataset_ids": [
+      "asclepia_synthetic_multiomics_v0.5"
+    ],
+    "version": "0.5.0"
   },
   "asclepia_ppi_graphsage_v0.2": {
-    "model_id": "asclepia_ppi_graphsage_v0.2",
-    "name": "GraphSAGE PPI Link Predictor",
-    "version": "0.2.0",
-    "engine": "protein_engine",
-    "category": "task_specific",
     "architecture": "2-layer GraphSAGE + Symmetric Hadamard Head",
-    "training_dataset_ids": [
-      "asclepia_ref_proteins_v0.2"
-    ],
-    "split_strategy": "node_disjoint",
-    "metrics": {
-      "roc_auc": 0.2099,
-      "pr_auc": 0.3896,
-      "baseline_cosine_roc_auc": 0.5926
-    },
+    "category": "task_specific",
+    "checkpoint_path": null,
+    "engine": "protein_engine",
+    "extra": {},
+    "intended_use": "Research benchmark for leak-free PPI link prediction.",
+    "license": "Apache-2.0",
     "limitations": [
       "Trained on 16-protein minimal fixture; requires full STRING/UniProt benchmarking."
     ],
-    "intended_use": "Research benchmark for leak-free PPI link prediction.",
-    "license": "Apache-2.0",
-    "checkpoint_path": null,
+    "metrics": {
+      "baseline_cosine_roc_auc": 0.5926,
+      "pr_auc": 0.3896,
+      "roc_auc": 0.2099
+    },
+    "model_id": "asclepia_ppi_graphsage_v0.2",
+    "name": "GraphSAGE PPI Link Predictor",
     "registered_at": "2026-12-28T05:27:47.911805+00:00",
-    "extra": {}
+    "split_strategy": "node_disjoint",
+    "training_dataset_ids": [
+      "asclepia_ref_proteins_v0.2"
+    ],
+    "version": "0.2.0"
   },
   "asclepia_spatial_gcn_v0.6": {
-    "model_id": "asclepia_spatial_gcn_v0.6",
-    "name": "Spatial Domain GCN",
-    "version": "0.6.0",
-    "engine": "tissue_engine",
-    "category": "task_specific",
     "architecture": "2-layer GCNConv on k-NN spatial graph",
-    "training_dataset_ids": [
-      "asclepia_synthetic_visium_v0.6"
+    "category": "task_specific",
+    "checkpoint_path": null,
+    "engine": "tissue_engine",
+    "extra": {},
+    "intended_use": "Spatial transcriptomics domain classification benchmark.",
+    "license": "Apache-2.0",
+    "limitations": [
+      "Isotropic 2-hop GCN can oversmooth thin boundary niches; validate on real 10x Visium data."
     ],
-    "split_strategy": "heldout_spot_30pct",
     "metrics": {
       "gcn_test_accuracy": 0.9,
       "mlp_baseline_accuracy": 1.0
     },
-    "limitations": [
-      "Isotropic 2-hop GCN can oversmooth thin boundary niches; validate on real 10x Visium data."
-    ],
-    "intended_use": "Spatial transcriptomics domain classification benchmark.",
-    "license": "Apache-2.0",
-    "checkpoint_path": null,
+    "model_id": "asclepia_spatial_gcn_v0.6",
+    "name": "Spatial Domain GCN",
     "registered_at": "2026-12-28T05:27:47.913735+00:00",
-    "extra": {}
+    "split_strategy": "heldout_spot_30pct",
+    "training_dataset_ids": [
+      "asclepia_synthetic_visium_v0.6"
+    ],
+    "version": "0.6.0"
   },
   "esm2_150m_lora_ppi_v22": {
+    "architecture": "ESM-2 150M (LoRA r=8 last 4 layers) + InductivePPIHead",
+    "category": "task_specific",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\esm2_150m_lora_ppi.pt",
+    "engine": "protein_engine",
+    "extra": {},
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "limitations": [],
+    "metrics": {
+      "pr_auc": 0.6466,
+      "roc_auc": 0.6848
+    },
     "model_id": "esm2_150m_lora_ppi_v22",
     "name": "ESM-2 150M End-to-End LoRA PPI",
-    "version": "2.2.0",
-    "engine": "protein_engine",
-    "category": "task_specific",
-    "architecture": "ESM-2 150M (LoRA r=8 last 4 layers) + InductivePPIHead",
+    "registered_at": "2026-12-28T09:35:33.922871+00:00",
+    "split_strategy": "strict_node_disjoint_80prot",
     "training_dataset_ids": [
       "uniprot_human_expanded",
       "string_human_expanded_700"
     ],
-    "split_strategy": "strict_node_disjoint_80prot",
-    "metrics": {
-      "roc_auc": 0.6848,
-      "pr_auc": 0.6466
-    },
-    "limitations": [],
-    "intended_use": "",
-    "license": "Apache-2.0",
-    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\esm2_150m_lora_ppi.pt",
-    "registered_at": "2026-12-28T09:35:33.922871+00:00",
-    "extra": {}
+    "version": "2.2.0"
   },
   "esm2_650m_qlora_int8_ppi_v22": {
+    "architecture": "ESM-2 650M (INT8 QLoRA r=8 last 4 layers) + InductivePPIHead",
+    "category": "task_specific",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\esm2_650m_qlora_int8_ppi.pt",
+    "engine": "protein_engine",
+    "extra": {},
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "limitations": [],
+    "metrics": {
+      "pr_auc": 0.674,
+      "roc_auc": 0.727
+    },
     "model_id": "esm2_650m_qlora_int8_ppi_v22",
     "name": "ESM-2 650M Weight-Only INT8 QLoRA PPI",
-    "version": "2.2.0",
-    "engine": "protein_engine",
-    "category": "task_specific",
-    "architecture": "ESM-2 650M (INT8 QLoRA r=8 last 4 layers) + InductivePPIHead",
+    "registered_at": "2026-12-28T09:35:33.923482+00:00",
+    "split_strategy": "strict_node_disjoint_80prot",
     "training_dataset_ids": [
       "uniprot_human_expanded",
       "string_human_expanded_700"
     ],
-    "split_strategy": "strict_node_disjoint_80prot",
-    "metrics": {
-      "roc_auc": 0.727,
-      "pr_auc": 0.674
-    },
-    "limitations": [],
-    "intended_use": "",
-    "license": "Apache-2.0",
-    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\esm2_650m_qlora_int8_ppi.pt",
-    "registered_at": "2026-12-28T09:35:33.923482+00:00",
-    "extra": {}
+    "version": "2.2.0"
   },
   "multiomics_tcga_brca_gpu_v2": {
+    "architecture": "PoE-VAE + InfoNCE + Cross-Attention Transformer",
+    "category": "task_specific",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\multiomics_cross_attn_tcga.pt",
+    "engine": "multiomics_engine",
+    "extra": {},
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "limitations": [],
+    "metrics": {
+      "cross_attn_pam50_acc": 0.823,
+      "poe_vae_ari": 0.3559,
+      "retrieval_r5": 0.2124
+    },
     "model_id": "multiomics_tcga_brca_gpu_v2",
     "name": "TCGA-BRCA Multi-Omics Suite (PoE-VAE / InfoNCE / Cross-Attention)",
-    "version": "2.0.0",
-    "engine": "multiomics_engine",
-    "category": "task_specific",
-    "architecture": "PoE-VAE + InfoNCE + Cross-Attention Transformer",
+    "registered_at": "2026-12-28T09:08:10.407940+00:00",
+    "split_strategy": "heldout_25pct_cohort",
     "training_dataset_ids": [
       "tcga_brca_expanded_multiomics"
     ],
-    "split_strategy": "heldout_25pct_cohort",
-    "metrics": {
-      "poe_vae_ari": 0.3559,
-      "retrieval_r5": 0.2124,
-      "cross_attn_pam50_acc": 0.823
-    },
-    "limitations": [],
-    "intended_use": "",
-    "license": "Apache-2.0",
-    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\multiomics_cross_attn_tcga.pt",
-    "registered_at": "2026-12-28T09:08:10.407940+00:00",
-    "extra": {}
+    "version": "2.0.0"
   },
   "pathway_neural_ode_mapk_v2": {
+    "architecture": "RK4 Neural ODE (hidden=48)",
+    "category": "simulator",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\pathway_neural_ode_mapk.pt",
+    "engine": "cellular_engine",
+    "extra": {},
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "limitations": [],
+    "metrics": {
+      "heldout_rollout_rmse": 0.04859,
+      "n_test_traj": 30.0,
+      "n_train_traj": 90.0
+    },
     "model_id": "pathway_neural_ode_mapk_v2",
     "name": "PathwayNeuralODE (MAPK/p53 Dynamics)",
-    "version": "2.0.0",
-    "engine": "cellular_engine",
-    "category": "simulator",
-    "architecture": "RK4 Neural ODE (hidden=48)",
+    "registered_at": "2026-12-28T09:08:10.409843+00:00",
+    "split_strategy": "heldout_30_trajectories",
     "training_dataset_ids": [
       "ode_mapk_120_trajectories"
     ],
-    "split_strategy": "heldout_30_trajectories",
-    "metrics": {
-      "n_train_traj": 90.0,
-      "n_test_traj": 30.0,
-      "heldout_rollout_rmse": 0.04859
-    },
-    "limitations": [],
-    "intended_use": "",
-    "license": "Apache-2.0",
-    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\pathway_neural_ode_mapk.pt",
-    "registered_at": "2026-12-28T09:08:10.409843+00:00",
-    "extra": {}
+    "version": "2.0.0"
   },
   "ppi_graphsage_esm2_650m": {
-    "model_id": "ppi_graphsage_esm2_650m",
-    "name": "GraphSAGE PPI (ESM-2 650M, 1,280-d)",
-    "version": "2.1.0",
-    "engine": "protein_engine",
-    "category": "task_specific",
     "architecture": "2-layer GraphSAGE (hidden=128) on ESM-2 650M embeddings",
-    "training_dataset_ids": [
-      "uniprot_human_expanded",
-      "string_human_expanded_700"
-    ],
-    "split_strategy": "transductive_70_10_20",
-    "metrics": {
-      "best_val_roc_auc": 0.9264,
-      "test_roc_auc": 0.9162,
-      "test_pr_auc": 0.9088,
-      "test_brier": 0.1165,
-      "test_ece": 0.0408
-    },
-    "limitations": [],
+    "category": "task_specific",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\ppi_graphsage_esm2_650m.pt",
+    "engine": "protein_engine",
+    "extra": {},
     "intended_use": "",
     "license": "Apache-2.0",
-    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\ppi_graphsage_esm2_650m.pt",
+    "limitations": [],
+    "metrics": {
+      "best_val_roc_auc": 0.9264,
+      "test_brier": 0.1165,
+      "test_ece": 0.0408,
+      "test_pr_auc": 0.9088,
+      "test_roc_auc": 0.9162
+    },
+    "model_id": "ppi_graphsage_esm2_650m",
+    "name": "GraphSAGE PPI (ESM-2 650M, 1,280-d)",
     "registered_at": "2026-12-28T09:26:57.665415+00:00",
-    "extra": {}
-  },
-  "ppi_graphsage_esm2_t30_150M_640d": {
-    "model_id": "ppi_graphsage_esm2_t30_150M_640d",
-    "name": "GraphSAGE PPI (esm2_t30_150M_640d)",
-    "version": "2.0.0",
-    "engine": "protein_engine",
-    "category": "task_specific",
-    "architecture": "2-layer GraphSAGE (hidden=128) + Symmetric Head",
+    "split_strategy": "transductive_70_10_20",
     "training_dataset_ids": [
       "uniprot_human_expanded",
       "string_human_expanded_700"
     ],
-    "split_strategy": "transductive_70_10_20_and_inductive_3seed",
-    "metrics": {
-      "best_val_roc_auc": 0.9327,
-      "test_roc_auc": 0.9228,
-      "test_pr_auc": 0.913,
-      "test_brier": 0.1099,
-      "test_ece": 0.0418
-    },
+    "version": "2.1.0"
+  },
+  "ppi_graphsage_esm2_t30_150M_640d": {
+    "architecture": "2-layer GraphSAGE (hidden=128) + Symmetric Head",
+    "category": "task_specific",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\ppi_graphsage_esm2_150m.pt",
+    "engine": "protein_engine",
+    "extra": {},
+    "intended_use": "",
+    "license": "Apache-2.0",
     "limitations": [
       "Inductive cold-start performance remains modest even with ESM-2; scale to larger interactomes."
     ],
-    "intended_use": "",
-    "license": "Apache-2.0",
-    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\ppi_graphsage_esm2_150m.pt",
+    "metrics": {
+      "best_val_roc_auc": 0.9327,
+      "test_brier": 0.1099,
+      "test_ece": 0.0418,
+      "test_pr_auc": 0.913,
+      "test_roc_auc": 0.9228
+    },
+    "model_id": "ppi_graphsage_esm2_t30_150M_640d",
+    "name": "GraphSAGE PPI (esm2_t30_150M_640d)",
     "registered_at": "2026-12-28T09:08:10.407169+00:00",
-    "extra": {}
-  },
-  "ppi_inductive_head_esm2_650m": {
-    "model_id": "ppi_inductive_head_esm2_650m",
-    "name": "Inductive Cold-Start PPI Head (ESM-2 650M)",
-    "version": "2.1.0",
-    "engine": "protein_engine",
-    "category": "task_specific",
-    "architecture": "LayerNorm + Residual MLP + Cosine Skip",
+    "split_strategy": "transductive_70_10_20_and_inductive_3seed",
     "training_dataset_ids": [
       "uniprot_human_expanded",
       "string_human_expanded_700"
     ],
-    "split_strategy": "strict_node_disjoint_3seeds",
+    "version": "2.0.0"
+  },
+  "ppi_inductive_head_esm2_650m": {
+    "architecture": "LayerNorm + Residual MLP + Cosine Skip",
+    "category": "task_specific",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\ppi_inductive_head_esm2_650m.pt",
+    "engine": "protein_engine",
+    "extra": {
+      "artifact": "research/results/manifests/ppi_remediated_v3.json",
+      "interaction_type": "STRING v12 functional association >= 700"
+    },
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "limitations": [],
+    "metrics": {
+      "ece_mean": 0.1725,
+      "pr_auc_mean": 0.7674,
+      "roc_auc_mean": 0.7774,
+      "roc_auc_std": 0.0237,
+      "seen_unseen_roc_auc": 0.8381,
+      "unseen_unseen_roc_auc": 0.7556
+    },
+    "model_id": "ppi_inductive_head_esm2_650m",
+    "name": "Inductive Cold-Start PPI Head (ESM-2 650M)",
+    "registered_at": "2026-12-28T09:26:57.670285+00:00",
+    "split_strategy": "strict_node_disjoint_degree_matched_3seeds",
+    "training_dataset_ids": [
+      "uniprot_human_expanded",
+      "string_human_expanded_700"
+    ],
+    "version": "3.0.0"
+  },
+  "ppi_inductive_head_esm2_650m_superseded_v21": {
+    "architecture": "LayerNorm + Residual MLP + Cosine Skip",
+    "category": "task_specific",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\ppi_inductive_head_esm2_650m.pt",
+    "engine": "protein_engine",
+    "extra": {},
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "limitations": [
+      "SUPERSEDED: test_neg sampled from all nodes instead of held-out endpoint population."
+    ],
     "metrics": {
       "roc_auc_mean": 0.843,
       "roc_auc_std": 0.0268
     },
-    "limitations": [],
-    "intended_use": "",
-    "license": "Apache-2.0",
-    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\ppi_inductive_head_esm2_650m.pt",
+    "model_id": "ppi_inductive_head_esm2_650m_superseded_v21",
+    "name": "[SUPERSEDED v2.1] Inductive PPI Head (unmatched test neg)",
     "registered_at": "2026-12-28T09:26:57.670285+00:00",
-    "extra": {}
+    "split_strategy": "strict_node_disjoint_3seeds",
+    "training_dataset_ids": [
+      "uniprot_human_expanded",
+      "string_human_expanded_700"
+    ],
+    "version": "2.1.0"
   },
   "spatial_residual_sage_visium_v2": {
+    "architecture": "Residual GraphSAGE (hidden=64)",
+    "category": "task_specific",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\spatial_residual_sage_visium.pt",
+    "engine": "tissue_engine",
+    "extra": {},
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "limitations": [],
+    "metrics": {
+      "knn_gcn_acc": 0.8985,
+      "knn_mlp_acc": 0.9641,
+      "knn_residual_sage_acc": 0.9616
+    },
     "model_id": "spatial_residual_sage_visium_v2",
     "name": "Spatial Residual GraphSAGE (10x Visium Mouse Brain, 2,695 spots)",
-    "version": "2.0.0",
-    "engine": "tissue_engine",
-    "category": "task_specific",
-    "architecture": "Residual GraphSAGE (hidden=64)",
+    "registered_at": "2026-12-28T09:08:10.408551+00:00",
+    "split_strategy": "heldout_30pct_spots",
     "training_dataset_ids": [
       "10x_visium_mouse_brain_ant_v1"
     ],
-    "split_strategy": "heldout_30pct_spots",
-    "metrics": {
-      "knn_residual_sage_acc": 0.9616,
-      "knn_gcn_acc": 0.8985,
-      "knn_mlp_acc": 0.9641
-    },
-    "limitations": [],
-    "intended_use": "",
-    "license": "Apache-2.0",
-    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\spatial_residual_sage_visium.pt",
-    "registered_at": "2026-12-28T09:08:10.408551+00:00",
-    "extra": {}
+    "version": "2.0.0"
   }
 }

@@ -109,10 +109,22 @@ class ProteinRecord(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
+class ExecutionStatus(str, Enum):
+    SUCCESS = "SUCCESS"
+    PARTIAL = "PARTIAL"
+    INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
+    UNSUPPORTED = "UNSUPPORTED"
+    FAILED = "FAILED"
+
+
 class EngineInput(BaseModel):
     task: str
     payload: dict[str, Any] = Field(default_factory=dict)
     run_id: str = Field(default_factory=lambda: uuid4().hex[:12])
+    request_id: str | None = None
+    dataset_refs: list[str] = Field(default_factory=list)
+    model_refs: list[str] = Field(default_factory=list)
+    configuration: dict[str, Any] = Field(default_factory=dict)
     seed: int = 42
     metadata: dict[str, Any] = Field(default_factory=dict)
 
@@ -123,10 +135,14 @@ class EngineOutput(BaseModel):
     scale: BiologicalScale
     task: str
     status: str = "ok"
+    execution_status: ExecutionStatus = ExecutionStatus.SUCCESS
     results: dict[str, Any] = Field(default_factory=dict)
     uncertainty: UncertaintyEstimate | None = None
     evidence: list[EvidenceRecord] = Field(default_factory=list)
     provenance: ProvenanceRecord
     warnings: list[str] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
+    is_synthetic: bool = False
+    is_fixture: bool = False
     in_silico_only: bool = True
     experimentally_validated: bool = False
