@@ -70,7 +70,7 @@ def fetch_string_ppi4(proteins: list[dict[str, Any]], out_path: Path, score_thre
     # Map STRING ENSP/preferred gene names cleanly via official 9606.protein.info.v12.0 + links.detailed
     import gzip, io
 
-    gene_to_up = {p["gene_symbol"].upper(): p["protein_id"] for p in proteins}
+    gene_to_up = {p["gene_symbol"].upper(): p["protein_id"] for p in proteins if p.get("gene_symbol")}
     print("Downloading STRING v12 human protein info (~1.5 MB)...", flush=True)
     info_url = "https://stringdb-downloads.org/download/protein.info.v12.0/9606.protein.info.v12.0.txt.gz"
     req_i = urllib.request.Request(info_url, headers={"User-Agent": "ASCLEPIA-PPI4/3.3"})
@@ -183,18 +183,112 @@ def chunked_cluster_kmer_jaccard(sequences: list[str], *, k: int = 3, jaccard_th
     return cids
 
 
-def train_eval_inductive_minibatch(data, sp: dict[str, Any], seed: int, epochs: int = 25, batch_size: int = 4096) -> dict[str, Any]:
+def fast_degree_matched_split(
+    n_nodes: int,
+    pos_pairs: np.ndarray,
+    *,
+    cluster_ids: list[int] | None = None,
+    test_frac: float = 0.2,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Vectorized strict node-disjoint or cluster-disjoint split with training-degree-matched negatives (~0.5s for 200k edges)."""
+    rng = np.random.default_rng(seed)
+    if cluster_ids is not None:
+        c_arr = np.asarray(cluster_ids, dtype=np.int64)
+        uniq_c = rng.permutation(np.unique(c_arr))
+        # Assign whole clusters until ~test_frac of nodes are held out
+        sizes_c = np.bincount(c_arr)
+        cum = np.cumsum(sizes_c[uniq_c])
+        cut = int(np.searchsorted(cum, int(round(n_nodes * test_frac)))) + 1
+        te_c = np.zeros(len(sizes_c), dtype=bool)
+        te_c[uniq_c[:cut]] = True
+        is_test = te_c[c_arr]
+    else:
+        perm = rng.permutation(n_nodes)
+        is_test = np.zeros(n_nodes, dtype=bool)
+        is_test[perm[: int(round(n_nodes * test_frac))]] = True
+
+    u_all = pos_pairs[:, 0]
+    v_all = pos_pairs[:, 1]
+    tr_mask = (~is_test[u_all]) & (~is_test[v_all])
+    te_mask = is_test[u_all] | is_test[v_all]
+    tr_pos = pos_pairs[tr_mask]
+    te_pos = pos_pairs[te_mask]
+
+    # Packed 64-bit integer keys for O(1) vectorized collision check
+    pos_keys = set((np.minimum(u_all, v_all).astype(np.int64) * n_nodes + np.maximum(u_all, v_all).astype(np.int64)).tolist())
+
+    # Training-graph-only degrees (zero test leakage!)
+    tr_deg = np.zeros(n_nodes, dtype=np.int32)
+    np.add.at(tr_deg, tr_pos[:, 0], 1)
+    np.add.at(tr_deg, tr_pos[:, 1], 1)
+
+    tr_nodes = np.where(~is_test)[0]
+    te_nodes = np.where(is_test)[0]
+
+    # Fast vectorized train negatives (both endpoints in tr_nodes)
+    def _sample_pairs_from(pool_a: np.ndarray, pool_b: np.ndarray, target: int) -> np.ndarray:
+        out: list[tuple[int, int]] = []
+        seen: set[int] = set()
+        while len(out) < target:
+            need = min((target - len(out)) * 2 + 500, 200_000)
+            a = pool_a[rng.integers(0, len(pool_a), size=need)]
+            b = pool_b[rng.integers(0, len(pool_b), size=need)]
+            diff = a != b
+            a, b = a[diff], b[diff]
+            lo, hi = np.minimum(a, b), np.maximum(a, b)
+            keys = lo.astype(np.int64) * n_nodes + hi.astype(np.int64)
+            for lv, hv, kv in zip(lo.tolist(), hi.tolist(), keys.tolist()):
+                if kv not in pos_keys and kv not in seen:
+                    seen.add(kv)
+                    out.append((lv, hv))
+                    if len(out) >= target:
+                        break
+        return np.asarray(out, dtype=np.int64)
+
+    tr_neg = _sample_pairs_from(tr_nodes, tr_nodes, len(tr_pos))
+
+    # Degree-matched inductive test negatives: match seen-endpoint training-degree bins
+    s_degs = tr_deg[tr_nodes]
+    q1 = max(1, int(np.percentile(s_degs, 33)))
+    q2 = max(q1 + 1, int(np.percentile(s_degs, 66)))
+    def _bins(d: np.ndarray) -> np.ndarray:
+        return np.where(d == 0, 0, np.where(d <= q1, 1, np.where(d <= q2, 2, 3)))
+    tr_node_bins = _bins(tr_deg)
+    pools = {b: tr_nodes[tr_node_bins[tr_nodes] == b] for b in (0, 1, 2, 3)}
+
+    uu_mask = is_test[te_pos[:, 0]] & is_test[te_pos[:, 1]]
+    n_uu = int(uu_mask.sum())
+    su_pos = te_pos[~uu_mask]
+    seen_ep = np.where(~is_test[su_pos[:, 0]], su_pos[:, 0], su_pos[:, 1])
+    seen_bins = tr_node_bins[seen_ep]
+
+    neg_parts = []
+    if n_uu > 0:
+        neg_parts.append(_sample_pairs_from(te_nodes, te_nodes, n_uu))
+    for b in (0, 1, 2, 3):
+        cnt = int(np.sum(seen_bins == b))
+        if cnt > 0:
+            p_b = pools[b] if len(pools[b]) > 0 else tr_nodes
+            neg_parts.append(_sample_pairs_from(p_b, te_nodes, cnt))
+    te_neg = np.vstack(neg_parts)[: len(te_pos)]
+    return {"train_pos": tr_pos, "train_neg": tr_neg, "test_pos": te_pos, "test_neg": te_neg}
+
+
+def train_eval_inductive_minibatch(data, sp: dict[str, Any], seed: int, epochs: int = 20, batch_size: int = 4096) -> dict[str, Any]:
     """Mini-batch GPU trainer for InductivePPIHead scaling smoothly to 200k+ edges."""
     set_global_seed(seed)
     rng = np.random.default_rng(seed + 101)
-    tr_pos, tr_neg = list(sp["train_pos"]), list(sp["train_neg"])
+    tr_pos = sp["train_pos"]
+    tr_neg = sp["train_neg"]
     ip, in_ = rng.permutation(len(tr_pos)), rng.permutation(len(tr_neg))
-    nv_p, nv_n = max(50, int(0.15 * len(tr_pos))), max(50, int(0.15 * len(tr_neg)))
-    cal_pos, fit_pos = [tr_pos[i] for i in ip[:nv_p]], [tr_pos[i] for i in ip[nv_p:]]
-    cal_neg, fit_neg = [tr_neg[i] for i in in_[:nv_n]], [tr_neg[i] for i in in_[nv_n:]]
+    nv_p, nv_n = max(100, int(0.15 * len(tr_pos))), max(100, int(0.15 * len(tr_neg)))
+    cal_e = np.vstack([tr_pos[ip[:nv_p]], tr_neg[in_[:nv_n]]])
+    cal_y = np.asarray([1] * nv_p + [0] * nv_n, dtype=np.int32)
+    fit_pos, fit_neg = tr_pos[ip[nv_p:]], tr_neg[in_[nv_n:]]
 
     x = data.x.to(DEVICE)
-    fit_e = np.asarray(fit_pos + fit_neg, dtype=np.int64)
+    fit_e = np.vstack([fit_pos, fit_neg]).astype(np.int64)
     fit_y = np.asarray([1.0] * len(fit_pos) + [0.0] * len(fit_neg), dtype=np.float32)
 
     m = InductivePPIHead(x.size(1), 192, dropout=0.35).to(DEVICE)
@@ -213,8 +307,7 @@ def train_eval_inductive_minibatch(data, sp: dict[str, Any], seed: int, epochs: 
             opt.step()
 
     m.eval()
-    def _logits_batched(es: list[tuple[int, int]]) -> np.ndarray:
-        arr = np.asarray(es, dtype=np.int64)
+    def _logits_batched(arr: np.ndarray) -> np.ndarray:
         out = []
         with torch.no_grad():
             for i in range(0, len(arr), batch_size * 2):
@@ -222,15 +315,16 @@ def train_eval_inductive_minibatch(data, sp: dict[str, Any], seed: int, epochs: 
                 out.append(m(x, eb).cpu().numpy())
         return np.concatenate(out)
 
-    T = fit_temperature_scaling(_logits_batched(cal_pos + cal_neg), np.array([1] * len(cal_pos) + [0] * len(cal_neg)))
-    te_z = _logits_batched(sp["test_pos"] + sp["test_neg"])
+    T = fit_temperature_scaling(_logits_batched(cal_e), cal_y)
+    te_e = np.vstack([sp["test_pos"], sp["test_neg"]])
+    te_z = _logits_batched(te_e)
     te_y = np.array([1] * len(sp["test_pos"]) + [0] * len(sp["test_neg"]), dtype=np.int32)
     raw_p = 1.0 / (1.0 + np.exp(-np.clip(te_z, -40, 40)))
     cal_p = apply_temperature_scaling(te_z, T)
     return {
         "temperature": round(T, 4),
-        "raw": compute_link_metrics(te_y, raw_p, seed=seed, n_bootstrap=100),
-        "calibrated": compute_link_metrics(te_y, cal_p, seed=seed, n_bootstrap=100),
+        "raw": compute_link_metrics(te_y, raw_p, seed=seed, n_bootstrap=50),
+        "calibrated": compute_link_metrics(te_y, cal_p, seed=seed, n_bootstrap=50),
     }
 
 
@@ -258,27 +352,41 @@ def main() -> None:
     phys_edges = [(e["source_uniprot"], e["target_uniprot"], float(e["escore"])) for e in raw_edges if float(e.get("escore", 0.0)) >= 0.4]
 
     t_c = time.perf_counter()
-    cids = chunked_cluster_kmer_jaccard(seqs, k=3, jaccard_threshold=0.25)
-    print(f"PPI-4 loaded: {len(ids)} proteins, {len(func_edges)} functional / {len(phys_edges)} physical edges, {len(set(cids))} clusters ({time.perf_counter()-t_c:.1f}s)", flush=True)
+    cl_cache = RAW_DIR / "ppi4_clusters_k3_j025.json"
+    if cl_cache.exists():
+        cids = json.loads(cl_cache.read_text(encoding="utf-8"))
+        print(f"PPI-4 loaded cached clusters: {len(set(cids))} clusters", flush=True)
+    else:
+        cids = chunked_cluster_kmer_jaccard(seqs, k=3, jaccard_threshold=0.25)
+        cl_cache.write_text(json.dumps(cids), encoding="utf-8")
+        print(f"PPI-4 loaded: {len(ids)} proteins, {len(func_edges)} functional / {len(phys_edges)} physical edges, {len(set(cids))} clusters ({time.perf_counter()-t_c:.1f}s)", flush=True)
 
-    data_f, _, _ = build_ppi_graph(ids, embs, func_edges)
+    id_to_idx = {pid: i for i, pid in enumerate(ids)}
+    func_pairs = np.asarray([(id_to_idx[a], id_to_idx[b]) for a, b, _ in func_edges if a in id_to_idx and b in id_to_idx], dtype=np.int64)
+    phys_pairs = np.asarray([(id_to_idx[a], id_to_idx[b]) for a, b, _ in phys_edges if a in id_to_idx and b in id_to_idx], dtype=np.int64)
+
+    class _EmbWrap:
+        def __init__(self, arr: np.ndarray) -> None:
+            self.x = torch.tensor(arr, dtype=torch.float32)
+
+    data_wrap = _EmbWrap(embs)
     seeds = [42, 7, 123]
     summary = {}
     for split_mode in ("node_disjoint", "cluster_disjoint"):
         rows, cos_rocs = [], []
         for s in seeds:
-            sp = (
-                node_disjoint_edge_split(len(ids), data_f.edge_index, test_node_frac=0.2, seed=s, negative_strategy="degree_matched")
-                if split_mode == "node_disjoint"
-                else cluster_disjoint_edge_split(len(ids), data_f.edge_index, cids, test_node_frac=0.2, seed=s, negative_strategy="degree_matched")
+            ts = time.perf_counter()
+            sp = fast_degree_matched_split(
+                len(ids), func_pairs, cluster_ids=cids if split_mode == "cluster_disjoint" else None, test_frac=0.2, seed=s
             )
-            rows.append(train_eval_inductive_minibatch(data_f, sp, s))
-            te_e = sp["test_pos"] + sp["test_neg"]
+            r = train_eval_inductive_minibatch(data_wrap, sp, s)
+            rows.append(r)
+            te_e = np.vstack([sp["test_pos"], sp["test_neg"]])
             te_y = np.array([1] * len(sp["test_pos"]) + [0] * len(sp["test_neg"]), dtype=np.int32)
-            u_idx = np.array([u for u, _ in te_e])
-            v_idx = np.array([v for _, v in te_e])
-            cos_sc = 0.5 * (np.sum(embs[u_idx] * embs[v_idx], axis=1) + 1.0)
-            cos_rocs.append(compute_link_metrics(te_y, cos_sc, seed=s, n_bootstrap=0)["roc_auc"])
+            cos_sc = 0.5 * (np.sum(embs[te_e[:, 0]] * embs[te_e[:, 1]], axis=1) + 1.0)
+            cos_r = compute_link_metrics(te_y, cos_sc, seed=s, n_bootstrap=0)["roc_auc"]
+            cos_rocs.append(cos_r)
+            print(f"    [{split_mode} seed={s}] ROC={r['calibrated']['roc_auc']} PR={r['calibrated']['pr_auc']} ECE {r['raw']['ece']}->{r['calibrated']['ece']} cos={cos_r} ({time.perf_counter()-ts:.1f}s)", flush=True)
         summary[split_mode] = {
             "inductive_head_roc_auc_mean": round(float(np.mean([r["calibrated"]["roc_auc"] for r in rows])), 4),
             "inductive_head_roc_auc_std": round(float(np.std([r["calibrated"]["roc_auc"] for r in rows])), 4),
@@ -287,14 +395,16 @@ def main() -> None:
             "calibrated_ece_mean": round(float(np.mean([r["calibrated"]["ece"] for r in rows])), 4),
             "cosine_roc_auc_mean": round(float(np.mean(cos_rocs)), 4),
         }
-        print(f"  [{split_mode}] {summary[split_mode]}", flush=True)
+        print(f"  [{split_mode} SUMMARY] {summary[split_mode]}", flush=True)
 
     # Physical subset (escore >= 0.4)
-    data_p, _, _ = build_ppi_graph(ids, embs, phys_edges)
     pr_rows = []
     for s in seeds:
-        sp = node_disjoint_edge_split(len(ids), data_p.edge_index, test_node_frac=0.2, seed=s, negative_strategy="degree_matched")
-        pr_rows.append(train_eval_inductive_minibatch(data_p, sp, s))
+        ts = time.perf_counter()
+        sp = fast_degree_matched_split(len(ids), phys_pairs, test_frac=0.2, seed=s)
+        r = train_eval_inductive_minibatch(data_wrap, sp, s)
+        pr_rows.append(r)
+        print(f"    [physical seed={s}] ROC={r['calibrated']['roc_auc']} PR={r['calibrated']['pr_auc']} ECE={r['calibrated']['ece']} ({time.perf_counter()-ts:.1f}s)", flush=True)
     phys_out = {
         "n_edges": len(phys_edges),
         "inductive_head_roc_auc_mean": round(float(np.mean([r["calibrated"]["roc_auc"] for r in pr_rows])), 4),

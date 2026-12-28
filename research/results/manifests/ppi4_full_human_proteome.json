@@ -1,0 +1,42 @@
+{
+  "benchmark_id": "ppi4_full_human_proteome",
+  "generated_at": "2026-12-28T16:42:40.371470+00:00",
+  "git_commit": "dcaf7f01ccd0b2e9c46e228ab945d55cb7408d81",
+  "n_proteins": 19243,
+  "proteome_fraction_approx": 0.9433,
+  "n_functional_edges": 197480,
+  "n_physical_edges_escore04": 76169,
+  "n_homology_clusters": 16258,
+  "dataset_provenance": {
+    "uniprot_sha256": "bd57890b92aa62f527c75a42ffbaf8791d4eb72bc288e54ff842ed1c7ea41d33",
+    "string_sha256": "5021ae2a08d00523505e81237d034627038202cc361429a5f2bf078aa511608f",
+    "esm2_650m_emb_sha256": "672bafec646469f7a7236a50d6e00bee7d8b025edf36a66f9d66abea488527be",
+    "is_synthetic": false
+  },
+  "functional_results_3seed_degree_matched": {
+    "node_disjoint": {
+      "inductive_head_roc_auc_mean": 0.9223,
+      "inductive_head_roc_auc_std": 0.0013,
+      "inductive_head_pr_auc_mean": 0.9303,
+      "raw_ece_mean": 0.0489,
+      "calibrated_ece_mean": 0.0382,
+      "cosine_roc_auc_mean": 0.5948
+    },
+    "cluster_disjoint": {
+      "inductive_head_roc_auc_mean": 0.9168,
+      "inductive_head_roc_auc_std": 0.0043,
+      "inductive_head_pr_auc_mean": 0.9247,
+      "raw_ece_mean": 0.0477,
+      "calibrated_ece_mean": 0.0376,
+      "cosine_roc_auc_mean": 0.5969
+    }
+  },
+  "physical_escore_04_results_3seed": {
+    "n_edges": 76169,
+    "inductive_head_roc_auc_mean": 0.9371,
+    "inductive_head_roc_auc_std": 0.0011,
+    "inductive_head_pr_auc_mean": 0.9464,
+    "calibrated_ece_mean": 0.0464
+  },
+  "runtime_seconds": 182.0
+}

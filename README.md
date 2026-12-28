@@ -98,3 +98,15 @@ All results below are strictly **`in_silico_only=True`, `experimentally_validate
 | PPI-3 `node_disjoint` (`26,350` functional edges) | **`0.8657 ± 0.0043`** | `0.8681` | **`0.0420`** | `0.6928` | `0.5800` | [ppi3_report.md](research/benchmarks/ppi/ppi3_report.md) |
 | PPI-3 `cluster_disjoint` (`4,721` homology clusters) | **`0.8662 ± 0.0029`** | `0.8661` | **`0.0423`** | `0.6982` | `0.5791` | [ppi3_report.md](research/benchmarks/ppi/ppi3_report.md) |
 | PPI-3 **Physical** (`escore ≥ 0.4`, `13,638` edges) | **`0.8622 ± 0.0071`** | — | **`0.0499`** | — | — | [ppi3_report.md](research/benchmarks/ppi/ppi3_report.md) |
+
+### `v3.3.0-ppi4` — Full Human Proteome (`19,243` Reviewed Swiss-Prot Proteins, `94.3%` Coverage)
+Vectorized strict endpoint-matched + training-degree-matched negatives, 3 seeds `[42, 7, 123]`, inner-val temperature scaling (`in_silico_only=True`, `experimentally_validated=False`):
+
+| Stage / Split | Proteins | Edges | `InductivePPIHead` ROC-AUC | PR-AUC | **Calibrated ECE** | `Cosine` | Report |
+|---|---:|---:|---:|---:|---:|---:|---|
+| PPI-1 (`node_disjoint`) | 250 | 3,837 | `0.7774 ± 0.0237` | `0.7674` | `0.1725` *(raw)* | `0.5507` | [remediated_report_v3.md](research/benchmarks/ppi/remediated_report_v3.md) |
+| PPI-2 (`node_disjoint`) | 1,000 | 2,141 | `0.8020 ± 0.0060` | `0.8064` | `0.0705` | `0.6046` | [wave2_report.md](research/benchmarks/ppi/wave2_report.md) |
+| PPI-3 (`cluster_disjoint`) | 5,000 | 26,350 | `0.8662 ± 0.0029` | `0.8661` | `0.0423` | `0.5791` | [ppi3_report.md](research/benchmarks/ppi/ppi3_report.md) |
+| **PPI-4 (`node_disjoint`)** | **19,243** | **197,480** | **`0.9223 ± 0.0013`** | **`0.9303`** | **`0.0382`** | `0.5948` | [ppi4_report.md](research/benchmarks/ppi/ppi4_report.md) |
+| **PPI-4 (`cluster_disjoint`, 16,258 clusters)** | **19,243** | **197,480** | **`0.9168 ± 0.0043`** | **`0.9247`** | **`0.0376`** | `0.5969` | [ppi4_report.md](research/benchmarks/ppi/ppi4_report.md) |
+| **PPI-4 Physical (`escore ≥ 0.4`)** | **19,243** | **76,169** | **`0.9371 ± 0.0011`** | **`0.9464`** | **`0.0464`** | — | [ppi4_report.md](research/benchmarks/ppi/ppi4_report.md) |
