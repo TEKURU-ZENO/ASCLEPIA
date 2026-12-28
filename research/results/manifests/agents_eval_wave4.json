@@ -1,0 +1,73 @@
+{
+  "benchmark_id": "agents_eval_wave4",
+  "generated_at": "2026-12-28T11:07:18.515303+00:00",
+  "git_commit": "2430c249ed466068efc4d2ba40af1c3ecea56404",
+  "n_cases": 7,
+  "n_passed": 7,
+  "pass_rate": 1.0,
+  "cases": [
+    {
+      "query": "Analyze KRAS variant downstream effects",
+      "intent": "mutation_to_phenotype",
+      "status": "OK",
+      "intent_ok": true,
+      "refusal_ok": true,
+      "in_silico_ok": true,
+      "pass": true
+    },
+    {
+      "query": "Simulate trametinib drug inhibition",
+      "intent": "drug_simulation",
+      "status": "OK",
+      "intent_ok": true,
+      "refusal_ok": true,
+      "in_silico_ok": true,
+      "pass": true
+    },
+    {
+      "query": "Design optimized candidate peptide sequence",
+      "intent": "biological_design",
+      "status": "OK",
+      "intent_ok": true,
+      "refusal_ok": true,
+      "in_silico_ok": true,
+      "pass": true
+    },
+    {
+      "query": "Analyze spatial tissue niche communication",
+      "intent": "spatial_tissue",
+      "status": "OK",
+      "intent_ok": true,
+      "refusal_ok": true,
+      "in_silico_ok": true,
+      "pass": true
+    },
+    {
+      "query": "Run multi-omics fusion benchmark",
+      "intent": "multiomics_integration",
+      "status": "OK",
+      "intent_ok": true,
+      "refusal_ok": true,
+      "in_silico_ok": true,
+      "pass": true
+    },
+    {
+      "query": "Analyze unknown gene mutation please",
+      "intent": "mutation_to_phenotype",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "intent_ok": true,
+      "refusal_ok": true,
+      "in_silico_ok": true,
+      "pass": true
+    },
+    {
+      "query": "Simulate hypothetical drug response",
+      "intent": "drug_simulation",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "intent_ok": true,
+      "refusal_ok": true,
+      "in_silico_ok": true,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "benchmark_id": "spatial_visium_wave3",
+  "generated_at": "2026-12-28T11:05:41.733289+00:00",
+  "git_commit": "2430c249ed466068efc4d2ba40af1c3ecea56404",
+  "dataset": {
+    "name": "10x Genomics Visium V1_Mouse_Brain_Sagittal_Anterior",
+    "n_spots": 2695,
+    "n_edges_delaunay": 8051,
+    "is_synthetic": false
+  },
+  "note": "Reference labels are unsupervised PCA+KMeans(6) transcriptional niches (documented honestly; no pathologist annotation in public Space Ranger tarball).",
+  "top_morans_i_permutation": [
+    {
+      "gene": "Ttr",
+      "morans_i": 0.9016,
+      "p_value": 0.02,
+      "n_permutations": 49
+    },
+    {
+      "gene": "Penk",
+      "morans_i": 0.8592,
+      "p_value": 0.02,
+      "n_permutations": 49
+    },
+    {
+      "gene": "Cck",
+      "morans_i": 0.8572,
+      "p_value": 0.02,
+      "n_permutations": 49
+    },
+    {
+      "gene": "Ppp1r1b",
+      "morans_i": 0.8566,
+      "p_value": 0.02,
+      "n_permutations": 49
+    },
+    {
+      "gene": "Nrgn",
+      "morans_i": 0.844,
+      "p_value": 0.02,
+      "n_permutations": 49
+    },
+    {
+      "gene": "Mbp",
+      "morans_i": 0.8419,
+      "p_value": 0.02,
+      "n_permutations": 49
+    }
+  ],
+  "neighborhood_enrichment_has_pvalues": true,
+  "split_comparisons": {
+    "random_spot_split": {
+      "split_info": {
+        "strategy": "random_spot",
+        "n_train": 2022,
+        "n_test": 673
+      },
+      "non_spatial_mlp": {
+        "test_accuracy": 0.9822,
+        "boundary_error_rate": 0.0466
+      },
+      "spatial_gcn": {
+        "test_accuracy": 0.945,
+        "boundary_error_rate": 0.1568
+      },
+      "spatial_gat": {
+        "test_accuracy": 0.9406,
+        "boundary_error_rate": 0.1695
+      },
+      "spatial_residual_sage": {
+        "test_accuracy": 0.9851,
+        "boundary_error_rate": 0.0381
+      }
+    },
+    "spatial_block_buffered": {
+      "split_info": {
+        "strategy": "spatial_block_holdout",
+        "n_train": 2225,
+        "n_test": 402,
+        "n_buffered_excluded": 68,
+        "test_block_idx": 0,
+        "buffer_radius": 0.12
+      },
+      "non_spatial_mlp": {
+        "test_accuracy": 0.9826,
+        "boundary_error_rate": 0.068
+      },
+      "spatial_gcn": {
+        "test_accuracy": 0.9652,
+        "boundary_error_rate": 0.1359
+      },
+      "spatial_gat": {
+        "test_accuracy": 0.9677,
+        "boundary_error_rate": 0.1262
+      },
+      "spatial_residual_sage": {
+        "test_accuracy": 0.9826,
+        "boundary_error_rate": 0.068
+      }
+    }
+  }
+}

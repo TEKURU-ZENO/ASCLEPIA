@@ -51,4 +51,13 @@ class KGEdge(BaseModel):
     relation: RelationType
     confidence: float = Field(default=0.8, ge=0.0, le=1.0)
     source: str = "curated_reference"
+    source_db: str | None = None
+    source_version: str | None = None
+    evidence_type: str = "curated_database"
+    organism: str = "Homo sapiens"
+    tissue_context: str | None = None
+    condition: str | None = None
+    publication: str | None = None
+    retrieved_at: str | None = None
+    is_synthetic: bool = False
     properties: dict[str, Any] = Field(default_factory=dict)

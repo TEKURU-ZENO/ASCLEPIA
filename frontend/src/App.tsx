@@ -386,6 +386,27 @@ export default function App() {
             {result?.executive_summary && (
               <div className="card" style={{ marginBottom: 12, background: "#0f172a" }}>
                 <strong>Executive Summary:</strong> {result.executive_summary}
+                <div style={{ marginTop: 8, display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <span className="badge" style={{ background: "#1e3a8a", color: "#bfdbfe" }}>IN-SILICO ONLY</span>
+                  <span className="badge" style={{ background: "#3f1d2e", color: "#fda4af" }}>NOT EXPERIMENTALLY VALIDATED</span>
+                  {result.status && <span className="badge" style={{ background: result.status === "INSUFFICIENT_EVIDENCE" ? "#78350f" : "#064e3b", color: "#fef3c7" }}>{result.status}</span>}
+                </div>
+              </div>
+            )}
+            {result?.execution_log && result.execution_log.length > 0 && (
+              <div style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: "0.78rem", color: "var(--muted)", marginBottom: 6 }}>Agent Execution DAG Trace</div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  {result.execution_log.map((step: any, i: number) => (
+                    <React.Fragment key={i}>
+                      <div style={{ padding: "6px 10px", borderRadius: 6, background: "#0f172a", border: "1px solid var(--border)", fontSize: "0.76rem" }}>
+                        <strong>{step.agent}</strong>: {step.action || step.engine || "step"}
+                        {step.status ? ` (${step.status})` : ""}
+                      </div>
+                      {i < result.execution_log.length - 1 && <span style={{ color: "var(--muted)" }}>→</span>}
+                    </React.Fragment>
+                  ))}
+                </div>
               </div>
             )}
             {result && <pre className="json">{JSON.stringify(result, null, 2)}</pre>}
@@ -402,21 +423,40 @@ export default function App() {
             </div>
             {result?.models && (
               <table className="data-table">
-                <thead><tr><th>Model ID</th><th>Engine</th><th>Architecture</th><th>Split</th><th>Metrics</th></tr></thead>
+                <thead><tr><th>Model ID</th><th>Engine</th><th>Status</th><th>Split</th><th>Metrics &amp; Uncertainty</th></tr></thead>
                 <tbody>
                   {result.models.map((m: any) => (
-                    <tr key={m.model_id}><td><code>{m.model_id}</code></td><td>{m.engine}</td><td>{m.architecture}</td><td>{m.split_strategy}</td><td><code>{JSON.stringify(m.metrics)}</code></td></tr>
+                    <tr key={m.model_id}>
+                      <td><code>{m.model_id}</code></td>
+                      <td>{m.engine}</td>
+                      <td>
+                        <span className="badge" style={{ background: m.status === "superseded_historical" ? "#7f1d1d" : "#064e3b", color: "#f8fafc" }}>
+                          {m.status === "superseded_historical" ? "SUPERSEDED" : "CURRENT"}
+                        </span>
+                      </td>
+                      <td>{m.split_strategy}</td>
+                      <td><code>{JSON.stringify(m.metrics)}</code></td>
+                    </tr>
                   ))}
                 </tbody>
               </table>
             )}
             {result?.datasets && (
               <table className="data-table">
-                <thead><tr><th>Dataset ID</th><th>Scale</th><th>Source</th><th>Fixture?</th></tr></thead>
+                <thead><tr><th>Dataset ID</th><th>Scale</th><th>Source</th><th>Classification</th></tr></thead>
                 <tbody>
-                  {result.datasets.map((d: any) => (
-                    <tr key={d.dataset_id}><td><code>{d.dataset_id}</code></td><td>{d.scale}</td><td>{d.source}</td><td>{d.is_synthetic_or_fixture ? "Yes" : "Real"}</td></tr>
-                  ))}
+                  {result.datasets.map((d: any) => {
+                    const cls = d.is_synthetic ? "SYNTHETIC" : (d.is_fixture || d.is_synthetic_or_fixture ? "FIXTURE" : "REAL");
+                    const bg = cls === "REAL" ? "#064e3b" : cls === "FIXTURE" ? "#78350f" : "#7f1d1d";
+                    return (
+                      <tr key={d.dataset_id}>
+                        <td><code>{d.dataset_id}</code></td>
+                        <td>{d.scale}</td>
+                        <td>{d.source}</td>
+                        <td><span className="badge" style={{ background: bg, color: "#f8fafc" }}>{cls}</span></td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             )}

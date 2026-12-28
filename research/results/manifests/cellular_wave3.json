@@ -1,0 +1,96 @@
+{
+  "benchmark_id": "cellular_wave3",
+  "generated_at": "2026-12-28T11:05:21.961961+00:00",
+  "git_commit": "2430c249ed466068efc4d2ba40af1c3ecea56404",
+  "data_boundary": "simulated_values (in-silico stoichiometric LP / ODE) strictly separated from observed_values.",
+  "simulated_values": {
+    "e_coli_core": {
+      "dataset_sha256": "0996e102fa4024bd2b17a9c24cc212ae1e1ff5eb584d3c5242e272f1294f0413",
+      "wt_biomass_hr_inv": 0.873922,
+      "n_reactions": 95,
+      "n_flexible_reactions_fva95_span_gt_01": 86,
+      "top_fva_spans": [
+        {
+          "reaction_id": "SUCDi",
+          "span": 999.2079
+        },
+        {
+          "reaction_id": "FRD7",
+          "span": 999.2079
+        },
+        {
+          "reaction_id": "FORt2",
+          "span": 34.3216
+        },
+        {
+          "reaction_id": "FORt",
+          "span": 34.3216
+        },
+        {
+          "reaction_id": "NADTRHD",
+          "span": 25.8171
+        },
+        {
+          "reaction_id": "THD2",
+          "span": 20.5875
+        }
+      ]
+    },
+    "human_iAB_RBC_283": {
+      "dataset_sha256": "c1833f67f6540c53993e02f93970510ba4d083217be64058f3887499d165427e",
+      "n_reactions": 469,
+      "n_metabolites": 342,
+      "n_genes": 346,
+      "atp_demand_reaction": "ASCL_ATPM_DEMAND",
+      "zero_carbon_atp_loop_audit": {
+        "zero_carbon_atp_flux": -0.0,
+        "has_thermodynamic_atp_loop": false,
+        "top_loop_reactions": [
+          {
+            "reaction_id": "GALT",
+            "flux": -1000.0
+          },
+          {
+            "reaction_id": "GALUi",
+            "flux": 1000.0
+          },
+          {
+            "reaction_id": "UGLT",
+            "flux": 1000.0
+          }
+        ]
+      },
+      "glucose_1_atp_yield": 2.0,
+      "fba_status": "optimal",
+      "sensitive_knockouts_sampled": []
+    },
+    "ode_identifiability_and_stability": {
+      "parameters_analyzed": [
+        "k_ras_act",
+        "k_raf_act",
+        "k_mek_act",
+        "k_erk_act",
+        "k_decay"
+      ],
+      "jacobian_singular_values": [
+        5.5548,
+        1.2276,
+        1.0674,
+        0.9319,
+        0.2851
+      ],
+      "fisher_condition_number": 19.48,
+      "ic_sweep_n": 15,
+      "ic_sweep_erk_steady_mean": 0.56933,
+      "ic_sweep_erk_steady_std": 0.0001,
+      "ic_sweep_erk_range": [
+        0.56904,
+        0.56944
+      ]
+    }
+  },
+  "observed_values": {
+    "e_coli_core_published_biomass_orth2011": 0.8739,
+    "human_rbc_theoretical_glycolysis_atp_per_glc": 2.0
+  }
+}

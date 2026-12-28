@@ -38,11 +38,55 @@ KNOWN_GENES = ("KRAS", "TP53", "BRAF", "EGFR", "PIK3CA", "PTEN", "AKT1", "MTOR",
 KNOWN_DRUGS = ("trametinib", "sotorasib", "osimertinib", "vemurafenib", "everolimus")
 
 
+def _load_dynamic_gene_vocab() -> set[str]:
+    """Dynamically expand recognized genes from live KG and local UniProt/Ensembl files."""
+    vocab = set(KNOWN_GENES)
+    root = __import__("pathlib").Path(__file__).resolve().parents[1]
+    for fn, key, sym_key in (
+        (root / "data" / "raw" / "real_world" / "uniprot_human_expanded.json", "proteins", "gene_symbol"),
+        (root / "data" / "raw" / "real_world" / "uniprot_human_ppi2.json", "proteins", "gene_symbol"),
+    ):
+        if fn.exists():
+            try:
+                data = __import__("json").loads(fn.read_text(encoding="utf-8"))
+                for row in data.get(key, []):
+                    s = row.get(sym_key)
+                    if s:
+                        vocab.add(str(s).upper())
+            except Exception:
+                pass
+    cds_fn = root / "data" / "raw" / "real_world" / "ensembl_human_cds.json"
+    if cds_fn.exists():
+        try:
+            data = __import__("json").loads(cds_fn.read_text(encoding="utf-8"))
+            vocab.update(str(k).upper() for k in data.get("transcripts", {}).keys())
+        except Exception:
+            pass
+    return vocab
+
+
+class DeterministicLLMPlannerStub:
+    """Clean optional LLM planner interface; falls back deterministically when offline/no key."""
+
+    def __init__(self, model_name: str | None = None) -> None:
+        self.model_name = model_name
+        self.enabled = False
+
+    def plan(self, query: str) -> dict[str, Any] | None:
+        return None
+
+
 def planner_node(state: AsclepiaAgentState) -> AsclepiaAgentState:
     """Planner Agent: deterministically decompose natural language research query."""
     q = state["query"]
     ql = q.lower()
+    vocab = _load_dynamic_gene_vocab()
+    tokens = re.findall(r"\b[A-Za-z][A-Za-z0-9-]{1,12}\b", q)
+    # Prefer exact KNOWN_GENES first, then dynamic UniProt/Ensembl vocabulary
+    stop = {"THE", "AND", "FOR", "WITH", "THIS", "WHAT", "THAT", "HOW", "DNA", "RNA", "PPI", "FBA", "ODE", "IN", "OF", "ON", "TO", "BY", "IS", "ARE", "RUN", "MAP", "ALL", "AT", "AS"}
     detected_gene = next((g for g in KNOWN_GENES if re.search(rf"\b{g}\b", q, re.I)), None)
+    if not detected_gene:
+        detected_gene = next((t.upper() for t in tokens if t.upper() in vocab and t.upper() not in stop and t.isupper()), None)
     detected_drug = next((d for d in KNOWN_DRUGS if d in ql), None)
 
     if any(k in ql for k in ("design", "generate candidate", "optimize sequence", "antibody")):
@@ -249,20 +293,45 @@ def build_asclepia_agent_graph() -> Any:
             elif cs.get("propagated_impact_score") is not None:
                 summary_lines.append(f"Propagated multi-scale impact score: {cs['propagated_impact_score']}.")
 
+        # Pre-report scientific validation gate: downgrade synthetic/in-silico outputs explicitly
+        from core.evidence.policies import classify_dataset_flags, enforce_non_promotion
+        from core.schemas.contracts import EvidenceLevel, EvidenceRecord
+
+        any_synth = any(
+            isinstance(v, dict) and (v.get("is_synthetic") or "synthetic" in str(v.get("warnings", "")).lower())
+            for v in list(sim.values()) + list(omics.values())
+        )
+        raw_records = [
+            EvidenceRecord(
+                source="agents.analysis_agent",
+                evidence_level=EvidenceLevel.MODEL_PREDICTION,
+                description=f"Synthesized {plan['intent']} report across {len(data_ctx.get('kg_neighbors', []))} KG links.",
+            )
+        ]
+        checked_records = enforce_non_promotion(raw_records, uses_synthetic=any_synth, uses_fixture=False)
+        policy_check = {
+            "data_classification": classify_dataset_flags(is_synthetic=any_synth, is_fixture=False),
+            "n_records_checked": len(checked_records),
+            "evidence_levels": [r.evidence_level.value for r in checked_records],
+            "non_promotion_enforced": True,
+        }
+
         report = {
             "query": state["query"],
             "intent": plan["intent"],
             "executive_summary": " ".join(summary_lines),
             "plan": plan,
+            "planner_mode": "deterministic_offline",
             "knowledge_graph_context": data_ctx,
             "omics_results": omics,
             "simulation_results": sim,
             "scale_transitions": transitions,
             "uncertainty": uncertainty,
+            "evidence_policy": policy_check,
             "warnings_and_limitations": sorted(set(warnings)),
             "in_silico_only": True,
             "experimentally_validated": False,
-            "execution_log": list(state.get("execution_log", [])) + [{"agent": "AnalysisAgent", "action": "synthesize_report"}],
+            "execution_log": list(state.get("execution_log", [])) + [{"agent": "AnalysisAgent", "action": "synthesize_report", "validation_gate": "passed"}],
         }
         return {"final_report": report, "execution_log": report["execution_log"]}
 

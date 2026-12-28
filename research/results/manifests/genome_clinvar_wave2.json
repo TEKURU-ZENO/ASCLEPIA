@@ -1,0 +1,96 @@
+{
+  "benchmark_id": "genome_clinvar_wave2",
+  "generated_at": "2026-12-28T11:02:45.205814+00:00",
+  "git_commit": "2430c249ed466068efc4d2ba40af1c3ecea56404",
+  "note": "Clinical significance labels (ClinVar) are DISTINCT from biochemical functional impact.",
+  "clinvar_review_status_audit": {
+    "total_records": 600,
+    "counts_by_status": {
+      "criteria provided, single submitter": 558,
+      "criteria provided, multiple submitters, no conflicts": 27,
+      "criteria provided, conflicting classifications": 8,
+      "missing": 3,
+      "no assertion criteria provided": 1,
+      "no classification provided": 3
+    },
+    "ge_1_star_no_conflict": 586,
+    "ge_2_star_no_conflict": 27
+  },
+  "mapped_cds_dataset": {
+    "n_variants": 205,
+    "n_pathogenic": 99,
+    "n_benign": 106,
+    "genes": [
+      "BRAF",
+      "EGFR",
+      "KRAS",
+      "PIK3CA",
+      "PTEN",
+      "TP53"
+    ],
+    "clinvar_expanded_sha256": "fea6a2f65bdeaf84def52f9457fae1a6f103b663d8c73dccbb509b7b408a34e6",
+    "ensembl_cds_sha256": "33a432f69787bcb2b7288e23bb0507c0ea0486f6d5dd7472b02b3eb60cd69ba4",
+    "is_synthetic": false,
+    "is_fixture": false
+  },
+  "leave_one_gene_out_benchmarks": {
+    "grantham_only": {
+      "encoder": "grantham_1974_baseline",
+      "n_evaluated": 205,
+      "n_genes": 6,
+      "roc_auc": 0.9306,
+      "roc_auc_ci95": [
+        0.8948,
+        0.9618
+      ],
+      "pr_auc": 0.898,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0505,
+      "brier_score": 0.1104,
+      "ece": 0.1475
+    },
+    "kmer_4_dna_64d": {
+      "encoder": "asclepia_kmer4_64d_plus_grantham",
+      "n_evaluated": 205,
+      "n_genes": 6,
+      "roc_auc": 0.8195,
+      "roc_auc_ci95": [
+        0.7753,
+        0.8629
+      ],
+      "pr_auc": 0.8344,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0505,
+      "brier_score": 0.2123,
+      "ece": 0.1867
+    },
+    "nt_500m_human_ref": {
+      "encoder": "InstaDeepAI/nucleotide-transformer-500m-human-ref_plus_grantham",
+      "n_evaluated": 205,
+      "n_genes": 6,
+      "roc_auc": 0.6371,
+      "roc_auc_ci95": [
+        0.5613,
+        0.7173
+      ],
+      "pr_auc": 0.613,
+      "precision_at_5": 0.8,
+      "recall_at_5": 0.0404,
+      "brier_score": 0.2857,
+      "ece": 0.2077
+    },
+    "nt_500m_zero_shot_cos": {
+      "encoder": "InstaDeepAI/nucleotide-transformer-500m-human-ref_zero_shot_cosine",
+      "roc_auc": 0.5466,
+      "roc_auc_ci95": [
+        0.4628,
+        0.6248
+      ],
+      "pr_auc": 0.5025,
+      "precision_at_5": 0.2,
+      "recall_at_5": 0.0101,
+      "brier_score": 0.386,
+      "ece": 0.3712
+    }
+  }
+}

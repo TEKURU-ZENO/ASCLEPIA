@@ -167,30 +167,71 @@ class ProteinEmbeddingExtractor:
         }
 
 
-def analyze_pdb_text(pdb_text: str, *, contact_cutoff_angstrom: float = 8.0) -> dict[str, Any]:
-    """Parse PDB coordinate text with Bio.PDB and compute structural summary & contact map."""
+def analyze_pdb_text(
+    pdb_text: str,
+    *,
+    contact_cutoff_angstrom: float = 8.0,
+    source_provenance: str | None = None,
+) -> dict[str, Any]:
+    """Parse PDB coordinate text with Bio.PDB and compute structure quality & contact map."""
+    import re
     from Bio.PDB import PDBParser
+
+    resolution_angstrom: float | None = None
+    for line in pdb_text.splitlines():
+        if line.startswith("REMARK   2 RESOLUTION."):
+            m = re.search(r"(\d+\.\d+)\s*ANGSTROM", line.upper())
+            if m:
+                resolution_angstrom = float(m.group(1))
+            break
 
     parser = PDBParser(QUIET=True)
     structure = parser.get_structure("protein", io.StringIO(pdb_text))
     coords: list[np.ndarray] = []
     residues: list[dict[str, Any]] = []
     bfactors: list[float] = []
+    chain_resseqs: dict[str, list[int]] = {}
     for model in structure:
         for chain in model:
             for res in chain:
                 if "CA" in res:
                     ca = res["CA"]
+                    resseq = int(res.id[1])
                     coords.append(np.asarray(ca.get_coord(), dtype=np.float64))
                     bfactors.append(float(ca.get_bfactor()))
+                    chain_resseqs.setdefault(chain.id, []).append(resseq)
                     residues.append(
-                        {"chain": chain.id, "resseq": int(res.id[1]), "resname": res.get_resname()}
+                        {"chain": chain.id, "resseq": resseq, "resname": res.get_resname()}
                     )
         break  # first model only
 
     n = len(coords)
     if n == 0:
-        return {"n_residues": 0, "radius_of_gyration": 0.0, "n_contacts": 0, "mean_bfactor": 0.0}
+        return {
+            "n_residues": 0,
+            "radius_of_gyration": 0.0,
+            "n_contacts": 0,
+            "mean_bfactor": 0.0,
+            "quality_flags": ["empty_structure"],
+            "source_provenance": source_provenance or "unspecified",
+        }
+
+    missing_gaps = 0
+    for seqs in chain_resseqs.values():
+        seqs_s = sorted(seqs)
+        for a, b in zip(seqs_s, seqs_s[1:]):
+            if b - a > 1:
+                missing_gaps += 1
+
+    bf_arr = np.asarray(bfactors, dtype=np.float64)
+    high_bf_frac = float(np.mean(bf_arr > 60.0))
+    quality_flags: list[str] = []
+    if resolution_angstrom is not None and resolution_angstrom > 3.0:
+        quality_flags.append("low_resolution_gt_3A")
+    if high_bf_frac > 0.25:
+        quality_flags.append("high_flexibility_bfactor_gt_60")
+    if missing_gaps > 0:
+        quality_flags.append(f"chain_gaps_detected_{missing_gaps}")
 
     arr = np.vstack(coords)
     centroid = arr.mean(axis=0)
@@ -203,6 +244,14 @@ def analyze_pdb_text(pdb_text: str, *, contact_cutoff_angstrom: float = 8.0) -> 
     top_hubs = np.argsort(-contact_counts)[: min(5, n)]
     return {
         "n_residues": n,
+        "n_chains": len(chain_resseqs),
+        "chain_ids": sorted(chain_resseqs.keys()),
+        "resolution_angstrom": resolution_angstrom,
+        "missing_residue_gaps": missing_gaps,
+        "high_bfactor_fraction": round(high_bf_frac, 4),
+        "quality_flags": quality_flags,
+        "quality_pass": resolution_angstrom is None or resolution_angstrom <= 3.5,
+        "source_provenance": source_provenance or "unspecified",
         "radius_of_gyration": round(rg, 3),
         "n_contacts": contacts,
         "contact_density": round(contacts / max(n, 1), 3),

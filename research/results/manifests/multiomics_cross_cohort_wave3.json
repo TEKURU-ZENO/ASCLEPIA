@@ -1,0 +1,107 @@
+{
+  "benchmark_id": "multiomics_cross_cohort_wave3",
+  "generated_at": "2026-12-28T11:05:30.444860+00:00",
+  "git_commit": "2430c249ed466068efc4d2ba40af1c3ecea56404",
+  "cohorts": {
+    "train_internal": {
+      "name": "TCGA-BRCA PanCancer Atlas",
+      "n_samples": 458,
+      "n_train": 344,
+      "n_test": 114,
+      "sha256": "d153c7e394ff7b0936dce6688b7951aa53454268a73ec5a414ae83ae4df1ec78"
+    },
+    "external_validation": {
+      "name": "TCGA-LUAD PanCancer Atlas",
+      "n_samples": 307,
+      "sha256": "054132ad9365581218345a57aea299f58eaab4bf07a62ca8336f41489f31d152"
+    },
+    "patient_overlap_count": 0,
+    "is_synthetic": false
+  },
+  "batch_effect_diagnostics": {
+    "transcriptomics": {
+      "n_shared_features": 118,
+      "mean_abs_mu_shift": 0.0,
+      "median_ks_stat": 0.0576
+    },
+    "proteomics": {
+      "n_shared_features": 49,
+      "mean_abs_mu_shift": 0.0,
+      "median_ks_stat": 0.0689
+    },
+    "genomics": {
+      "n_shared_features": 118,
+      "mean_abs_mu_shift": 0.0,
+      "median_ks_stat": 0.4527
+    }
+  },
+  "poe_vae": {
+    "brca_heldout": {
+      "reconstruction_r2": {
+        "transcriptomics": 0.3496,
+        "proteomics": 0.33,
+        "genomics": 0.1747
+      },
+      "cluster_silhouette": 0.1301,
+      "mcar_robustness": {
+        "drop_0pct_prot_cos_to_full": 1.0,
+        "drop_25pct_prot_cos_to_full": 0.972,
+        "drop_50pct_prot_cos_to_full": 0.9562
+      },
+      "mnar_high_expr_drop_prot_cos": 0.9352
+    },
+    "luad_external": {
+      "reconstruction_r2": {
+        "transcriptomics": 0.2113,
+        "proteomics": 0.2321,
+        "genomics": 0.1468
+      },
+      "cluster_silhouette": 0.1123,
+      "mcar_robustness": {
+        "drop_0pct_prot_cos_to_full": 1.0,
+        "drop_25pct_prot_cos_to_full": 0.9596,
+        "drop_50pct_prot_cos_to_full": 0.9262
+      },
+      "mnar_high_expr_drop_prot_cos": 0.9262
+    }
+  },
+  "baselines": {
+    "factor_analysis_mofa_style": {
+      "brca_heldout_silhouette": 0.0786,
+      "luad_external_silhouette": 0.0859
+    },
+    "concat_pca": {
+      "luad_external_silhouette": 0.1209
+    }
+  },
+  "contrastive_retrieval_mrna_to_rppa": {
+    "brca_heldout": {
+      "n_samples": 114,
+      "recall_at_1": 0.1842,
+      "recall_at_1_ci95": [
+        0.114,
+        0.2458
+      ],
+      "recall_at_5": 0.3947,
+      "recall_at_5_ci95": [
+        0.3068,
+        0.4737
+      ],
+      "random_baseline_r5": 0.0439
+    },
+    "luad_external": {
+      "n_samples": 307,
+      "recall_at_1": 0.0261,
+      "recall_at_1_ci95": [
+        0.013,
+        0.0424
+      ],
+      "recall_at_5": 0.0945,
+      "recall_at_5_ci95": [
+        0.0651,
+        0.1271
+      ],
+      "random_baseline_r5": 0.0163
+    }
+  }
+}

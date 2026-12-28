@@ -127,7 +127,16 @@ class GenomeEvolutionEngine(BaseBiologicalEngine):
             cds_pos = payload.get("cds_pos")
             ref = payload.get("ref")
             alt = payload.get("alt")
-            conservation_score = float(payload.get("conservation_score", 0.72))
+            raw_cons = payload.get("conservation_score")
+            if raw_cons is None:
+                conservation_score = 0.0
+                conservation_source = "not_provided"
+                warnings.append(
+                    "Conservation score not provided; no default conservation prior was substituted (set to 0.0)."
+                )
+            else:
+                conservation_score = float(raw_cons)
+                conservation_source = str(payload.get("conservation_source", "user_supplied"))
 
             if not cds:
                 fixture = load_reference_cds_fixture()
@@ -159,6 +168,7 @@ class GenomeEvolutionEngine(BaseBiologicalEngine):
                 "protein_id": protein_id,
                 "variant_annotation": ann_public,
                 "impact_prediction": impact,
+                "conservation_source": conservation_source,
                 "dna_embedding_cosine_shift": round(cos_shift, 6),
                 "wt_protein_seq": ann["wt_protein_seq"],
                 "alt_protein_seq": ann["alt_protein_seq"],

@@ -1,0 +1,53 @@
+{
+  "benchmark_id": "design_wave3",
+  "generated_at": "2026-12-28T11:05:42.707020+00:00",
+  "git_commit": "2430c249ed466068efc4d2ba40af1c3ecea56404",
+  "oversight": "STRICTLY IN-SILICO ONLY: No experimental binding, folding, or safety validation is claimed.",
+  "natural_reference": {
+    "n_proteins": 40,
+    "mean_gravy": -0.4476,
+    "mean_entropy": 3.7817
+  },
+  "generators": {
+    "evolutionary": {
+      "method": "motif_preserving_evolutionary_baseline",
+      "n_candidates": 12,
+      "validity_rate_score_ge_05": 1.0,
+      "uniqueness_rate": 1.0,
+      "mean_novelty_vs_seed": 0.4048,
+      "pairwise_diversity_hamming": 0.3352,
+      "redundancy_rate_sim_gt_85pct": 0.1515,
+      "mean_developability": 0.9993,
+      "ks_vs_natural_gravy": {
+        "stat": 0.7,
+        "p_value": 0.0001
+      },
+      "ks_vs_natural_entropy": {
+        "stat": 0.5,
+        "p_value": 0.0126
+      },
+      "in_silico_only": true,
+      "experimentally_validated": false
+    },
+    "sequence_vae": {
+      "method": "local_sequence_vae_baseline",
+      "n_candidates": 12,
+      "validity_rate_score_ge_05": 1.0,
+      "uniqueness_rate": 1.0,
+      "mean_novelty_vs_seed": 0.128,
+      "pairwise_diversity_hamming": 0.2186,
+      "redundancy_rate_sim_gt_85pct": 0.1364,
+      "mean_developability": 0.804,
+      "ks_vs_natural_gravy": {
+        "stat": 0.9,
+        "p_value": 0.0
+      },
+      "ks_vs_natural_entropy": {
+        "stat": 0.3917,
+        "p_value": 0.0904
+      },
+      "in_silico_only": true,
+      "experimentally_validated": false
+    }
+  }
+}

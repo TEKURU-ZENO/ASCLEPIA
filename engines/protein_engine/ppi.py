@@ -543,3 +543,150 @@ def train_and_evaluate_ppi(
         "subgroup_metrics": subgroup_metrics,
         "model": model,
     }
+
+
+def cluster_sequences_by_kmer_identity(
+    sequences: list[str],
+    *,
+    k: int = 3,
+    jaccard_threshold: float = 0.25,
+) -> list[int]:
+    """Greedy homology-aware clustering using amino-acid k-mer Jaccard similarity.
+
+    Groups proteins sharing substantial k-mer overlap into the same cluster so
+    cluster-disjoint splits prevent homologous sequence leakage between train and test.
+    """
+    n = len(sequences)
+    if n == 0:
+        return []
+    kmer_sets: list[set[str]] = []
+    for s in sequences:
+        u = s.strip().upper()
+        if len(u) < k:
+            kmer_sets.append({u})
+        else:
+            kmer_sets.append({u[i : i + k] for i in range(len(u) - k + 1)})
+
+    order = sorted(range(n), key=lambda i: -len(kmer_sets[i]))
+    cluster_ids = [-1] * n
+    rep_indices: list[int] = []
+    for idx in order:
+        ks = kmer_sets[idx]
+        assigned = -1
+        for cid, rep_i in enumerate(rep_indices):
+            rks = kmer_sets[rep_i]
+            inter = len(ks & rks)
+            if inter == 0:
+                continue
+            union = len(ks | rks)
+            if union > 0 and (inter / union) >= jaccard_threshold:
+                assigned = cid
+                break
+        if assigned == -1:
+            assigned = len(rep_indices)
+            rep_indices.append(idx)
+        cluster_ids[idx] = assigned
+    return cluster_ids
+
+
+def cluster_disjoint_edge_split(
+    n_nodes: int,
+    edge_index: torch.Tensor,
+    cluster_ids: list[int],
+    *,
+    test_node_frac: float = 0.25,
+    seed: int = 42,
+    negative_strategy: str = "degree_matched",
+    max_partition_attempts: int = 20,
+) -> dict[str, Any]:
+    """Strict homology-cluster-disjoint PPI split: whole clusters go exclusively to train OR test."""
+    if len(cluster_ids) != n_nodes:
+        raise ValueError(f"cluster_ids length {len(cluster_ids)} != n_nodes {n_nodes}")
+    clusters_to_nodes: dict[int, list[int]] = {}
+    for idx, cid in enumerate(cluster_ids):
+        clusters_to_nodes.setdefault(int(cid), []).append(idx)
+    all_cids = sorted(clusters_to_nodes.keys())
+
+    all_pos: set[tuple[int, int]] = set()
+    arr = edge_index.cpu().numpy()
+    for i in range(arr.shape[1]):
+        u, v = int(arr[0, i]), int(arr[1, i])
+        if u != v:
+            all_pos.add((min(u, v), max(u, v)))
+
+    target_test = max(2, int(round(n_nodes * test_node_frac)))
+    chosen = None
+    used_attempt = 0
+    for attempt in range(max_partition_attempts):
+        rng = np.random.default_rng(seed + attempt * 997)
+        perm_c = list(rng.permutation(all_cids))
+        te_nodes: set[int] = set()
+        te_cids: set[int] = set()
+        for c in perm_c:
+            if len(te_nodes) >= target_test:
+                break
+            te_cids.add(int(c))
+            te_nodes.update(clusters_to_nodes[int(c)])
+        tr_nodes = set(range(n_nodes)) - te_nodes
+        tr_pos = [e for e in sorted(all_pos) if e[0] in tr_nodes and e[1] in tr_nodes]
+        te_pos = [e for e in sorted(all_pos) if e[0] in te_nodes or e[1] in te_nodes]
+        if len(tr_pos) >= 2 and len(te_pos) >= 2 and len(tr_nodes) >= 2 and len(te_nodes) >= 2:
+            chosen = (tr_nodes, te_nodes, tr_pos, te_pos, te_cids)
+            used_attempt = attempt
+            break
+
+    if chosen is None:
+        raise ValueError(
+            f"Could not produce a cluster-disjoint split (nodes={n_nodes}, clusters={len(all_cids)}, edges={len(all_pos)})."
+        )
+
+    train_nodes, test_nodes, train_pos, test_pos, test_cids = chosen
+    train_cids = set(all_cids) - test_cids
+    assert not (train_cids & test_cids), "Cluster leakage detected!"
+
+    rng = np.random.default_rng(seed + used_attempt * 997 + 17)
+    train_degrees: dict[int, int] = {n: 0 for n in range(n_nodes)}
+    for u, v in train_pos:
+        train_degrees[u] += 1
+        train_degrees[v] += 1
+
+    test_pos_su = [e for e in test_pos if (e[0] in test_nodes) != (e[1] in test_nodes)]
+    test_pos_uu = [e for e in test_pos if e[0] in test_nodes and e[1] in test_nodes]
+
+    train_neg = _sample_train_negatives(train_nodes, all_pos, len(train_pos), rng)
+    test_neg_random = _sample_inductive_negatives(n_nodes, test_nodes, train_nodes, all_pos, len(test_pos), rng, mode="any_unseen")
+    test_neg_dm, dm_diag = sample_degree_matched_inductive_negatives(
+        test_pos, train_nodes, test_nodes, train_degrees, all_pos, rng, mode="any_unseen"
+    )
+    test_neg_su = _sample_inductive_negatives(n_nodes, test_nodes, train_nodes, all_pos, len(test_pos_su), rng, mode="seen_unseen")
+    test_neg_uu = _sample_inductive_negatives(n_nodes, test_nodes, train_nodes, all_pos, len(test_pos_uu), rng, mode="unseen_unseen")
+
+    primary_test_neg = test_neg_dm if negative_strategy == "degree_matched" else test_neg_random
+    mp_u, mp_v = [], []
+    for u, v in train_pos:
+        mp_u.extend([u, v])
+        mp_v.extend([v, u])
+    train_mp_edge_index = torch.tensor([mp_u, mp_v], dtype=torch.long) if mp_u else torch.zeros((2, 0), dtype=torch.long)
+    return {
+        "split_type": "cluster_disjoint",
+        "n_clusters_total": len(all_cids),
+        "n_train_clusters": len(train_cids),
+        "n_test_clusters": len(test_cids),
+        "train_nodes": sorted(train_nodes),
+        "test_nodes": sorted(test_nodes),
+        "partition_attempt": used_attempt,
+        "negative_strategy": negative_strategy,
+        "train_mp_edge_index": train_mp_edge_index,
+        "train_degrees": train_degrees,
+        "train_pos": train_pos,
+        "train_neg": train_neg,
+        "test_pos": test_pos,
+        "test_neg": primary_test_neg,
+        "test_neg_matched_random": test_neg_random,
+        "test_neg_degree_matched": test_neg_dm,
+        "degree_match_diagnostics": dm_diag,
+        "subgroups": {
+            "seen_unseen": {"pos": test_pos_su, "neg": test_neg_su},
+            "unseen_unseen": {"pos": test_pos_uu, "neg": test_neg_uu},
+        },
+    }

@@ -1,0 +1,1498 @@
+{
+  "benchmark_id": "ppi_wave2_complete",
+  "generated_at": "2026-12-28T11:02:39.569171+00:00",
+  "git_commit": "2430c249ed466068efc4d2ba40af1c3ecea56404",
+  "dataset_provenance": {
+    "ppi1_uniprot_sha256": "9273602a97c7fec825ac3c97328846c4e1f56c9bac98566807f295345b5c7914",
+    "ppi1_string_sha256": "6c0f8dd423a061c3cf78278ac128e2fe0b1687e5e8a9c0ce6de84f79abee9554",
+    "ppi2_uniprot_sha256": "5232a27f6eb5079650957e5d500ecd8adb95ae4766b05d2ebfa073a658f0fa68",
+    "ppi2_string_sha256": "20f4af07dfd320f51ae21305b2c1661ffad0ca1acdf5b692d8a0865dc2025d6e",
+    "is_synthetic": false,
+    "is_fixture": false
+  },
+  "ppi1_250": {
+    "n_proteins": 250,
+    "n_functional_edges": 3837,
+    "n_physical_edges_escore04": 2139,
+    "transductive_reference_seed42": {
+      "graphsage": {
+        "roc_auc": 0.8865,
+        "roc_auc_ci95": [
+          0.8649,
+          0.9023
+        ],
+        "pr_auc": 0.8537,
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.0065,
+        "brier_score": 0.1325,
+        "ece": 0.0277
+      },
+      "gat": {
+        "roc_auc": 0.8749,
+        "roc_auc_ci95": [
+          0.8537,
+          0.8922
+        ],
+        "pr_auc": 0.845,
+        "precision_at_5": 0.8,
+        "recall_at_5": 0.0052,
+        "brier_score": 0.1649,
+        "ece": 0.1212
+      },
+      "inductive_head": {
+        "roc_auc": 0.9221,
+        "roc_auc_ci95": [
+          0.9077,
+          0.9344
+        ],
+        "pr_auc": 0.9143,
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.0065,
+        "brier_score": 0.1127,
+        "ece": 0.0356
+      }
+    },
+    "functional_700": {
+      "cosine": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.5507,
+          "roc_auc_std": 0.016,
+          "pr_auc_mean": 0.5717,
+          "brier_mean": 0.442,
+          "ece_mean": 0.4403,
+          "per_seed_roc_auc": [
+            0.5471,
+            0.5332,
+            0.5718
+          ]
+        },
+        "seen_unseen": {
+          "roc_auc_mean": 0.5397,
+          "roc_auc_std": 0.0058,
+          "pr_auc_mean": 0.5687,
+          "brier_mean": 0.4426,
+          "ece_mean": 0.4401,
+          "per_seed_roc_auc": [
+            0.5404,
+            0.5322,
+            0.5464
+          ]
+        },
+        "unseen_unseen": {
+          "roc_auc_mean": 0.5658,
+          "roc_auc_std": 0.0259,
+          "pr_auc_mean": 0.5844,
+          "brier_mean": 0.4455,
+          "ece_mean": 0.4452,
+          "per_seed_roc_auc": [
+            0.5681,
+            0.5331,
+            0.5963
+          ]
+        }
+      },
+      "seq_mlp": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.6825,
+          "roc_auc_std": 0.028,
+          "pr_auc_mean": 0.664,
+          "brier_mean": 0.2442,
+          "ece_mean": 0.1238,
+          "per_seed_roc_auc": [
+            0.6966,
+            0.6434,
+            0.7076
+          ]
+        },
+        "seen_unseen": {
+          "roc_auc_mean": 0.7555,
+          "roc_auc_std": 0.0145,
+          "pr_auc_mean": 0.7387,
+          "brier_mean": 0.2088,
+          "ece_mean": 0.078,
+          "per_seed_roc_auc": [
+            0.7677,
+            0.7352,
+            0.7636
+          ]
+        },
+        "unseen_unseen": {
+          "roc_auc_mean": 0.6755,
+          "roc_auc_std": 0.0625,
+          "pr_auc_mean": 0.6567,
+          "brier_mean": 0.2509,
+          "ece_mean": 0.1465,
+          "per_seed_roc_auc": [
+            0.7245,
+            0.5872,
+            0.7147
+          ]
+        }
+      },
+      "graphsage": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.4974,
+          "roc_auc_std": 0.0111,
+          "pr_auc_mean": 0.5051,
+          "brier_mean": 0.4656,
+          "ece_mean": 0.4478,
+          "per_seed_roc_auc": [
+            0.5007,
+            0.5091,
+            0.4825
+          ]
+        },
+        "seen_unseen": {
+          "roc_auc_mean": 0.508,
+          "roc_auc_std": 0.0081,
+          "pr_auc_mean": 0.4715,
+          "brier_mean": 0.5024,
+          "ece_mean": 0.5051,
+          "per_seed_roc_auc": [
+            0.506,
+            0.5188,
+            0.4992
+          ]
+        },
+        "unseen_unseen": {
+          "roc_auc_mean": 0.5587,
+          "roc_auc_std": 0.026,
+          "pr_auc_mean": 0.5783,
+          "brier_mean": 0.2708,
+          "ece_mean": 0.1521,
+          "per_seed_roc_auc": [
+            0.5309,
+            0.5519,
+            0.5934
+          ]
+        }
+      },
+      "gat": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.6224,
+          "roc_auc_std": 0.035,
+          "pr_auc_mean": 0.62,
+          "brier_mean": 0.3709,
+          "ece_mean": 0.3449,
+          "per_seed_roc_auc": [
+            0.5854,
+            0.6125,
+            0.6694
+          ]
+        },
+        "seen_unseen": {
+          "roc_auc_mean": 0.6461,
+          "roc_auc_std": 0.0274,
+          "pr_auc_mean": 0.6318,
+          "brier_mean": 0.3668,
+          "ece_mean": 0.3422,
+          "per_seed_roc_auc": [
+            0.6172,
+            0.6382,
+            0.6828
+          ]
+        },
+        "unseen_unseen": {
+          "roc_auc_mean": 0.6005,
+          "roc_auc_std": 0.0588,
+          "pr_auc_mean": 0.6068,
+          "brier_mean": 0.3867,
+          "ece_mean": 0.368,
+          "per_seed_roc_auc": [
+            0.5574,
+            0.5604,
+            0.6837
+          ]
+        }
+      },
+      "inductive_head": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.7784,
+          "roc_auc_std": 0.022,
+          "pr_auc_mean": 0.7665,
+          "brier_mean": 0.2203,
+          "ece_mean": 0.1572,
+          "per_seed_roc_auc": [
+            0.773,
+            0.7546,
+            0.8077
+          ]
+        },
+        "seen_unseen": {
+          "roc_auc_mean": 0.8388,
+          "roc_auc_std": 0.0121,
+          "pr_auc_mean": 0.8331,
+          "brier_mean": 0.1849,
+          "ece_mean": 0.1266,
+          "per_seed_roc_auc": [
+            0.8343,
+            0.8268,
+            0.8553
+          ]
+        },
+        "unseen_unseen": {
+          "roc_auc_mean": 0.7593,
+          "roc_auc_std": 0.0388,
+          "pr_auc_mean": 0.7515,
+          "brier_mean": 0.2462,
+          "ece_mean": 0.2033,
+          "per_seed_roc_auc": [
+            0.7892,
+            0.7045,
+            0.7842
+          ]
+        }
+      }
+    },
+    "physical_escore_04": {
+      "cosine": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.5438,
+          "roc_auc_std": 0.0165,
+          "pr_auc_mean": 0.5701,
+          "brier_mean": 0.4449,
+          "ece_mean": 0.4431,
+          "per_seed_roc_auc": [
+            0.5262,
+            0.5393,
+            0.5658
+          ]
+        },
+        "seen_unseen": {
+          "roc_auc_mean": 0.5451,
+          "roc_auc_std": 0.0099,
+          "pr_auc_mean": 0.5731,
+          "brier_mean": 0.4431,
+          "ece_mean": 0.441,
+          "per_seed_roc_auc": [
+            0.5471,
+            0.5322,
+            0.5561
+          ]
+        },
+        "unseen_unseen": {
+          "roc_auc_mean": 0.5875,
+          "roc_auc_std": 0.0262,
+          "pr_auc_mean": 0.6008,
+          "brier_mean": 0.4438,
+          "ece_mean": 0.446,
+          "per_seed_roc_auc": [
+            0.5946,
+            0.5525,
+            0.6155
+          ]
+        }
+      },
+      "seq_mlp": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.6868,
+          "roc_auc_std": 0.0196,
+          "pr_auc_mean": 0.6621,
+          "brier_mean": 0.2355,
+          "ece_mean": 0.0943,
+          "per_seed_roc_auc": [
+            0.7107,
+            0.6628,
+            0.6868
+          ]
+        },
+        "seen_unseen": {
+          "roc_auc_mean": 0.758,
+          "roc_auc_std": 0.0084,
+          "pr_auc_mean": 0.7396,
+          "brier_mean": 0.2043,
+          "ece_mean": 0.0667,
+          "per_seed_roc_auc": [
+            0.7668,
+            0.7467,
+            0.7605
+          ]
+        },
+        "unseen_unseen": {
+          "roc_auc_mean": 0.6714,
+          "roc_auc_std": 0.0545,
+          "pr_auc_mean": 0.6497,
+          "brier_mean": 0.2485,
+          "ece_mean": 0.1432,
+          "per_seed_roc_auc": [
+            0.7484,
+            0.6338,
+            0.6319
+          ]
+        }
+      },
+      "graphsage": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.5172,
+          "roc_auc_std": 0.0234,
+          "pr_auc_mean": 0.5206,
+          "brier_mean": 0.4613,
+          "ece_mean": 0.4397,
+          "per_seed_roc_auc": [
+            0.5137,
+            0.5474,
+            0.4905
+          ]
+        },
+        "seen_unseen": {
+          "roc_auc_mean": 0.5376,
+          "roc_auc_std": 0.0237,
+          "pr_auc_mean": 0.4963,
+          "brier_mean": 0.5013,
+          "ece_mean": 0.5045,
+          "per_seed_roc_auc": [
+            0.542,
+            0.5641,
+            0.5066
+          ]
+        },
+        "unseen_unseen": {
+          "roc_auc_mean": 0.5507,
+          "roc_auc_std": 0.0276,
+          "pr_auc_mean": 0.5866,
+          "brier_mean": 0.2627,
+          "ece_mean": 0.1229,
+          "per_seed_roc_auc": [
+            0.5615,
+            0.5128,
+            0.5779
+          ]
+        }
+      },
+      "gat": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.6513,
+          "roc_auc_std": 0.0272,
+          "pr_auc_mean": 0.6376,
+          "brier_mean": 0.3151,
+          "ece_mean": 0.2664,
+          "per_seed_roc_auc": [
+            0.6226,
+            0.6435,
+            0.6878
+          ]
+        },
+        "seen_unseen": {
+          "roc_auc_mean": 0.6649,
+          "roc_auc_std": 0.0133,
+          "pr_auc_mean": 0.6239,
+          "brier_mean": 0.3119,
+          "ece_mean": 0.2698,
+          "per_seed_roc_auc": [
+            0.6533,
+            0.6579,
+            0.6836
+          ]
+        },
+        "unseen_unseen": {
+          "roc_auc_mean": 0.6217,
+          "roc_auc_std": 0.0218,
+          "pr_auc_mean": 0.6254,
+          "brier_mean": 0.3601,
+          "ece_mean": 0.3367,
+          "per_seed_roc_auc": [
+            0.6003,
+            0.6131,
+            0.6516
+          ]
+        }
+      },
+      "inductive_head": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.7734,
+          "roc_auc_std": 0.0111,
+          "pr_auc_mean": 0.7583,
+          "brier_mean": 0.2311,
+          "ece_mean": 0.1811,
+          "per_seed_roc_auc": [
+            0.7716,
+            0.7607,
+            0.7878
+          ]
+        },
+        "seen_unseen": {
+          "roc_auc_mean": 0.8228,
+          "roc_auc_std": 0.0065,
+          "pr_auc_mean": 0.8126,
+          "brier_mean": 0.2012,
+          "ece_mean": 0.1558,
+          "per_seed_roc_auc": [
+            0.8226,
+            0.815,
+            0.8308
+          ]
+        },
+        "unseen_unseen": {
+          "roc_auc_mean": 0.7673,
+          "roc_auc_std": 0.0197,
+          "pr_auc_mean": 0.7442,
+          "brier_mean": 0.2422,
+          "ece_mean": 0.2095,
+          "per_seed_roc_auc": [
+            0.7946,
+            0.7589,
+            0.7485
+          ]
+        }
+      }
+    }
+  },
+  "ppi2_1000": {
+    "n_proteins": 1000,
+    "n_functional_edges": 2141,
+    "n_physical_edges_escore04": 995,
+    "n_homology_clusters_k3_j025": 979,
+    "proteome_fraction_approx": 0.049,
+    "biophysical_128d": {
+      "node_disjoint": {
+        "cosine": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.5838,
+            "roc_auc_std": 0.0311,
+            "pr_auc_mean": 0.6075,
+            "brier_mean": 0.4775,
+            "ece_mean": 0.4789,
+            "per_seed_roc_auc": [
+              0.5605,
+              0.5632,
+              0.6278
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.5802,
+            "roc_auc_std": 0.0304,
+            "pr_auc_mean": 0.6168,
+            "brier_mean": 0.4786,
+            "ece_mean": 0.4797,
+            "per_seed_roc_auc": [
+              0.5651,
+              0.5529,
+              0.6226
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.5744,
+            "roc_auc_std": 0.0346,
+            "pr_auc_mean": 0.6012,
+            "brier_mean": 0.4761,
+            "ece_mean": 0.4782,
+            "per_seed_roc_auc": [
+              0.5467,
+              0.5533,
+              0.6231
+            ]
+          }
+        },
+        "seq_mlp": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.6767,
+            "roc_auc_std": 0.0168,
+            "pr_auc_mean": 0.6795,
+            "brier_mean": 0.2269,
+            "ece_mean": 0.043,
+            "per_seed_roc_auc": [
+              0.6985,
+              0.6577,
+              0.6738
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.7093,
+            "roc_auc_std": 0.0148,
+            "pr_auc_mean": 0.712,
+            "brier_mean": 0.2168,
+            "ece_mean": 0.0293,
+            "per_seed_roc_auc": [
+              0.729,
+              0.6935,
+              0.7053
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.692,
+            "roc_auc_std": 0.0379,
+            "pr_auc_mean": 0.7028,
+            "brier_mean": 0.2225,
+            "ece_mean": 0.0654,
+            "per_seed_roc_auc": [
+              0.7456,
+              0.6661,
+              0.6643
+            ]
+          }
+        },
+        "graphsage": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.4676,
+            "roc_auc_std": 0.035,
+            "pr_auc_mean": 0.4876,
+            "brier_mean": 0.4941,
+            "ece_mean": 0.4935,
+            "per_seed_roc_auc": [
+              0.422,
+              0.4736,
+              0.5072
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.3287,
+            "roc_auc_std": 0.0299,
+            "pr_auc_mean": 0.3897,
+            "brier_mean": 0.4985,
+            "ece_mean": 0.4946,
+            "per_seed_roc_auc": [
+              0.3006,
+              0.3154,
+              0.3702
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.4792,
+            "roc_auc_std": 0.0158,
+            "pr_auc_mean": 0.4994,
+            "brier_mean": 0.4717,
+            "ece_mean": 0.4687,
+            "per_seed_roc_auc": [
+              0.4673,
+              0.4687,
+              0.5016
+            ]
+          }
+        },
+        "gat": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.6372,
+            "roc_auc_std": 0.0245,
+            "pr_auc_mean": 0.6462,
+            "brier_mean": 0.3575,
+            "ece_mean": 0.3351,
+            "per_seed_roc_auc": [
+              0.6658,
+              0.6059,
+              0.64
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.6452,
+            "roc_auc_std": 0.0244,
+            "pr_auc_mean": 0.6464,
+            "brier_mean": 0.3537,
+            "ece_mean": 0.3276,
+            "per_seed_roc_auc": [
+              0.6737,
+              0.6142,
+              0.6477
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.5831,
+            "roc_auc_std": 0.0141,
+            "pr_auc_mean": 0.5904,
+            "brier_mean": 0.3744,
+            "ece_mean": 0.3542,
+            "per_seed_roc_auc": [
+              0.5904,
+              0.5634,
+              0.5956
+            ]
+          }
+        },
+        "inductive_head": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.7085,
+            "roc_auc_std": 0.0062,
+            "pr_auc_mean": 0.724,
+            "brier_mean": 0.2265,
+            "ece_mean": 0.0972,
+            "per_seed_roc_auc": [
+              0.7172,
+              0.7049,
+              0.7035
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.757,
+            "roc_auc_std": 0.006,
+            "pr_auc_mean": 0.7721,
+            "brier_mean": 0.2039,
+            "ece_mean": 0.064,
+            "per_seed_roc_auc": [
+              0.7509,
+              0.7549,
+              0.7652
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.7167,
+            "roc_auc_std": 0.0539,
+            "pr_auc_mean": 0.755,
+            "brier_mean": 0.2206,
+            "ece_mean": 0.1036,
+            "per_seed_roc_auc": [
+              0.7857,
+              0.71,
+              0.6543
+            ]
+          }
+        }
+      },
+      "cluster_disjoint": {
+        "cosine": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.5649,
+            "roc_auc_std": 0.0136,
+            "pr_auc_mean": 0.6011,
+            "brier_mean": 0.4787,
+            "ece_mean": 0.4788,
+            "per_seed_roc_auc": [
+              0.5663,
+              0.5476,
+              0.5807
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.569,
+            "roc_auc_std": 0.011,
+            "pr_auc_mean": 0.5964,
+            "brier_mean": 0.4776,
+            "ece_mean": 0.4781,
+            "per_seed_roc_auc": [
+              0.5623,
+              0.5603,
+              0.5845
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.5595,
+            "roc_auc_std": 0.0116,
+            "pr_auc_mean": 0.6255,
+            "brier_mean": 0.4789,
+            "ece_mean": 0.4804,
+            "per_seed_roc_auc": [
+              0.5431,
+              0.5687,
+              0.5666
+            ]
+          }
+        },
+        "seq_mlp": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.6677,
+            "roc_auc_std": 0.0105,
+            "pr_auc_mean": 0.6651,
+            "brier_mean": 0.2301,
+            "ece_mean": 0.038,
+            "per_seed_roc_auc": [
+              0.6622,
+              0.6585,
+              0.6824
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.7022,
+            "roc_auc_std": 0.0088,
+            "pr_auc_mean": 0.6985,
+            "brier_mean": 0.2199,
+            "ece_mean": 0.0323,
+            "per_seed_roc_auc": [
+              0.6904,
+              0.7115,
+              0.7047
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.6873,
+            "roc_auc_std": 0.0287,
+            "pr_auc_mean": 0.6971,
+            "brier_mean": 0.2238,
+            "ece_mean": 0.0794,
+            "per_seed_roc_auc": [
+              0.6735,
+              0.7272,
+              0.6612
+            ]
+          }
+        },
+        "graphsage": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.4597,
+            "roc_auc_std": 0.0232,
+            "pr_auc_mean": 0.4859,
+            "brier_mean": 0.4985,
+            "ece_mean": 0.4985,
+            "per_seed_roc_auc": [
+              0.4722,
+              0.4272,
+              0.4797
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.3364,
+            "roc_auc_std": 0.0217,
+            "pr_auc_mean": 0.393,
+            "brier_mean": 0.4995,
+            "ece_mean": 0.4987,
+            "per_seed_roc_auc": [
+              0.354,
+              0.3058,
+              0.3493
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.4558,
+            "roc_auc_std": 0.0437,
+            "pr_auc_mean": 0.5215,
+            "brier_mean": 0.4926,
+            "ece_mean": 0.4926,
+            "per_seed_roc_auc": [
+              0.4616,
+              0.3996,
+              0.5062
+            ]
+          }
+        },
+        "gat": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.6116,
+            "roc_auc_std": 0.0192,
+            "pr_auc_mean": 0.6399,
+            "brier_mean": 0.3783,
+            "ece_mean": 0.3568,
+            "per_seed_roc_auc": [
+              0.6381,
+              0.6034,
+              0.5932
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.6222,
+            "roc_auc_std": 0.0216,
+            "pr_auc_mean": 0.6342,
+            "brier_mean": 0.3611,
+            "ece_mean": 0.3343,
+            "per_seed_roc_auc": [
+              0.6477,
+              0.6241,
+              0.5948
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.617,
+            "roc_auc_std": 0.0119,
+            "pr_auc_mean": 0.675,
+            "brier_mean": 0.3938,
+            "ece_mean": 0.3823,
+            "per_seed_roc_auc": [
+              0.6327,
+              0.6144,
+              0.6038
+            ]
+          }
+        },
+        "inductive_head": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.6933,
+            "roc_auc_std": 0.0078,
+            "pr_auc_mean": 0.7169,
+            "brier_mean": 0.2329,
+            "ece_mean": 0.1021,
+            "per_seed_roc_auc": [
+              0.6854,
+              0.7039,
+              0.6905
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.7458,
+            "roc_auc_std": 0.0101,
+            "pr_auc_mean": 0.759,
+            "brier_mean": 0.2096,
+            "ece_mean": 0.0737,
+            "per_seed_roc_auc": [
+              0.7336,
+              0.7583,
+              0.7454
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.6685,
+            "roc_auc_std": 0.0301,
+            "pr_auc_mean": 0.7145,
+            "brier_mean": 0.243,
+            "ece_mean": 0.1399,
+            "per_seed_roc_auc": [
+              0.6265,
+              0.6954,
+              0.6835
+            ]
+          }
+        }
+      }
+    },
+    "esm2_t33_650M_1280d": {
+      "node_disjoint": {
+        "cosine": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.6046,
+            "roc_auc_std": 0.0175,
+            "pr_auc_mean": 0.6409,
+            "brier_mean": 0.4356,
+            "ece_mean": 0.4329,
+            "per_seed_roc_auc": [
+              0.5822,
+              0.6066,
+              0.6249
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.6036,
+            "roc_auc_std": 0.0072,
+            "pr_auc_mean": 0.6371,
+            "brier_mean": 0.4345,
+            "ece_mean": 0.4317,
+            "per_seed_roc_auc": [
+              0.5934,
+              0.6088,
+              0.6087
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.6098,
+            "roc_auc_std": 0.044,
+            "pr_auc_mean": 0.6554,
+            "brier_mean": 0.432,
+            "ece_mean": 0.434,
+            "per_seed_roc_auc": [
+              0.5516,
+              0.6199,
+              0.658
+            ]
+          }
+        },
+        "seq_mlp": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.741,
+            "roc_auc_std": 0.0076,
+            "pr_auc_mean": 0.7351,
+            "brier_mean": 0.2186,
+            "ece_mean": 0.1048,
+            "per_seed_roc_auc": [
+              0.7518,
+              0.7354,
+              0.7358
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.7796,
+            "roc_auc_std": 0.0041,
+            "pr_auc_mean": 0.7728,
+            "brier_mean": 0.199,
+            "ece_mean": 0.0816,
+            "per_seed_roc_auc": [
+              0.7843,
+              0.7744,
+              0.7802
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.7641,
+            "roc_auc_std": 0.0484,
+            "pr_auc_mean": 0.761,
+            "brier_mean": 0.2091,
+            "ece_mean": 0.1073,
+            "per_seed_roc_auc": [
+              0.8024,
+              0.794,
+              0.6958
+            ]
+          }
+        },
+        "graphsage": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.566,
+            "roc_auc_std": 0.0203,
+            "pr_auc_mean": 0.5619,
+            "brier_mean": 0.4988,
+            "ece_mean": 0.4992,
+            "per_seed_roc_auc": [
+              0.584,
+              0.5764,
+              0.5376
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.4126,
+            "roc_auc_std": 0.0202,
+            "pr_auc_mean": 0.4194,
+            "brier_mean": 0.4999,
+            "ece_mean": 0.4996,
+            "per_seed_roc_auc": [
+              0.4334,
+              0.4191,
+              0.3853
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.6517,
+            "roc_auc_std": 0.0532,
+            "pr_auc_mean": 0.6727,
+            "brier_mean": 0.494,
+            "ece_mean": 0.4958,
+            "per_seed_roc_auc": [
+              0.6488,
+              0.7183,
+              0.5881
+            ]
+          }
+        },
+        "gat": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.7348,
+            "roc_auc_std": 0.0126,
+            "pr_auc_mean": 0.7469,
+            "brier_mean": 0.2518,
+            "ece_mean": 0.2051,
+            "per_seed_roc_auc": [
+              0.7268,
+              0.725,
+              0.7525
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.7527,
+            "roc_auc_std": 0.0049,
+            "pr_auc_mean": 0.7486,
+            "brier_mean": 0.2416,
+            "ece_mean": 0.1897,
+            "per_seed_roc_auc": [
+              0.7588,
+              0.7469,
+              0.7525
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.6791,
+            "roc_auc_std": 0.004,
+            "pr_auc_mean": 0.7104,
+            "brier_mean": 0.2836,
+            "ece_mean": 0.2382,
+            "per_seed_roc_auc": [
+              0.6765,
+              0.6848,
+              0.676
+            ]
+          }
+        },
+        "inductive_head": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.802,
+            "roc_auc_std": 0.006,
+            "pr_auc_mean": 0.8064,
+            "brier_mean": 0.2342,
+            "ece_mean": 0.219,
+            "per_seed_roc_auc": [
+              0.8063,
+              0.8062,
+              0.7936
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.8385,
+            "roc_auc_std": 0.0081,
+            "pr_auc_mean": 0.8499,
+            "brier_mean": 0.2004,
+            "ece_mean": 0.1834,
+            "per_seed_roc_auc": [
+              0.846,
+              0.8422,
+              0.8273
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.805,
+            "roc_auc_std": 0.0248,
+            "pr_auc_mean": 0.818,
+            "brier_mean": 0.2336,
+            "ece_mean": 0.2218,
+            "per_seed_roc_auc": [
+              0.8061,
+              0.8348,
+              0.7742
+            ]
+          }
+        }
+      },
+      "cluster_disjoint": {
+        "cosine": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.6141,
+            "roc_auc_std": 0.0122,
+            "pr_auc_mean": 0.6554,
+            "brier_mean": 0.4338,
+            "ece_mean": 0.4325,
+            "per_seed_roc_auc": [
+              0.6106,
+              0.6304,
+              0.6012
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.6089,
+            "roc_auc_std": 0.0063,
+            "pr_auc_mean": 0.6398,
+            "brier_mean": 0.4339,
+            "ece_mean": 0.4313,
+            "per_seed_roc_auc": [
+              0.6103,
+              0.6158,
+              0.6005
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.65,
+            "roc_auc_std": 0.0157,
+            "pr_auc_mean": 0.6962,
+            "brier_mean": 0.4309,
+            "ece_mean": 0.4337,
+            "per_seed_roc_auc": [
+              0.6433,
+              0.635,
+              0.6717
+            ]
+          }
+        },
+        "seq_mlp": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.7436,
+            "roc_auc_std": 0.0134,
+            "pr_auc_mean": 0.7351,
+            "brier_mean": 0.2164,
+            "ece_mean": 0.0958,
+            "per_seed_roc_auc": [
+              0.7316,
+              0.7624,
+              0.7369
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.7824,
+            "roc_auc_std": 0.0078,
+            "pr_auc_mean": 0.7796,
+            "brier_mean": 0.197,
+            "ece_mean": 0.0769,
+            "per_seed_roc_auc": [
+              0.7756,
+              0.7933,
+              0.7783
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.7123,
+            "roc_auc_std": 0.0442,
+            "pr_auc_mean": 0.7194,
+            "brier_mean": 0.2347,
+            "ece_mean": 0.1499,
+            "per_seed_roc_auc": [
+              0.701,
+              0.7712,
+              0.6648
+            ]
+          }
+        },
+        "graphsage": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.5198,
+            "roc_auc_std": 0.0042,
+            "pr_auc_mean": 0.5333,
+            "brier_mean": 0.4994,
+            "ece_mean": 0.4996,
+            "per_seed_roc_auc": [
+              0.5148,
+              0.5251,
+              0.5195
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.3873,
+            "roc_auc_std": 0.0135,
+            "pr_auc_mean": 0.4099,
+            "brier_mean": 0.4999,
+            "ece_mean": 0.4998,
+            "per_seed_roc_auc": [
+              0.372,
+              0.4049,
+              0.3849
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.6134,
+            "roc_auc_std": 0.0428,
+            "pr_auc_mean": 0.6637,
+            "brier_mean": 0.4968,
+            "ece_mean": 0.4979,
+            "per_seed_roc_auc": [
+              0.6347,
+              0.5536,
+              0.6518
+            ]
+          }
+        },
+        "gat": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.74,
+            "roc_auc_std": 0.0077,
+            "pr_auc_mean": 0.7459,
+            "brier_mean": 0.2518,
+            "ece_mean": 0.2,
+            "per_seed_roc_auc": [
+              0.7367,
+              0.7327,
+              0.7506
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.7513,
+            "roc_auc_std": 0.0064,
+            "pr_auc_mean": 0.7404,
+            "brier_mean": 0.2468,
+            "ece_mean": 0.1969,
+            "per_seed_roc_auc": [
+              0.7478,
+              0.7457,
+              0.7603
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.7059,
+            "roc_auc_std": 0.0435,
+            "pr_auc_mean": 0.7416,
+            "brier_mean": 0.2815,
+            "ece_mean": 0.2497,
+            "per_seed_roc_auc": [
+              0.6801,
+              0.6705,
+              0.7672
+            ]
+          }
+        },
+        "inductive_head": {
+          "primary_any_unseen": {
+            "roc_auc_mean": 0.813,
+            "roc_auc_std": 0.0091,
+            "pr_auc_mean": 0.8176,
+            "brier_mean": 0.2232,
+            "ece_mean": 0.2014,
+            "per_seed_roc_auc": [
+              0.8038,
+              0.8254,
+              0.8098
+            ]
+          },
+          "seen_unseen": {
+            "roc_auc_mean": 0.8432,
+            "roc_auc_std": 0.0118,
+            "pr_auc_mean": 0.8471,
+            "brier_mean": 0.1974,
+            "ece_mean": 0.1731,
+            "per_seed_roc_auc": [
+              0.8283,
+              0.8571,
+              0.8443
+            ]
+          },
+          "unseen_unseen": {
+            "roc_auc_mean": 0.7827,
+            "roc_auc_std": 0.0473,
+            "pr_auc_mean": 0.8025,
+            "brier_mean": 0.2318,
+            "ece_mean": 0.2078,
+            "per_seed_roc_auc": [
+              0.7314,
+              0.8456,
+              0.7712
+            ]
+          }
+        }
+      }
+    },
+    "physical_escore_04_esm2_650m_node_disjoint": {
+      "cosine": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.5956,
+          "roc_auc_std": 0.0206,
+          "pr_auc_mean": 0.6586,
+          "brier_mean": 0.44,
+          "ece_mean": 0.4402,
+          "per_seed_roc_auc": [
+            0.5803,
+            0.5818,
+            0.6247
+          ]
+        }
+      },
+      "seq_mlp": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.7551,
+          "roc_auc_std": 0.0281,
+          "pr_auc_mean": 0.7365,
+          "brier_mean": 0.2084,
+          "ece_mean": 0.0814,
+          "per_seed_roc_auc": [
+            0.7905,
+            0.7531,
+            0.7218
+          ]
+        }
+      },
+      "graphsage": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.5538,
+          "roc_auc_std": 0.0148,
+          "pr_auc_mean": 0.5516,
+          "brier_mean": 0.4997,
+          "ece_mean": 0.4998,
+          "per_seed_roc_auc": [
+            0.5349,
+            0.5554,
+            0.5711
+          ]
+        }
+      },
+      "gat": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.7302,
+          "roc_auc_std": 0.027,
+          "pr_auc_mean": 0.7475,
+          "brier_mean": 0.2514,
+          "ece_mean": 0.1944,
+          "per_seed_roc_auc": [
+            0.743,
+            0.6926,
+            0.755
+          ]
+        }
+      },
+      "inductive_head": {
+        "primary_any_unseen": {
+          "roc_auc_mean": 0.8069,
+          "roc_auc_std": 0.0104,
+          "pr_auc_mean": 0.8067,
+          "brier_mean": 0.2393,
+          "ece_mean": 0.2318,
+          "per_seed_roc_auc": [
+            0.8212,
+            0.8026,
+            0.7968
+          ]
+        }
+      }
+    }
+  },
+  "pdb_quality_audit": {
+    "BRAF_4MNF": {
+      "n_residues": 514,
+      "n_chains": 2,
+      "chain_ids": [
+        "A",
+        "B"
+      ],
+      "resolution_angstrom": 2.8,
+      "missing_residue_gaps": 2,
+      "high_bfactor_fraction": 0.1965,
+      "quality_flags": [
+        "chain_gaps_detected_2"
+      ],
+      "quality_pass": true,
+      "source_provenance": "RCSB PDB (4MNF)",
+      "radius_of_gyration": 25.09,
+      "n_contacts": 1924,
+      "contact_density": 3.743,
+      "mean_bfactor": 48.601,
+      "candidate_buried_or_pocket_residues": [
+        {
+          "chain": "A",
+          "resseq": 647,
+          "resname": "TYR",
+          "contact_count": 16
+        },
+        {
+          "chain": "B",
+          "resseq": 647,
+          "resname": "TYR",
+          "contact_count": 15
+        },
+        {
+          "chain": "B",
+          "resseq": 640,
+          "resname": "TYR",
+          "contact_count": 15
+        },
+        {
+          "chain": "B",
+          "resseq": 641,
+          "resname": "ALA",
+          "contact_count": 15
+        },
+        {
+          "chain": "B",
+          "resseq": 591,
+          "resname": "LYS",
+          "contact_count": 15
+        }
+      ]
+    },
+    "EGFR_1M17": {
+      "n_residues": 312,
+      "n_chains": 1,
+      "chain_ids": [
+        "A"
+      ],
+      "resolution_angstrom": 2.6,
+      "missing_residue_gaps": 1,
+      "high_bfactor_fraction": 0.3846,
+      "quality_flags": [
+        "high_flexibility_bfactor_gt_60",
+        "chain_gaps_detected_1"
+      ],
+      "quality_pass": true,
+      "source_provenance": "RCSB PDB (1M17)",
+      "radius_of_gyration": 22.175,
+      "n_contacts": 1113,
+      "contact_density": 3.567,
+      "mean_bfactor": 60.61,
+      "candidate_buried_or_pocket_residues": [
+        {
+          "chain": "A",
+          "resseq": 867,
+          "resname": "TYR",
+          "contact_count": 15
+        },
+        {
+          "chain": "A",
+          "resseq": 872,
+          "resname": "ASP",
+          "contact_count": 15
+        },
+        {
+          "chain": "A",
+          "resseq": 828,
+          "resname": "LYS",
+          "contact_count": 15
+        },
+        {
+          "chain": "A",
+          "resseq": 827,
+          "resname": "VAL",
+          "contact_count": 15
+        },
+        {
+          "chain": "A",
+          "resseq": 819,
+          "resname": "VAL",
+          "contact_count": 15
+        }
+      ]
+    },
+    "KRAS_4OBE": {
+      "n_residues": 339,
+      "n_chains": 2,
+      "chain_ids": [
+        "A",
+        "B"
+      ],
+      "resolution_angstrom": 1.24,
+      "missing_residue_gaps": 0,
+      "high_bfactor_fraction": 0.0059,
+      "quality_flags": [],
+      "quality_pass": true,
+      "source_provenance": "RCSB PDB (4OBE)",
+      "radius_of_gyration": 20.775,
+      "n_contacts": 1313,
+      "contact_density": 3.873,
+      "mean_bfactor": 13.864,
+      "candidate_buried_or_pocket_residues": [
+        {
+          "chain": "B",
+          "resseq": 150,
+          "resname": "GLN",
+          "contact_count": 16
+        },
+        {
+          "chain": "B",
+          "resseq": 81,
+          "resname": "VAL",
+          "contact_count": 16
+        },
+        {
+          "chain": "A",
+          "resseq": 82,
+          "resname": "PHE",
+          "contact_count": 16
+        },
+        {
+          "chain": "A",
+          "resseq": 81,
+          "resname": "VAL",
+          "contact_count": 16
+        },
+        {
+          "chain": "B",
+          "resseq": 82,
+          "resname": "PHE",
+          "contact_count": 15
+        }
+      ]
+    },
+    "TP53_1TUP": {
+      "n_residues": 585,
+      "n_chains": 3,
+      "chain_ids": [
+        "A",
+        "B",
+        "C"
+      ],
+      "resolution_angstrom": 2.2,
+      "missing_residue_gaps": 0,
+      "high_bfactor_fraction": 0.0821,
+      "quality_flags": [],
+      "quality_pass": true,
+      "source_provenance": "RCSB PDB (1TUP)",
+      "radius_of_gyration": 30.224,
+      "n_contacts": 2325,
+      "contact_density": 3.974,
+      "mean_bfactor": 33.764,
+      "candidate_buried_or_pocket_residues": [
+        {
+          "chain": "C",
+          "resseq": 278,
+          "resname": "PRO",
+          "contact_count": 19
+        },
+        {
+          "chain": "B",
+          "resseq": 135,
+          "resname": "CYS",
+          "contact_count": 18
+        },
+        {
+          "chain": "B",
+          "resseq": 278,
+          "resname": "PRO",
+          "contact_count": 18
+        },
+        {
+          "chain": "C",
+          "resseq": 134,
+          "resname": "PHE",
+          "contact_count": 17
+        },
+        {
+          "chain": "A",
+          "resseq": 278,
+          "resname": "PRO",
+          "contact_count": 17
+        }
+      ]
+    }
+  }
+}

@@ -28,15 +28,41 @@ class BiologicalKnowledgeGraph:
         )
 
     def add_edge(self, edge: KGEdge) -> None:
+        src_key = edge.source_db or edge.source
         self.graph.add_edge(
             edge.source_id,
             edge.target_id,
-            key=edge.relation.value,
+            key=f"{edge.relation.value}:{src_key}",
             relation=edge.relation.value,
             confidence=edge.confidence,
             source=edge.source,
+            source_db=src_key,
+            source_version=edge.source_version,
+            evidence_type=edge.evidence_type,
+            organism=edge.organism,
+            tissue_context=edge.tissue_context,
+            condition=edge.condition,
+            publication=edge.publication,
+            retrieved_at=edge.retrieved_at,
+            is_synthetic=edge.is_synthetic,
             **edge.properties,
         )
+
+    def detect_contradictions(self) -> list[dict[str, Any]]:
+        """Detect edges sharing (source, target, relation) with conflicting polarity/evidence."""
+        by_pair: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+        for u, v, d in self.graph.edges(data=True):
+            by_pair.setdefault((u, v, str(d.get("relation", ""))), []).append(dict(d))
+        conflicts: list[dict[str, Any]] = []
+        for (u, v, rel), elist in by_pair.items():
+            if len(elist) > 1:
+                confs = [float(e.get("confidence", 0.0)) for e in elist]
+                pols = {e.get("evidence_type") for e in elist}
+                if (max(confs) - min(confs) > 0.4) or len(pols) > 1:
+                    conflicts.append(
+                        {"source": u, "target": v, "relation": rel, "n_records": len(elist), "evidence_types": sorted(str(p) for p in pols), "confidence_span": [min(confs), max(confs)]}
+                    )
+        return conflicts
 
     def has_node(self, node_id: str) -> bool:
         return self.graph.has_node(node_id)

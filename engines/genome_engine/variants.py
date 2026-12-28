@@ -148,10 +148,22 @@ def apply_cds_mutation(cds_seq: str, cds_pos_1idx: int, ref: str, alt: str) -> d
 
     if delta_len != 0:
         if delta_len % 3 != 0:
-            consequence = "frameshift_variant"
+            consequence = "frameshift_variant" if (len(ref_u) == 1 or len(alt_u) == 1) else "complex_frameshift_indel"
         else:
-            consequence = "inframe_insertion" if delta_len > 0 else "inframe_deletion"
-        grantham = 150.0 if consequence == "frameshift_variant" else 80.0
+            if len(ref_u) > 1 and len(alt_u) > 1:
+                consequence = "complex_inframe_indel"
+            else:
+                consequence = "inframe_insertion" if delta_len > 0 else "inframe_deletion"
+        grantham = 150.0 if "frameshift" in consequence else 80.0
+    elif len(ref_u) > 1:
+        # Multi-nucleotide variant (MNV)
+        if wt_prot == alt_prot:
+            consequence = "mnv_synonymous"
+        elif "*" in alt_prot and "*" not in wt_prot:
+            consequence = "mnv_stop_gained"
+        else:
+            consequence = "mnv_missense"
+        grantham = grantham_distance(ref_aa, alt_aa)
     else:
         if ref_aa == alt_aa:
             consequence = "synonymous_variant"

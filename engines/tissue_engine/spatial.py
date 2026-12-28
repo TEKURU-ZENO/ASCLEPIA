@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -116,6 +117,74 @@ def neighborhood_enrichment(
         "domains": domain_names,
         "observed_contacts": np.round(obs, 1).tolist(),
         "zscore_matrix": np.round(z, 3).tolist(),
+        "pvalue_matrix": np.round(
+            (np.sum(np.abs(perms - mu) >= np.abs(obs - mu), axis=0) + 1.0) / (n_permutations + 1.0), 4
+        ).tolist(),
+        "n_permutations": int(n_permutations),
+    }
+
+
+def compute_morans_i_permutation(
+    values: np.ndarray,
+    edges: list[tuple[int, int]],
+    *,
+    n_permutations: int = 99,
+    seed: int = 42,
+) -> dict[str, float]:
+    """Compute global Moran's I with a permutation-based two-sided p-value."""
+    obs = compute_morans_i(values, edges)
+    rng = np.random.default_rng(seed)
+    x = np.asarray(values, dtype=np.float64)
+    exceed = 0
+    for _ in range(n_permutations):
+        pi = compute_morans_i(rng.permutation(x), edges)
+        if abs(pi) >= abs(obs):
+            exceed += 1
+    pval = (exceed + 1.0) / (n_permutations + 1.0)
+    return {"morans_i": obs, "p_value": round(float(pval), 4), "n_permutations": int(n_permutations)}
+
+
+def spatial_block_split(
+    coords: np.ndarray,
+    *,
+    test_fraction: float = 0.25,
+    n_blocks_x: int = 2,
+    n_blocks_y: int = 2,
+    test_block_idx: int = 0,
+    buffer_radius: float = 0.0,
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+    """Spatially blocked holdout split to prevent neighboring-spot leakage.
+
+    Assigns spots to a ``n_blocks_x x n_blocks_y`` grid and holds out one entire spatial
+    block as the test region, optionally discarding a spatial buffer strip around it from training.
+    """
+    pts = np.asarray(coords, dtype=np.float64)
+    n = len(pts)
+    xs = np.linspace(pts[:, 0].min(), pts[:, 0].max() + 1e-6, n_blocks_x + 1)
+    ys = np.linspace(pts[:, 1].min(), pts[:, 1].max() + 1e-6, n_blocks_y + 1)
+    bx = np.clip(np.digitize(pts[:, 0], xs) - 1, 0, n_blocks_x - 1)
+    by = np.clip(np.digitize(pts[:, 1], ys) - 1, 0, n_blocks_y - 1)
+    bid = by * n_blocks_x + bx
+    te_mask = bid == (test_block_idx % (n_blocks_x * n_blocks_y))
+    if te_mask.sum() < 10 or (~te_mask).sum() < 10:
+        # Fallback to deterministic x-coordinate block quantile holdout
+        thresh = float(np.quantile(pts[:, 0], 1.0 - test_fraction))
+        te_mask = pts[:, 0] >= thresh
+    tr_mask = ~te_mask
+    n_buffered = 0
+    if buffer_radius > 0.0 and te_mask.any():
+        tree = cKDTree(pts[te_mask])
+        dists, _ = tree.query(pts, k=1)
+        buf_mask = tr_mask & (dists <= buffer_radius)
+        n_buffered = int(buf_mask.sum())
+        tr_mask = tr_mask & (~buf_mask)
+    return tr_mask, te_mask, {
+        "strategy": "spatial_block_holdout",
+        "n_train": int(tr_mask.sum()),
+        "n_test": int(te_mask.sum()),
+        "n_buffered_excluded": n_buffered,
+        "test_block_idx": int(test_block_idx),
+        "buffer_radius": float(buffer_radius),
     }
 
 

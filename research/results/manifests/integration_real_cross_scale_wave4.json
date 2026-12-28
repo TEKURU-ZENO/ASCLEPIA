@@ -1,0 +1,125 @@
+{
+  "benchmark_id": "integration_real_cross_scale_wave4",
+  "generated_at": "2026-12-28T11:07:11.468216+00:00",
+  "git_commit": "2430c249ed466068efc4d2ba40af1c3ecea56404",
+  "note": "Replaces synthetic multi-scale demo target (R2=0.7777) with REAL measured TCGA RPPA protein abundance target.",
+  "dataset_provenance": {
+    "brca_sha256": "d153c7e394ff7b0936dce6688b7951aa53454268a73ec5a414ae83ae4df1ec78",
+    "n_brca_tumors": 458,
+    "n_rppa_proteins": 49,
+    "is_synthetic": false
+  },
+  "kg_audit": {
+    "n_nodes": 53,
+    "n_edges": 91,
+    "nodes_by_type": {
+      "Pathway": 4,
+      "Tissue": 3,
+      "CellType": 3,
+      "Gene": 16,
+      "Protein": 16,
+      "Drug": 5,
+      "Metabolite": 2,
+      "Reaction": 1,
+      "Disease": 3
+    },
+    "contradictions_detected_probe": 1
+  },
+  "real_target_ablation_brca": {
+    "genomics_cna_only": {
+      "mean_r2_3seed": 0.0563,
+      "std_r2_3seed": 0.0045,
+      "per_seed": [
+        0.0522,
+        0.0542,
+        0.0625
+      ]
+    },
+    "transcriptomics_mrna_only": {
+      "mean_r2_3seed": 0.1734,
+      "std_r2_3seed": 0.0176,
+      "per_seed": [
+        0.178,
+        0.1499,
+        0.1923
+      ]
+    },
+    "integrated_cna_plus_mrna": {
+      "mean_r2_3seed": 0.1517,
+      "std_r2_3seed": 0.0116,
+      "per_seed": [
+        0.15,
+        0.1385,
+        0.1667
+      ]
+    },
+    "integrated_vs_best_single_delta": -0.0217
+  },
+  "top_proteins_helped_by_integration_seed42": [
+    {
+      "protein": "CDK1",
+      "cna_r2": 0.108,
+      "mrna_r2": 0.1046,
+      "integrated_r2": 0.1518,
+      "delta": 0.0438
+    },
+    {
+      "protein": "MYC",
+      "cna_r2": -0.0172,
+      "mrna_r2": -0.0202,
+      "integrated_r2": 0.0083,
+      "delta": 0.0255
+    },
+    {
+      "protein": "BAK1",
+      "cna_r2": 0.0304,
+      "mrna_r2": -0.0071,
+      "integrated_r2": 0.0472,
+      "delta": 0.0168
+    },
+    {
+      "protein": "MAPK1",
+      "cna_r2": 0.0077,
+      "mrna_r2": 0.0588,
+      "integrated_r2": 0.0754,
+      "delta": 0.0166
+    },
+    {
+      "protein": "GSK3A",
+      "cna_r2": 0.0031,
+      "mrna_r2": 0.0512,
+      "integrated_r2": 0.0646,
+      "delta": 0.0134
+    },
+    {
+      "protein": "GSK3B",
+      "cna_r2": 0.0031,
+      "mrna_r2": 0.0512,
+      "integrated_r2": 0.0646,
+      "delta": 0.0134
+    },
+    {
+      "protein": "EIF4E",
+      "cna_r2": 0.0975,
+      "mrna_r2": 0.1622,
+      "integrated_r2": 0.1697,
+      "delta": 0.0075
+    },
+    {
+      "protein": "BID",
+      "cna_r2": -0.0003,
+      "mrna_r2": 0.0132,
+      "integrated_r2": 0.0196,
+      "delta": 0.0064
+    }
+  ],
+  "external_cohort_brca_to_luad_rppa": {
+    "n_shared_proteins": 49,
+    "mean_r2": 0.0601,
+    "mean_r2_ci95": [
+      0.0209,
+      0.1075
+    ],
+    "median_r2": 0.0303
+  }
+}
