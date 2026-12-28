@@ -100,6 +100,52 @@
     "registered_at": "2026-12-28T05:27:47.913735+00:00",
     "extra": {}
   },
+  "esm2_150m_lora_ppi_v22": {
+    "model_id": "esm2_150m_lora_ppi_v22",
+    "name": "ESM-2 150M End-to-End LoRA PPI",
+    "version": "2.2.0",
+    "engine": "protein_engine",
+    "category": "task_specific",
+    "architecture": "ESM-2 150M (LoRA r=8 last 4 layers) + InductivePPIHead",
+    "training_dataset_ids": [
+      "uniprot_human_expanded",
+      "string_human_expanded_700"
+    ],
+    "split_strategy": "strict_node_disjoint_80prot",
+    "metrics": {
+      "roc_auc": 0.6848,
+      "pr_auc": 0.6466
+    },
+    "limitations": [],
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\esm2_150m_lora_ppi.pt",
+    "registered_at": "2026-12-28T09:35:33.922871+00:00",
+    "extra": {}
+  },
+  "esm2_650m_qlora_int8_ppi_v22": {
+    "model_id": "esm2_650m_qlora_int8_ppi_v22",
+    "name": "ESM-2 650M Weight-Only INT8 QLoRA PPI",
+    "version": "2.2.0",
+    "engine": "protein_engine",
+    "category": "task_specific",
+    "architecture": "ESM-2 650M (INT8 QLoRA r=8 last 4 layers) + InductivePPIHead",
+    "training_dataset_ids": [
+      "uniprot_human_expanded",
+      "string_human_expanded_700"
+    ],
+    "split_strategy": "strict_node_disjoint_80prot",
+    "metrics": {
+      "roc_auc": 0.727,
+      "pr_auc": 0.674
+    },
+    "limitations": [],
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\esm2_650m_qlora_int8_ppi.pt",
+    "registered_at": "2026-12-28T09:35:33.923482+00:00",
+    "extra": {}
+  },
   "multiomics_tcga_brca_gpu_v2": {
     "model_id": "multiomics_tcga_brca_gpu_v2",
     "name": "TCGA-BRCA Multi-Omics Suite (PoE-VAE / InfoNCE / Cross-Attention)",

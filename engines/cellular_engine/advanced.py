@@ -144,3 +144,85 @@ class PathwayNeuralODE(nn.Module):
             y = self.rk4_step(y, dt)
             states.append(y)
         return torch.stack(states, dim=1)  # (batch, n_steps+1, state_dim)
+
+
+def apply_human_media_constraints(
+    model: MetabolicModel,
+    *,
+    glucose_uptake: float = 1.0,
+    glutamine_uptake: float = 0.0,
+    o2_uptake: float = 10.0,
+) -> MetabolicModel:
+    """Constrain a human BiGG model (e.g. RECON1) to finite physiological medium bounds.
+
+    Closes all organic carbon/energy uptake exchanges (setting lb >= 0), leaves essential
+    inorganic ions/gases open, and limits glucose, glutamine, and O2 uptake to realistic rates.
+    """
+    m = model.copy()
+    inorganic_open = {
+        "EX_h2o_e", "EX_h_e", "EX_pi_e", "EX_nh4_e", "EX_na1_e", "EX_k_e",
+        "EX_cl_e", "EX_so4_e", "EX_hco3_e", "EX_co2_e", "EX_ca2_e", "EX_fe2_e",
+    }
+    media_caps = {
+        "EX_glc__D_e": -abs(glucose_uptake),
+        "EX_gln__L_e": -abs(glutamine_uptake),
+        "EX_o2_e": -abs(o2_uptake),
+    }
+    for r in m.reactions:
+        if r.reaction_id.startswith("EX_"):
+            if r.reaction_id in media_caps:
+                r.lower_bound = media_caps[r.reaction_id]
+                r.upper_bound = max(r.upper_bound, 0.0)
+            elif r.reaction_id in inorganic_open:
+                r.lower_bound = max(r.lower_bound, -1000.0)
+                r.upper_bound = min(r.upper_bound, 1000.0)
+            else:
+                # Prevent unmodeled free carbon/ATP uptake; allow secretion (>= 0)
+                r.lower_bound = max(r.lower_bound, 0.0)
+                r.upper_bound = min(r.upper_bound, 1000.0)
+        elif r.reaction_id.startswith(("SK_", "DM_")) and r.reaction_id != "DM_atp_c_":
+            # Close sink/demand reverse uptake leaks in BiGG RECON1
+            r.lower_bound = max(r.lower_bound, 0.0)
+            r.upper_bound = min(r.upper_bound, 1000.0)
+        else:
+            r.lower_bound = max(r.lower_bound, -1000.0)
+            r.upper_bound = min(r.upper_bound, 1000.0)
+    return m
+
+
+def ensure_human_atp_demand(model: MetabolicModel) -> tuple[MetabolicModel, str]:
+    """Attach a physiological ATP hydrolysis demand reaction (ATP + H2O -> ADP + Pi + H+)."""
+    m = model.copy()
+    existing = next((r.reaction_id for r in m.reactions if r.reaction_id in {"ATPM", "DM_atp_c_"}), None)
+    if existing:
+        m.objective_reaction_id = existing
+        return m, existing
+    atp_rxn = Reaction(
+        reaction_id="ASCL_ATPM_DEMAND",
+        name="Cytosolic ATP hydrolysis maintenance demand",
+        stoichiometry={"atp_c": -1.0, "h2o_c": -1.0, "adp_c": 1.0, "pi_c": 1.0, "h_c": 1.0},
+        lower_bound=0.0,
+        upper_bound=1000.0,
+        gpr="",
+        pathway="maintenance",
+    )
+    m.reactions.append(atp_rxn)
+    if "atp_c" not in m.metabolites:
+        m.metabolites.append("atp_c")
+    m.objective_reaction_id = atp_rxn.reaction_id
+    return m, atp_rxn.reaction_id
+
+
+def detect_zero_carbon_atp_loop(model: MetabolicModel, atp_demand_id: str) -> dict[str, Any]:
+    """Detect thermodynamically inconsistent free-ATP futile loops under zero carbon/O2 uptake."""
+    zero_m = apply_human_media_constraints(model, glucose_uptake=0.0, glutamine_uptake=0.0, o2_uptake=0.0)
+    sol = solve_fba(zero_m, objective_reaction_id=atp_demand_id)
+    loop_rxns = sorted(
+        [(k, v) for k, v in sol["fluxes"].items() if abs(v) > 10.0 and k != atp_demand_id],
+        key=lambda kv: -abs(kv[1]),
+    )[:10]
+    return {
+        "zero_carbon_atp_flux": sol["objective_value"],
+        "has_thermodynamic_atp_loop": sol["objective_value"] > 1e-3,
+        "top_loop_reactions": [{"reaction_id": k, "flux": v} for k, v in loop_rxns],
+    }

@@ -99,6 +99,24 @@ By pairing **`facebook/esm2_t33_650M_UR50D` (1,280-d fp16 CUDA, embedded in `21.
 - **Human Genome-Scale `RECON1` GPR Parser**: Fixed numeric-leading Entrez ID parsing (`1594_AT1 → G_1594_AT1`), recovering **all `1,905 / 1,905` human genes** across `3,741` reactions and `2,766` metabolites (`optimal`, residual `1.86e-9`).
 - **New Saved Checkpoints**: `ppi_graphsage_esm2_650m.pt`, `ppi_gat_esm2_650m.pt`, `ppi_inductive_head_esm2_650m.pt`.
 
+## 10. Native PyTorch LoRA & INT8 QLoRA Fine-Tuning + `RECON1` Thermodynamic Loop Audit (`v2.2` — [`lora_qlora_recon1_v22.json`](../../experiments/results/lora_qlora_recon1_v22.json))
+
+### End-to-End Transformer Fine-Tuning on RTX 5050 (`8.55 GB VRAM`, zero `peft`/`bitsandbytes` deps)
+Implemented in [`training/trainers/lora.py`](../../training/trainers/lora.py) and run via [`training/train_lora_and_recon1.py`](../../training/train_lora_and_recon1.py) on strict **node-disjoint** 80-protein real UniProtKB + STRING v12 splits (last 4 attention layers `query`/`key`/`value`, `r=8, alpha=16`):
+
+| Model & Mode | Base fp16 MB | Trainable % | Peak VRAM | Loss Curve | Inductive ROC-AUC | Wall Time |
+|---|---|---|---|---|---|---|
+| **`ESM-2 150M` (`LoRA fp16`)** | `282.55 MB` | **`0.0829%`** | **`1.77 GB`** | `0.6986 → 0.5097` | **`0.6848`** | `29.85s` |
+| **`ESM-2 650M` (`QLoRA INT8`)** | `1,241.76 MB` | **`0.0389%`** | **`3.53 GB`** | `0.6963 → 0.6484` | **`0.7270`** | `45.68s` |
+
+- Adapters saved as lightweight checkpoints: `training/checkpoints/esm2_150m_lora_ppi.pt`, `training/checkpoints/esm2_650m_qlora_int8_ppi.pt`.
+- `QLoRALinear` also supports symmetric **INT4 (`[-7, 7]`)** per-row affine weight quantization for even tighter VRAM budgets.
+
+### Human Metabolic Stoichiometry Verification & `RECON1` Loop Audit
+- **ASCLEPIA Core Human Model (`asclepia_human_core_v0.4`)**: Exact textbook Pasteur/Warburg stoichiometry verified automatically in tests — anaerobic glucose yields **exactly `2.0` ATP/mol glc** and **`2.0` L-lactate/mol glc**; aerobic oxidation yields **>10× higher ATP**.
+- **BiGG `RECON1` (3,741 rxns, 1,905 genes)**: Automated `detect_zero_carbon_atp_loop()` diagnostic proves the known Duarte (2007) `RECON1` thermodynamic futile cycle (`zero_carbon_atp_flux = 1000.0`, driven by `CYTK*` / `34DH*` oxidoreductase loops) even after closing all `EX_*`, `SK_*`, and `DM_*` uptake bounds.
+- **Offline HF Warning**: Added `os.environ.setdefault("HF_HUB_OFFLINE", "1")` inside local-cache fallback paths in both `engines/protein_engine/embeddings.py` and `engines/genome_engine/embeddings.py`.
+
 ## 8. Can You Run / Train a 2B or 6B Model Here?
 
 Exact VRAM budget on **RTX 5050 Laptop GPU (`8.55 GB VRAM`)**:

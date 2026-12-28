@@ -40,8 +40,10 @@ class DNASequenceEncoder:
 
     def _try_load_hf(self) -> None:
         try:
+            import os
             from transformers import AutoModel, AutoTokenizer
 
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
             self._hf_tokenizer = AutoTokenizer.from_pretrained(self.huggingface_id, local_files_only=True)
             self._hf_model = AutoModel.from_pretrained(self.huggingface_id, local_files_only=True)
             self._hf_model.eval()
