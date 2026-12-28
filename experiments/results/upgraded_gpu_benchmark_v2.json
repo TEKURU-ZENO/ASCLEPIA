@@ -1,0 +1,78 @@
+{
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "esm2_650m_protein": {
+    "encoder": "facebook/esm2_t33_650M_UR50D",
+    "embedding_dim": 1280,
+    "embed_seconds": 21.25,
+    "transductive": {
+      "graphsage": {
+        "best_val_roc_auc": 0.9264,
+        "test_roc_auc": 0.9162,
+        "test_pr_auc": 0.9088,
+        "test_brier": 0.1165,
+        "test_ece": 0.0408
+      },
+      "gat": {
+        "best_val_roc_auc": 0.903,
+        "test_roc_auc": 0.8997,
+        "test_pr_auc": 0.882,
+        "test_brier": 0.158,
+        "test_ece": 0.1495
+      }
+    },
+    "inductive_node_disjoint_3seeds": {
+      "cosine_baseline": {
+        "roc_auc_mean": 0.5595,
+        "roc_auc_std": 0.0117
+      },
+      "gat_gnn": {
+        "roc_auc_mean": 0.4404,
+        "roc_auc_std": 0.027
+      },
+      "inductive_ppi_head": {
+        "roc_auc_mean": 0.843,
+        "roc_auc_std": 0.0268
+      }
+    }
+  },
+  "nucleotide_transformer_500m": {
+    "available": true,
+    "model_id": "InstaDeepAI/nucleotide-transformer-500m-human-ref",
+    "embedding_dim": 1280,
+    "zero_shot_mutation_shifts": {
+      "KRAS_G12D": {
+        "cosine_distance": 0.002166,
+        "window_bp": 215
+      },
+      "KRAS_syn36": {
+        "cosine_distance": 0.001857,
+        "window_bp": 216
+      },
+      "TP53_R175H": {
+        "cosine_distance": 0.000307,
+        "window_bp": 360
+      },
+      "BRAF_V600E": {
+        "cosine_distance": 0.000464,
+        "window_bp": 360
+      }
+    }
+  },
+  "recon1_fixed": {
+    "model_id": "RECON1",
+    "n_reactions": 3741,
+    "n_metabolites": 2766,
+    "n_genes_parsed": 1905,
+    "objective_reaction": "ATPS4m",
+    "status": "optimal",
+    "optimal_flux": 999999.0,
+    "mass_balance_max_residual": 1.86e-09,
+    "sample_knockout": {
+      "gene": "G_3098_AT1",
+      "disabled_reactions": [],
+      "ko_status": "optimal"
+    }
+  },
+  "total_seconds": 31.3
+}

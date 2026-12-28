@@ -94,3 +94,39 @@ class PairwiseStabilityHead(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.net(x).squeeze(-1)
+
+
+class InductivePPIHead(nn.Module):
+    """Cold-start-safe pairwise PPI predictor for unseen node-disjoint proteins.
+
+    Avoids zero-neighbor message-passing covariate shift by operating directly on
+    LayerNorm'd pretrained protein language model embeddings with cosine skip connection.
+    """
+
+    def __init__(self, in_dim: int, hidden_dim: int = 128, dropout: float = 0.35) -> None:
+        super().__init__()
+        self.norm = nn.LayerNorm(in_dim)
+        self.proj = nn.Sequential(
+            nn.Linear(in_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.GELU(),
+        )
+        pair_dim = (hidden_dim // 2) * 2 + 1  # Hadamard + |diff| + raw cosine
+        self.head = nn.Sequential(
+            nn.Linear(pair_dim, hidden_dim // 2),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim // 2, 1),
+        )
+
+    def forward(self, x: torch.Tensor, edge_label_index: torch.Tensor) -> torch.Tensor:
+        xn = self.norm(x)
+        h = self.proj(xn)
+        u, v = edge_label_index[0], edge_label_index[1]
+        hu, hv = h[u], h[v]
+        cos = F.cosine_similarity(x[u], x[v], dim=-1, eps=1e-8).unsqueeze(-1)
+        feat = torch.cat([hu * hv, torch.abs(hu - hv), cos], dim=-1)
+        return self.head(feat).squeeze(-1)

@@ -22,11 +22,16 @@ def load_bigg_json_model(path: str | Path) -> MetabolicModel:
     obj_id = ""
     for r in raw["reactions"]:
         gpr = (r.get("gene_reaction_rule") or "").strip()
-        gpr_norm = re.sub(
-            r"\b([A-Za-z_][A-Za-z0-9_]*)\b",
-            lambda m: m.group(1) if m.group(1) in {"and", "or"} else m.group(1).upper(),
-            gpr,
-        )
+        # Prefix numeric-leading Entrez IDs (e.g. RECON1 '3939_AT1' -> 'G_3939_AT1') for valid Python AST parsing
+        def _norm_tok(m: re.Match[str]) -> str:
+            tok = m.group(1)
+            if tok in {"and", "or"}:
+                return tok
+            if tok[0].isdigit():
+                return f"G_{tok.upper()}"
+            return tok.upper()
+
+        gpr_norm = re.sub(r"\b([A-Za-z0-9_]+)\b", _norm_tok, gpr)
         if gpr_norm:
             try:
                 ast.parse(gpr_norm, mode="eval")

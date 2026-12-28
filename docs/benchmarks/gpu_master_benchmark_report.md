@@ -78,7 +78,29 @@ Top 10 spatially variable markers (Moran's I): `Ttr (0.8933)`, `Gpr88 (0.8736)`,
 
 ---
 
+## 9. Upgraded Foundation Models & Compatibility Fixes (`v2.1` — [`upgraded_gpu_benchmark_v2.json`](../../experiments/results/upgraded_gpu_benchmark_v2.json))
+
+### Cold-Start Inductive PPI Breakthrough (`0.3013 → 0.8430`, **+0.5417 ROC-AUC**)
+By pairing **`facebook/esm2_t33_650M_UR50D` (1,280-d fp16 CUDA, embedded in `21.25s`)** with our cold-start-safe **`InductivePPIHead`** (LayerNorm + GELU residual MLP + cosine skip, avoiding zero-neighbor GNN covariate shift on unseen proteins):
+
+| Encoder + Architecture | Split | ROC-AUC | PR-AUC | ECE |
+|---|---|---|---|---|
+| Bulk Biophysical + `GATPPI` | Inductive 3-seed | `0.3013 ± 0.0521` | `0.3865` | — |
+| `ESM-2 8M` + `GATPPI` | Inductive 3-seed | `0.4146 ± 0.0318` | `0.4546` | — |
+| `ESM-2 150M` + `GATPPI` | Inductive 3-seed | `0.4354 ± 0.0158` | `0.4633` | — |
+| `ESM-2 650M` + `GATPPI` | Inductive 3-seed | `0.4404 ± 0.0270` | — | — |
+| `ESM-2 650M` + Raw Cosine | Inductive 3-seed | `0.5595 ± 0.0117` | — | — |
+| **`ESM-2 650M` + `InductivePPIHead`** | **Inductive 3-seed** | **`0.8430 ± 0.0268`** | — | — |
+| `ESM-2 650M` + `GraphSAGE` | Transductive | **`0.9162`** (val `0.9264`) | **`0.9088`** | **`0.0408`** |
+| `ESM-2 650M` + `GATPPI` | Transductive | **`0.8997`** (val `0.9030`) | **`0.8820`** | `0.1495` |
+
+### Compatibility Fixes Verified
+- **DNA Foundation Model**: Replaced custom-code `NT-v2-50M` (`is_decoder` mismatch) with native **`InstaDeepAI/nucleotide-transformer-500m-human-ref`** (1,280-d fp16 CUDA). Zero-shot DNA embedding cosine shifts on real GRCh38 CDS: `KRAS G12D` missense (`0.002166`) **>** `KRAS syn36` synonymous (`0.001857`), `TP53 R175H` (`0.000307`), `BRAF V600E` (`0.000464`).
+- **Human Genome-Scale `RECON1` GPR Parser**: Fixed numeric-leading Entrez ID parsing (`1594_AT1 → G_1594_AT1`), recovering **all `1,905 / 1,905` human genes** across `3,741` reactions and `2,766` metabolites (`optimal`, residual `1.86e-9`).
+- **New Saved Checkpoints**: `ppi_graphsage_esm2_650m.pt`, `ppi_gat_esm2_650m.pt`, `ppi_inductive_head_esm2_650m.pt`.
+
 ## 8. Can You Run / Train a 2B or 6B Model Here?
+
 Exact VRAM budget on **RTX 5050 Laptop GPU (`8.55 GB VRAM`)**:
 - **Inference (`fp16`, `no_grad`)**:
   - `150M` ≈ `0.3 GB` (fits trivially — used above)

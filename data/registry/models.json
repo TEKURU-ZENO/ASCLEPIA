@@ -146,6 +146,32 @@
     "registered_at": "2026-12-28T09:08:10.409843+00:00",
     "extra": {}
   },
+  "ppi_graphsage_esm2_650m": {
+    "model_id": "ppi_graphsage_esm2_650m",
+    "name": "GraphSAGE PPI (ESM-2 650M, 1,280-d)",
+    "version": "2.1.0",
+    "engine": "protein_engine",
+    "category": "task_specific",
+    "architecture": "2-layer GraphSAGE (hidden=128) on ESM-2 650M embeddings",
+    "training_dataset_ids": [
+      "uniprot_human_expanded",
+      "string_human_expanded_700"
+    ],
+    "split_strategy": "transductive_70_10_20",
+    "metrics": {
+      "best_val_roc_auc": 0.9264,
+      "test_roc_auc": 0.9162,
+      "test_pr_auc": 0.9088,
+      "test_brier": 0.1165,
+      "test_ece": 0.0408
+    },
+    "limitations": [],
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\ppi_graphsage_esm2_650m.pt",
+    "registered_at": "2026-12-28T09:26:57.665415+00:00",
+    "extra": {}
+  },
   "ppi_graphsage_esm2_t30_150M_640d": {
     "model_id": "ppi_graphsage_esm2_t30_150M_640d",
     "name": "GraphSAGE PPI (esm2_t30_150M_640d)",
@@ -172,6 +198,29 @@
     "license": "Apache-2.0",
     "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\ppi_graphsage_esm2_150m.pt",
     "registered_at": "2026-12-28T09:08:10.407169+00:00",
+    "extra": {}
+  },
+  "ppi_inductive_head_esm2_650m": {
+    "model_id": "ppi_inductive_head_esm2_650m",
+    "name": "Inductive Cold-Start PPI Head (ESM-2 650M)",
+    "version": "2.1.0",
+    "engine": "protein_engine",
+    "category": "task_specific",
+    "architecture": "LayerNorm + Residual MLP + Cosine Skip",
+    "training_dataset_ids": [
+      "uniprot_human_expanded",
+      "string_human_expanded_700"
+    ],
+    "split_strategy": "strict_node_disjoint_3seeds",
+    "metrics": {
+      "roc_auc_mean": 0.843,
+      "roc_auc_std": 0.0268
+    },
+    "limitations": [],
+    "intended_use": "",
+    "license": "Apache-2.0",
+    "checkpoint_path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\training\\checkpoints\\ppi_inductive_head_esm2_650m.pt",
+    "registered_at": "2026-12-28T09:26:57.670285+00:00",
     "extra": {}
   },
   "spatial_residual_sage_visium_v2": {

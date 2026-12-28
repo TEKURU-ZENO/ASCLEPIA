@@ -5,9 +5,9 @@ engine:
   kmer_size: 4
   embedding_dim: 64
   foundation_model:
-    provider: "local_kmer_biophysical"
-    huggingface_id: "zhihan1996/DNABERT-2-117M"
-    use_pretrained_if_cached: false
+    provider: "nucleotide_transformer"
+    huggingface_id: "InstaDeepAI/nucleotide-transformer-500m-human-ref"
+    use_pretrained_if_cached: true
   variant:
     reference_build: "GRCh38"
     splice_window_bp: 2

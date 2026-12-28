@@ -5,7 +5,7 @@ engine:
   embedding_dim: 128
   foundation_model:
     provider: "esm2"
-    huggingface_id: "facebook/esm2_t6_8M_UR50D"
+    huggingface_id: "facebook/esm2_t33_650M_UR50D"
     use_pretrained_if_cached: true
     cache_dir: "data/embeddings/protein"
   ppi:
