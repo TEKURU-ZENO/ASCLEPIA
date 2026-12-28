@@ -1,4 +1,24 @@
 {
+  "10x_visium_mouse_brain_ant_v1": {
+    "dataset_id": "10x_visium_mouse_brain_ant_v1",
+    "name": "10x Genomics Visium V1 Mouse Brain Sagittal Anterior",
+    "version": "1.0",
+    "source": "https://cf.10xgenomics.com/samples/spatial-exp/1.1.0/V1_Mouse_Brain_Sagittal_Anterior/",
+    "license": "10x Genomics CC BY 4.0",
+    "scale": "tissue",
+    "format": "csv",
+    "description": "",
+    "path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\data\\raw\\real_world\\visium_mouse_brain\\spatial\\tissue_positions_list.csv",
+    "checksum_sha256": "d54c763713cebef427fcb7ab1fd98515229fa02bf188b8422129130e8d3bea95",
+    "n_samples": null,
+    "is_synthetic_or_fixture": false,
+    "registered_at": "2026-12-28T07:50:58.934357+00:00",
+    "tags": [
+      "real_world",
+      "gap_benchmark"
+    ],
+    "extra": {}
+  },
   "asclepia_ref_cds_v0.3": {
     "dataset_id": "asclepia_ref_cds_v0.3",
     "name": "ASCLEPIA Canonical CDS Hotspot Fixture",
@@ -90,6 +110,26 @@
     ],
     "extra": {}
   },
+  "ensembl_tp53_orthologs_v1": {
+    "dataset_id": "ensembl_tp53_orthologs_v1",
+    "name": "Ensembl Vertebrate TP53 Ortholog Alignments",
+    "version": "1.0",
+    "source": "https://rest.ensembl.org",
+    "license": "Apache-2.0 / Open",
+    "scale": "genome",
+    "format": "json",
+    "description": "",
+    "path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\data\\raw\\real_world\\ensembl_tp53_orthologs.json",
+    "checksum_sha256": "1e1fec211dbfe60692c007703faadfdc399db6817a21305524666be38f8d9d4c",
+    "n_samples": null,
+    "is_synthetic_or_fixture": false,
+    "registered_at": "2026-12-28T07:50:58.926966+00:00",
+    "tags": [
+      "real_world",
+      "gap_benchmark"
+    ],
+    "extra": {}
+  },
   "ncbi_clinvar_sample_v1": {
     "dataset_id": "ncbi_clinvar_sample_v1",
     "name": "NCBI ClinVar Variant Sample (5 cancer genes)",
@@ -127,6 +167,26 @@
     "tags": [
       "real_world",
       "benchmark"
+    ],
+    "extra": {}
+  },
+  "tcga_brca_pancan_3omics_v1": {
+    "dataset_id": "tcga_brca_pancan_3omics_v1",
+    "name": "TCGA-BRCA PanCancer Atlas Matched 3-Omics (cBioPortal)",
+    "version": "1.0",
+    "source": "https://www.cbioportal.org/study/summary?id=brca_tcga_pan_can_atlas_2018",
+    "license": "TCGA Open Access",
+    "scale": "multiomics",
+    "format": "json",
+    "description": "",
+    "path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\data\\raw\\real_world\\tcga_brca_matched_multiomics.json",
+    "checksum_sha256": "eca1db604c2e345c6f3b4cd80bea91e30a914a7fefd34ede9d716d651bf32fb4",
+    "n_samples": null,
+    "is_synthetic_or_fixture": false,
+    "registered_at": "2026-12-28T07:50:58.933379+00:00",
+    "tags": [
+      "real_world",
+      "gap_benchmark"
     ],
     "extra": {}
   },

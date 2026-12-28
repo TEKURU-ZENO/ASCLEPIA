@@ -1,0 +1,278 @@
+{
+  "benchmark_type": "real_world_gap_closure_benchmarks",
+  "engine_02_esm2_vs_string_v12": {
+    "encoder": "facebook/esm2_t6_8M_UR50D",
+    "device": "cuda",
+    "embedding_dim": 320,
+    "n_proteins": 80,
+    "n_unique_edges": 816,
+    "mean_cosine_pos": 0.8679,
+    "mean_cosine_neg": 0.8584,
+    "inductive_node_disjoint_3seeds": {
+      "graphsage": {
+        "roc_auc_mean": 0.3296,
+        "roc_auc_std": 0.026,
+        "pr_auc_mean": 0.3937,
+        "brier_mean": 0.4893,
+        "per_seed_roc_auc": [
+          0.2948,
+          0.3369,
+          0.3572
+        ]
+      },
+      "gat": {
+        "roc_auc_mean": 0.4427,
+        "roc_auc_std": 0.0502,
+        "pr_auc_mean": 0.4809,
+        "brier_mean": 0.4315,
+        "per_seed_roc_auc": [
+          0.3962,
+          0.4194,
+          0.5124
+        ]
+      },
+      "cosine_baseline": {
+        "roc_auc_mean": 0.5142,
+        "roc_auc_std": 0.009,
+        "pr_auc_mean": 0.5419
+      }
+    },
+    "transductive_edge_split": {
+      "graphsage": {
+        "roc_auc": 0.9036,
+        "pr_auc": 0.882
+      },
+      "gat": {
+        "roc_auc": 0.8871,
+        "pr_auc": 0.8478
+      }
+    }
+  },
+  "engine_01_tp53_vertebrate_phylogeny": {
+    "source": "Ensembl REST API homology/id (orthologues, aligned protein/cdna)",
+    "n_species": 8,
+    "species": [
+      "chicken",
+      "chimp",
+      "cow",
+      "dog",
+      "human",
+      "mouse",
+      "rat",
+      "zebrafish"
+    ],
+    "ensembl_percent_identity_vs_human": {
+      "chicken": 59.49,
+      "chimp": 100.0,
+      "cow": 68.78,
+      "dog": 83.2,
+      "mouse": 77.95,
+      "rat": 78.26,
+      "zebrafish": 50.68
+    },
+    "shared_ungapped_dna_columns": 504,
+    "mean_shannon_conservation": 0.7474,
+    "k2p_distance_matrix": {
+      "names": [
+        "chicken",
+        "chimp",
+        "cow",
+        "dog",
+        "human",
+        "mouse",
+        "rat",
+        "zebrafish"
+      ],
+      "matrix": [
+        [
+          0.0,
+          0.46289,
+          0.46727,
+          0.45117,
+          0.46289,
+          0.49883,
+          0.47596,
+          0.52631
+        ],
+        [
+          0.46289,
+          0.0,
+          0.13177,
+          0.13068,
+          0.0,
+          0.17065,
+          0.14058,
+          0.55737
+        ],
+        [
+          0.46727,
+          0.13177,
+          0.0,
+          0.156,
+          0.13177,
+          0.186,
+          0.19741,
+          0.60553
+        ],
+        [
+          0.45117,
+          0.13068,
+          0.156,
+          0.0,
+          0.13068,
+          0.18893,
+          0.18993,
+          0.53451
+        ],
+        [
+          0.46289,
+          0.0,
+          0.13177,
+          0.13068,
+          0.0,
+          0.17065,
+          0.14058,
+          0.55737
+        ],
+        [
+          0.49883,
+          0.17065,
+          0.186,
+          0.18893,
+          0.17065,
+          0.0,
+          0.08053,
+          0.63835
+        ],
+        [
+          0.47596,
+          0.14058,
+          0.19741,
+          0.18993,
+          0.14058,
+          0.08053,
+          0.0,
+          0.59616
+        ],
+        [
+          0.52631,
+          0.55737,
+          0.60553,
+          0.53451,
+          0.55737,
+          0.63835,
+          0.59616,
+          0.0
+        ]
+      ]
+    },
+    "upgma_newick_tree": "(zebrafish:0.2868,(chicken:0.2349,((mouse:0.0403,rat:0.0403):0.0463,(cow:0.0699,(dog:0.0653,(chimp:0.0000,human:0.0000):0.0653):0.0046):0.0166):0.1484):0.0519);"
+  },
+  "engine_04_tcga_brca_multiomics": {
+    "source": "cBioPortal TCGA PanCancer Atlas (brca_tcga_pan_can_atlas_2018)",
+    "n_samples_with_subtype": 157,
+    "subtype_counts": {
+      "BRCA_Basal": 34,
+      "BRCA_Her2": 13,
+      "BRCA_LumA": 68,
+      "BRCA_LumB": 36,
+      "BRCA_Normal": 6
+    },
+    "feature_dims": {
+      "genomics": 35,
+      "proteomics": 27,
+      "transcriptomics": 35
+    },
+    "poe_vae": {
+      "silhouette": 0.1698,
+      "ari": 0.2951,
+      "reconstruction_r2": {
+        "genomics": 0.0172,
+        "proteomics": 0.0821,
+        "transcriptomics": 0.2608
+      },
+      "dropped_modality": "genomics",
+      "ari_with_missing_modality": 0.4287
+    },
+    "contrastive_retrieval": {
+      "query_modality": "genomics",
+      "target_modality": "proteomics",
+      "recall_at_1": 0.1026,
+      "recall_at_5": 0.4103,
+      "median_rank": 10.0
+    },
+    "baselines": {
+      "unimodal_pca_silhouette": {
+        "genomics": 0.1518,
+        "proteomics": 0.1778,
+        "transcriptomics": 0.1986
+      },
+      "unimodal_pca_ari": {
+        "genomics": 0.167,
+        "proteomics": 0.2229,
+        "transcriptomics": 0.39
+      },
+      "concat_pca_silhouette": 0.1671,
+      "concat_pca_ari": 0.3017
+    }
+  },
+  "engine_05_10x_visium_mouse_brain": {
+    "source": "10x Genomics Visium V1_Mouse_Brain_Sagittal_Anterior (Space Ranger v1.1.0)",
+    "full_tissue_shape": [
+      2695,
+      32285
+    ],
+    "benchmarked_subset": [
+      800,
+      100
+    ],
+    "n_spatial_edges": 2785,
+    "mean_morans_i_top100_hvg": 0.5672,
+    "top_10_spatially_variable_genes": [
+      {
+        "gene": "Gpr88",
+        "morans_i": 0.8491
+      },
+      {
+        "gene": "Ttr",
+        "morans_i": 0.8384
+      },
+      {
+        "gene": "Ppp1r1b",
+        "morans_i": 0.827
+      },
+      {
+        "gene": "Penk",
+        "morans_i": 0.8155
+      },
+      {
+        "gene": "Cck",
+        "morans_i": 0.8102
+      },
+      {
+        "gene": "Nrgn",
+        "morans_i": 0.8028
+      },
+      {
+        "gene": "Slc17a7",
+        "morans_i": 0.7991
+      },
+      {
+        "gene": "Mbp",
+        "morans_i": 0.7917
+      },
+      {
+        "gene": "Pde10a",
+        "morans_i": 0.7873
+      },
+      {
+        "gene": "Pcp4",
+        "morans_i": 0.7726
+      }
+    ],
+    "domain_label_note": "PCA+KMeans (k=5) anatomical expression domains (no manual pathologist annotations bundled).",
+    "spatial_gcn_test_accuracy": 0.8708,
+    "non_spatial_mlp_test_accuracy": 0.9667,
+    "spatial_gain": -0.0959
+  }
+}
