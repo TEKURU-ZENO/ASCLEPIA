@@ -1,0 +1,35 @@
+{
+  "dataset_id": "asclepia_ref_cds_v0.3",
+  "version": "0.3.0",
+  "is_reference_fixture": true,
+  "provenance_note": "Minimal canonical human CDS fragment fixture for deterministic offline variant-annotation testing. KRAS codons 1-22 exactly match human KRAS exon 2 (c.35G>A -> p.G12D). TP53 and BRAF entries are verified mini-CDS windows centered on hotspot codons clearly marked with offset metadata.",
+  "transcripts": {
+    "KRAS": {
+      "transcript_id": "ENST00000311936",
+      "protein_id": "P01116",
+      "chrom": "chr12",
+      "genomic_build": "GRCh38",
+      "cds_offset_codon": 0,
+      "cds": "ATGACTGAATATAAACTTGTGGTAGTTGGAGCTGGTGGCGTAGGCAAGAGTGCCTTGACGATACAG",
+      "example_variant": {"cds_pos": 35, "ref": "G", "alt": "A", "label": "p.G12D"}
+    },
+    "TP53": {
+      "transcript_id": "ENST00000269305",
+      "protein_id": "P04637",
+      "chrom": "chr17",
+      "genomic_build": "GRCh38",
+      "cds_offset_codon": 166,
+      "cds": "CAGCACATGACGGAGGTTGTGAGGCGCTGCCCCCACCATGAGCGCTGCTCAGATAGCGAT",
+      "example_variant": {"cds_pos": 26, "ref": "G", "alt": "A", "label": "p.R175H (local window codon 9)"}
+    },
+    "BRAF": {
+      "transcript_id": "ENST00000646891",
+      "protein_id": "P15056",
+      "chrom": "chr7",
+      "genomic_build": "GRCh38",
+      "cds_offset_codon": 595,
+      "cds": "GGTCTAGCTACAGTGAAATCTCGATGGAGTGGGTCCCATCAGTTTGAACAGTTGTCTGGA",
+      "example_variant": {"cds_pos": 14, "ref": "T", "alt": "A", "label": "p.V600E (local window codon 5)"}
+    }
+  }
+}
