@@ -49,5 +49,105 @@
     "registered_at": "2026-12-28T05:14:38.321510+00:00",
     "tags": [],
     "extra": {}
+  },
+  "bigg_e_coli_core_v1": {
+    "dataset_id": "bigg_e_coli_core_v1",
+    "name": "BiGG Models E. coli Core (Orth et al., 2010)",
+    "version": "1.0",
+    "source": "http://bigg.ucsd.edu/models/e_coli_core",
+    "license": "BiGG Open Academic",
+    "scale": "cell",
+    "format": "json",
+    "description": "",
+    "path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\data\\raw\\real_world\\bigg_e_coli_core.json",
+    "checksum_sha256": "0996e102fa4024bd2b17a9c24cc212ae1e1ff5eb584d3c5242e272f1294f0413",
+    "n_samples": null,
+    "is_synthetic_or_fixture": false,
+    "registered_at": "2026-12-28T05:40:50.315887+00:00",
+    "tags": [
+      "real_world",
+      "benchmark"
+    ],
+    "extra": {}
+  },
+  "ensembl_human_cds_grch38": {
+    "dataset_id": "ensembl_human_cds_grch38",
+    "name": "Ensembl GRCh38 Canonical CDS & TP53 Orthologs",
+    "version": "1.0",
+    "source": "https://rest.ensembl.org",
+    "license": "Apache-2.0 / Open",
+    "scale": "genome",
+    "format": "json",
+    "description": "",
+    "path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\data\\raw\\real_world\\ensembl_human_cds.json",
+    "checksum_sha256": "33a432f69787bcb2b7288e23bb0507c0ea0486f6d5dd7472b02b3eb60cd69ba4",
+    "n_samples": null,
+    "is_synthetic_or_fixture": false,
+    "registered_at": "2026-12-28T05:40:50.316632+00:00",
+    "tags": [
+      "real_world",
+      "benchmark"
+    ],
+    "extra": {}
+  },
+  "ncbi_clinvar_sample_v1": {
+    "dataset_id": "ncbi_clinvar_sample_v1",
+    "name": "NCBI ClinVar Variant Sample (5 cancer genes)",
+    "version": "1.0",
+    "source": "https://www.ncbi.nlm.nih.gov/clinvar/",
+    "license": "Public Domain",
+    "scale": "genome",
+    "format": "json",
+    "description": "",
+    "path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\data\\raw\\real_world\\clinvar_variants_sample.json",
+    "checksum_sha256": "0a70ca5b6b8a946c81b186a341749f7e00d03a28ee5494412bd27533c107812d",
+    "n_samples": null,
+    "is_synthetic_or_fixture": false,
+    "registered_at": "2026-12-28T05:40:50.317425+00:00",
+    "tags": [
+      "real_world",
+      "benchmark"
+    ],
+    "extra": {}
+  },
+  "string_human_ppi_700_v12": {
+    "dataset_id": "string_human_ppi_700_v12",
+    "name": "STRING v12 Human PPI Network (score >= 700)",
+    "version": "1.0",
+    "source": "https://string-db.org",
+    "license": "CC BY 4.0",
+    "scale": "proteome",
+    "format": "json",
+    "description": "",
+    "path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\data\\raw\\real_world\\string_human_ppi_700.json",
+    "checksum_sha256": "fff108c03a32c33756da60dde79b07eaca8f4a203d54a4beca1a60374cf19e9f",
+    "n_samples": null,
+    "is_synthetic_or_fixture": false,
+    "registered_at": "2026-12-28T05:40:50.315102+00:00",
+    "tags": [
+      "real_world",
+      "benchmark"
+    ],
+    "extra": {}
+  },
+  "uniprot_human_signaling_v1": {
+    "dataset_id": "uniprot_human_signaling_v1",
+    "name": "UniProtKB Swiss-Prot Human Signaling Panel",
+    "version": "1.0",
+    "source": "https://rest.uniprot.org",
+    "license": "CC BY 4.0",
+    "scale": "proteome",
+    "format": "json",
+    "description": "",
+    "path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\data\\raw\\real_world\\uniprot_human_signaling.json",
+    "checksum_sha256": "bcba3609bdd8eb9f02f5eb1b0f8be08de99a9f70fc07b50a8d4cc3457b5851c7",
+    "n_samples": null,
+    "is_synthetic_or_fixture": false,
+    "registered_at": "2026-12-28T05:40:50.314159+00:00",
+    "tags": [
+      "real_world",
+      "benchmark"
+    ],
+    "extra": {}
   }
 }

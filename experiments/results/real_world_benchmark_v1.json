@@ -1,0 +1,247 @@
+{
+  "benchmark_type": "real_world_public_datasets",
+  "engine_02_protein_uniprot_string": {
+    "source": "UniProtKB Swiss-Prot + STRING v12 (score >= 700, Homo sapiens)",
+    "n_proteins": 80,
+    "n_graph_nodes": 80,
+    "n_unique_edges": 816,
+    "split_strategy": "strict_node_disjoint_3seeds",
+    "seeds": [
+      42,
+      7,
+      123
+    ],
+    "models": {
+      "graphsage": {
+        "roc_auc_mean": 0.2434,
+        "roc_auc_std": 0.0254,
+        "pr_auc_mean": 0.3592,
+        "pr_auc_std": 0.0092,
+        "brier_mean": 0.5734,
+        "per_seed_roc_auc": [
+          0.236,
+          0.2775,
+          0.2167
+        ]
+      },
+      "gat": {
+        "roc_auc_mean": 0.3013,
+        "roc_auc_std": 0.0521,
+        "pr_auc_mean": 0.3865,
+        "pr_auc_std": 0.0269,
+        "brier_mean": 0.4419,
+        "per_seed_roc_auc": [
+          0.3334,
+          0.3427,
+          0.2278
+        ]
+      },
+      "cosine_baseline": {
+        "roc_auc_mean": 0.429,
+        "roc_auc_std": 0.0126,
+        "pr_auc_mean": 0.4733
+      }
+    },
+    "transductive_edge_split": {
+      "graphsage": {
+        "roc_auc": 0.7997,
+        "pr_auc": 0.7318
+      },
+      "gat": {
+        "roc_auc": 0.7858,
+        "pr_auc": 0.7319
+      }
+    },
+    "hotspot_stability_proxy_checks": {
+      "KRAS_G12D": {
+        "uniprot_id": "P01116",
+        "seq_length": 189,
+        "ddg_proxy_kcal_mol": 2.954,
+        "effect_class": "strongly_perturbing"
+      },
+      "TP53_R175H": {
+        "uniprot_id": "P04637",
+        "seq_length": 393,
+        "ddg_proxy_kcal_mol": 1.235,
+        "effect_class": "moderately_perturbing"
+      },
+      "BRAF_V600E": {
+        "uniprot_id": "P15056",
+        "seq_length": 766,
+        "ddg_proxy_kcal_mol": 3.61,
+        "effect_class": "strongly_perturbing"
+      }
+    }
+  },
+  "engine_03_cellular_bigg_ecoli_core": {
+    "source": "BiGG Models e_coli_core (Orth et al., 2010)",
+    "n_reactions": 95,
+    "n_metabolites": 72,
+    "n_genes": 137,
+    "objective_reaction": "BIOMASS_Ecoli_core_w_GAM",
+    "wt_fba_status": "optimal",
+    "wt_optimal_growth_rate": 0.873922,
+    "published_reference_growth_rate": 0.8739,
+    "abs_error_vs_published": 2.2e-05,
+    "mass_balance_max_residual": 1.42e-14,
+    "anaerobic_growth_rate": 0.211663,
+    "anaerobic_ethanol_flux": 8.279455,
+    "anaerobic_lactate_flux": 0.0,
+    "single_gene_ko_screen": {
+      "n_genes_screened": 137,
+      "n_essential": 7,
+      "essential_genes": [
+        "B0720",
+        "B1136",
+        "B1779",
+        "B2415",
+        "B2416",
+        "B2779",
+        "B2926"
+      ],
+      "essential_gene_symbols": {
+        "B0720": "gltA",
+        "B1136": "icd",
+        "B1779": "gapA",
+        "B2415": "ptsH",
+        "B2416": "ptsI",
+        "B2779": "eno",
+        "B2926": "pgk"
+      },
+      "n_partial_defect": 40,
+      "partial_defect_examples": [
+        [
+          "B0114",
+          0.9116
+        ],
+        [
+          "B0115",
+          0.9116
+        ],
+        [
+          "B0116",
+          0.8952
+        ],
+        [
+          "B0721",
+          0.9318
+        ],
+        [
+          "B0722",
+          0.9318
+        ],
+        [
+          "B0723",
+          0.9318
+        ],
+        [
+          "B0724",
+          0.9318
+        ],
+        [
+          "B0726",
+          0.9821
+        ],
+        [
+          "B0727",
+          0.9821
+        ],
+        [
+          "B0728",
+          0.9821
+        ]
+      ],
+      "n_neutral": 90
+    },
+    "fva_95pct_optimum": {
+      "PFK": {
+        "min": 2.584489,
+        "max": 16.383917
+      },
+      "PYK": {
+        "min": 0.0,
+        "max": 12.259172
+      },
+      "PDH": {
+        "min": 3.903082,
+        "max": 18.770875
+      },
+      "CS": {
+        "min": 1.687857,
+        "max": 8.277542
+      },
+      "LDH_D": {
+        "min": -1.072551,
+        "max": -0.0
+      },
+      "ATPM": {
+        "min": 8.39,
+        "max": 16.970408
+      },
+      "BIOMASS_Ecoli_core_w_GAM": {
+        "min": 0.830226,
+        "max": 0.873922
+      }
+    }
+  },
+  "engine_01_genome_ensembl_clinvar": {
+    "ensembl_grch38": {
+      "n_transcripts": 8,
+      "verified_full_cds_hotspots": {
+        "KRAS": {
+          "transcript_id": "ENST00000311936",
+          "cds_length": 567,
+          "hgvs_c": "c.35G>A",
+          "hgvs_p": "p.G12D",
+          "matches_expected": true,
+          "grantham_distance": 93.77,
+          "consequence": "missense_variant"
+        },
+        "TP53": {
+          "transcript_id": "ENST00000269305",
+          "cds_length": 1182,
+          "hgvs_c": "c.524G>A",
+          "hgvs_p": "p.R175H",
+          "matches_expected": true,
+          "grantham_distance": 28.82,
+          "consequence": "missense_variant"
+        },
+        "BRAF": {
+          "transcript_id": "ENST00000646891",
+          "cds_length": 2301,
+          "hgvs_c": "c.1799T>A",
+          "hgvs_p": "p.V600E",
+          "matches_expected": true,
+          "grantham_distance": 121.33,
+          "consequence": "missense_variant"
+        }
+      },
+      "tp53_vertebrate_phylogeny": {}
+    },
+    "clinvar_benchmark": {
+      "n_usable_variants": 80,
+      "n_pathogenic": 13,
+      "n_benign": 67,
+      "genes": [
+        "BRAF",
+        "BRCA1",
+        "KRAS",
+        "PTEN",
+        "TP53"
+      ],
+      "split_strategy": "gene_grouped",
+      "metrics": {
+        "task_definition": "functional_impact_probability (distinct from clinical pathogenicity)",
+        "n_train": 46,
+        "n_test": 34,
+        "roc_auc": 0.8,
+        "brier_score": 0.1168,
+        "baseline_grantham_roc_auc": 0.8
+      },
+      "caveat": "Evaluates ClinVar clinical significance labels (NOT general biochemical impact)."
+    }
+  },
+  "engine_03_04_real_pbmc_scrna": {
+    "skipped": "Bundled pbmc68k_reduced.h5ad not found locally."
+  }
+}
