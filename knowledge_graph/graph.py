@@ -1,0 +1,237 @@
+"""In-memory NetworkX Knowledge Graph with Cypher export and optional Neo4j adapter."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+import networkx as nx
+
+from engines.protein_engine.engine import load_reference_protein_fixture
+from knowledge_graph.schemas.kg_schema import EntityType, KGEdge, KGNode, RelationType
+
+
+class BiologicalKnowledgeGraph:
+    """Multi-scale biological knowledge graph supporting fast local traversal and Neo4j export."""
+
+    def __init__(self) -> None:
+        self.graph = nx.MultiDiGraph()
+
+    def add_node(self, node: KGNode) -> None:
+        self.graph.add_node(
+            node.node_id,
+            entity_type=node.entity_type.value,
+            name=node.name,
+            **node.properties,
+        )
+
+    def add_edge(self, edge: KGEdge) -> None:
+        self.graph.add_edge(
+            edge.source_id,
+            edge.target_id,
+            key=edge.relation.value,
+            relation=edge.relation.value,
+            confidence=edge.confidence,
+            source=edge.source,
+            **edge.properties,
+        )
+
+    def has_node(self, node_id: str) -> bool:
+        return self.graph.has_node(node_id)
+
+    def neighbors(self, node_id: str, *, relation: RelationType | None = None) -> list[dict[str, Any]]:
+        if not self.graph.has_node(node_id):
+            return []
+        out: list[dict[str, Any]] = []
+        for _, dst, data in self.graph.out_edges(node_id, data=True):
+            if relation and data.get("relation") != relation.value:
+                continue
+            out.append({"node_id": dst, "direction": "out", **data, "node": dict(self.graph.nodes[dst])})
+        for src, _, data in self.graph.in_edges(node_id, data=True):
+            if relation and data.get("relation") != relation.value:
+                continue
+            out.append({"node_id": src, "direction": "in", **data, "node": dict(self.graph.nodes[src])})
+        return out
+
+    def subgraph(self, center_id: str, *, depth: int = 1) -> dict[str, Any]:
+        if not self.graph.has_node(center_id):
+            return {"nodes": [], "edges": []}
+        visited = {center_id}
+        frontier = {center_id}
+        for _ in range(depth):
+            nxt: set[str] = set()
+            for nid in frontier:
+                nxt.update(self.graph.successors(nid))
+                nxt.update(self.graph.predecessors(nid))
+            nxt -= visited
+            visited |= nxt
+            frontier = nxt
+        sub = self.graph.subgraph(visited)
+        nodes = [{"id": n, **dict(d)} for n, d in sub.nodes(data=True)]
+        edges = [
+            {"source": u, "target": v, **dict(d)} for u, v, d in sub.edges(data=True)
+        ]
+        return {"nodes": nodes, "edges": edges}
+
+    def find_path(self, source_id: str, target_id: str) -> list[str]:
+        if not (self.graph.has_node(source_id) and self.graph.has_node(target_id)):
+            return []
+        try:
+            return nx.shortest_path(self.graph.to_undirected(), source_id, target_id)
+        except nx.NetworkXNoPath:
+            return []
+
+    def summary(self) -> dict[str, Any]:
+        by_type: dict[str, int] = {}
+        for _, d in self.graph.nodes(data=True):
+            t = d.get("entity_type", "Unknown")
+            by_type[t] = by_type.get(t, 0) + 1
+        return {
+            "n_nodes": self.graph.number_of_nodes(),
+            "n_edges": self.graph.number_of_edges(),
+            "nodes_by_type": by_type,
+        }
+
+    def to_cypher(self) -> list[str]:
+        """Generate Neo4j Cypher MERGE statements for full graph persistence."""
+        stmts: list[str] = []
+        for nid, d in self.graph.nodes(data=True):
+            lbl = d.get("entity_type", "Entity")
+            name = str(d.get("name", nid)).replace("'", "\\'")
+            stmts.append(f"MERGE (n:{lbl} {{id: '{nid}'}}) SET n.name = '{name}';")
+        for u, v, d in self.graph.edges(data=True):
+            rel = d.get("relation", "RELATED_TO")
+            conf = float(d.get("confidence", 0.8))
+            stmts.append(
+                f"MATCH (a {{id: '{u}'}}), (b {{id: '{v}'}}) "
+                f"MERGE (a)-[r:{rel}]->(b) SET r.confidence = {conf};"
+            )
+        return stmts
+
+    def save_json(self, path: str | Path) -> Path:
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "nodes": [{"id": n, **dict(d)} for n, d in self.graph.nodes(data=True)],
+            "edges": [{"source": u, "target": v, **dict(d)} for u, v, d in self.graph.edges(data=True)],
+        }
+        p.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        return p
+
+
+class Neo4jKnowledgeGraphAdapter:
+    """Optional live Neo4j driver wrapper activated only when NEO4J_URI is set."""
+
+    def __init__(self, uri: str | None = None, user: str | None = None, password: str | None = None) -> None:
+        self.uri = uri or os.getenv("NEO4J_URI", "")
+        self.user = user or os.getenv("NEO4J_USER", "neo4j")
+        self.password = password or os.getenv("NEO4J_PASSWORD", "")
+
+    @property
+    def is_configured(self) -> bool:
+        return bool(self.uri and self.password)
+
+    def sync_from_memory(self, kg: BiologicalKnowledgeGraph) -> int:
+        if not self.is_configured:
+            return 0
+        from neo4j import GraphDatabase
+
+        stmts = kg.to_cypher()
+        with GraphDatabase.driver(self.uri, auth=(self.user, self.password)) as driver:
+            with driver.session() as session:
+                for q in stmts:
+                    session.run(q)
+        return len(stmts)
+
+
+def build_reference_knowledge_graph() -> BiologicalKnowledgeGraph:
+    """Populate the reference multi-scale Biological Knowledge Graph from curated fixtures."""
+    kg = BiologicalKnowledgeGraph()
+    fixture = load_reference_protein_fixture()
+
+    pathways = {
+        "p53": ("PATHWAY:p53", "p53 Signaling & Cell Cycle Arrest"),
+        "MAPK": ("PATHWAY:MAPK", "MAPK/RAS/RAF/MEK/ERK Cascade"),
+        "PI3K_AKT": ("PATHWAY:PI3K_AKT", "PI3K/AKT/mTOR Survival Pathway"),
+        "DDR": ("PATHWAY:DDR", "DNA Damage Response & HR Repair"),
+    }
+    for pid, name in pathways.values():
+        kg.add_node(KGNode(node_id=pid, entity_type=EntityType.PATHWAY, name=name))
+
+    # Add tissues & cell types
+    tissues = [
+        ("TISSUE:lung_adenocarcinoma", "Lung Adenocarcinoma Microenvironment"),
+        ("TISSUE:colorectal_epithelium", "Colorectal Epithelium"),
+        ("TISSUE:pancreatic_ductal", "Pancreatic Ductal Tissue"),
+    ]
+    for tid, tname in tissues:
+        kg.add_node(KGNode(node_id=tid, entity_type=EntityType.TISSUE, name=tname))
+
+    cells = [
+        ("CELL:epithelial_tumor", "Epithelial Tumor Cell", "TISSUE:lung_adenocarcinoma"),
+        ("CELL:t_cell", "Cytotoxic T Cell", "TISSUE:lung_adenocarcinoma"),
+        ("CELL:fibroblast", "Cancer-Associated Fibroblast", "TISSUE:pancreatic_ductal"),
+    ]
+    for cid, cname, tid in cells:
+        kg.add_node(KGNode(node_id=cid, entity_type=EntityType.CELL_TYPE, name=cname))
+        kg.add_edge(KGEdge(source_id=cid, target_id=tid, relation=RelationType.BELONGS_TO, confidence=0.85))
+
+    # Add genes, proteins & pathway membership
+    for p in fixture["proteins"]:
+        gene = p["gene_symbol"]
+        prot_id = p["protein_id"]
+        g_nid = f"GENE:{gene}"
+        p_nid = f"PROTEIN:{prot_id}"
+        kg.add_node(KGNode(node_id=g_nid, entity_type=EntityType.GENE, name=gene))
+        kg.add_node(KGNode(node_id=p_nid, entity_type=EntityType.PROTEIN, name=f"{gene} ({prot_id})", properties={"uniprot": prot_id}))
+        kg.add_edge(KGEdge(source_id=g_nid, target_id=p_nid, relation=RelationType.ENCODES, confidence=0.99, source="UniProt"))
+        pw_key = p.get("pathway")
+        if pw_key in pathways:
+            kg.add_edge(KGEdge(source_id=p_nid, target_id=pathways[pw_key][0], relation=RelationType.PARTICIPATES_IN, confidence=0.95, source="Reactome_curated"))
+            kg.add_edge(KGEdge(source_id=g_nid, target_id="CELL:epithelial_tumor", relation=RelationType.EXPRESSED_IN, confidence=0.8))
+
+    # Add PPI edges
+    for a, b, score in fixture["interactions"]:
+        kg.add_edge(
+            KGEdge(
+                source_id=f"PROTEIN:{a}",
+                target_id=f"PROTEIN:{b}",
+                relation=RelationType.INTERACTS_WITH,
+                confidence=float(score),
+                source="STRING_fixture",
+            )
+        )
+
+    # Add canonical drugs & targets
+    drugs = [
+        ("DRUG:sotorasib", "Sotorasib (KRAS G12C inhibitor)", "PROTEIN:P01116"),
+        ("DRUG:osimertinib", "Osimertinib (EGFR inhibitor)", "PROTEIN:P00533"),
+        ("DRUG:trametinib", "Trametinib (MEK1/2 inhibitor)", "PROTEIN:Q02750"),
+        ("DRUG:vemurafenib", "Vemurafenib (BRAF V600E inhibitor)", "PROTEIN:P15056"),
+        ("DRUG:everolimus", "Everolimus (mTOR inhibitor)", "PROTEIN:P42345"),
+    ]
+    for did, dname, target in drugs:
+        kg.add_node(KGNode(node_id=did, entity_type=EntityType.DRUG, name=dname))
+        kg.add_edge(KGEdge(source_id=did, target_id=target, relation=RelationType.TARGETS, confidence=0.95, source="ChEMBL_curated"))
+
+    # Add key metabolites & reactions linked to glycolysis / proliferation
+    kg.add_node(KGNode(node_id="MET:glucose", entity_type=EntityType.METABOLITE, name="D-Glucose"))
+    kg.add_node(KGNode(node_id="MET:lactate", entity_type=EntityType.METABOLITE, name="L-Lactate"))
+    kg.add_node(KGNode(node_id="RXN:BIOMASS", entity_type=EntityType.REACTION, name="Biomass Synthesis"))
+    kg.add_edge(KGEdge(source_id="PROTEIN:P01116", target_id="RXN:BIOMASS", relation=RelationType.CATALYZES, confidence=0.75, source="asclepia_human_core"))
+    kg.add_edge(KGEdge(source_id="MET:glucose", target_id="RXN:BIOMASS", relation=RelationType.CONSUMES, confidence=0.9))
+
+    # Add disease associations (clearly tagged as associations, NOT deterministic causation)
+    diseases = [
+        ("DISEASE:luad", "Lung Adenocarcinoma", ["GENE:KRAS", "GENE:EGFR", "GENE:TP53"]),
+        ("DISEASE:melanoma", "Cutaneous Melanoma", ["GENE:BRAF", "GENE:PTEN"]),
+        ("DISEASE:brca_cancer", "Breast Cancer", ["GENE:BRCA1", "GENE:PIK3CA", "GENE:TP53"]),
+    ]
+    for did, dname, genes in diseases:
+        kg.add_node(KGNode(node_id=did, entity_type=EntityType.DISEASE, name=dname))
+        for g in genes:
+            kg.add_edge(KGEdge(source_id=g, target_id=did, relation=RelationType.ASSOCIATED_WITH, confidence=0.88, source="OpenTargets_curated"))
+
+    return kg
