@@ -1,0 +1,137 @@
+{
+  "benchmark_id": "v31_science_upgrades",
+  "generated_at": "2026-12-28T11:34:53.344462+00:00",
+  "git_commit": "036f3e235b9f9f74aa2af9c0d1a1ec9dd0ae8a14",
+  "full_scale_kg": {
+    "n_nodes": 2326,
+    "n_edges": 3535,
+    "nodes_by_type": {
+      "Pathway": 4,
+      "Tissue": 3,
+      "CellType": 3,
+      "Gene": 1016,
+      "Protein": 1016,
+      "Drug": 5,
+      "Metabolite": 147,
+      "Reaction": 121,
+      "Disease": 3,
+      "Transcript": 8
+    }
+  },
+  "ppi_calibration_and_external": {
+    "fitted_temperatures": [
+      3.9657,
+      4.5004,
+      4.3318
+    ],
+    "roc_auc_mean": 0.7928,
+    "raw_ece_mean": 0.2258,
+    "calibrated_ece_mean": 0.0705,
+    "ece_reduction": 0.1553,
+    "raw_brier_mean": 0.2449,
+    "calibrated_brier_mean": 0.191,
+    "external_intact_validation": {
+      "n_intact_overlap_proteins": 0,
+      "n_novel_not_in_string700": 0
+    }
+  },
+  "nt500m_lora_clinvar": {
+    "model": "InstaDeepAI/nucleotide-transformer-500m-human-ref",
+    "lora_layers_wrapped": 4,
+    "trainable_params": 163969,
+    "trainable_pct": 0.0341,
+    "held_out_genes": [
+      "PTEN",
+      "TP53"
+    ],
+    "n_train": 133,
+    "n_test": 72,
+    "loss_curve": [
+      0.6894,
+      0.6663,
+      0.6474,
+      0.6227,
+      0.5723,
+      0.4734,
+      0.3088,
+      0.1127
+    ],
+    "peak_vram_gb": 1.15,
+    "runtime_seconds": 5.7,
+    "gene_grouped_test_metrics": {
+      "roc_auc": 0.5516,
+      "roc_auc_ci95": [
+        0.3999,
+        0.662
+      ],
+      "pr_auc": 0.6082,
+      "precision_at_5": 0.6,
+      "recall_at_5": 0.075,
+      "brier_score": 0.3274,
+      "ece": 0.2998
+    },
+    "vep_live_verification": {
+      "KRAS_G12D": {
+        "source": "ensembl_vep_rest_live",
+        "most_severe_consequence": "missense_variant",
+        "sift": "deleterious_low_confidence",
+        "polyphen": null
+      },
+      "TP53_R175H": {
+        "source": "ensembl_vep_rest_live",
+        "most_severe_consequence": "missense_variant",
+        "sift": "tolerated",
+        "polyphen": null
+      },
+      "BRAF_V600E": {
+        "source": "ensembl_vep_rest_live",
+        "most_severe_consequence": "missense_variant",
+        "sift": "deleterious_low_confidence",
+        "polyphen": "benign"
+      },
+      "EGFR_L858R": {
+        "source": "ensembl_vep_rest_live",
+        "most_severe_consequence": "missense_variant",
+        "sift": "deleterious_low_confidence",
+        "polyphen": "probably_damaging"
+      },
+      "PIK3CA_H1047R": {
+        "source": "ensembl_vep_rest_live",
+        "most_severe_consequence": "missense_variant",
+        "sift": "deleterious",
+        "polyphen": "benign"
+      },
+      "PTEN_R130*": {
+        "source": "ensembl_vep_rest_live",
+        "most_severe_consequence": "stop_gained",
+        "sift": null,
+        "polyphen": null
+      }
+    }
+  },
+  "multiomics_combat_and_gated_fusion": {
+    "combat_cross_cohort_luad_r5": {
+      "unaligned": 0.0879,
+      "location_scale_harmonized": 0.0782,
+      "delta": -0.0097
+    },
+    "real_brca_rppa_fusion_3seed": {
+      "cna_only": {
+        "mean_r2": 0.0563,
+        "std": 0.0045
+      },
+      "mrna_only": {
+        "mean_r2": 0.1734,
+        "std": 0.0176
+      },
+      "naive_concat": {
+        "mean_r2": 0.1517,
+        "std": 0.0116
+      },
+      "gated_cv_fusion": {
+        "mean_r2": 0.172,
+        "std": 0.0148
+      }
+    }
+  }
+}

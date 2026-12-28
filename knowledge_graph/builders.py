@@ -1,0 +1,144 @@
+"""Full-scale multi-scale Biological Knowledge Graph builder from real local datasets."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from knowledge_graph.graph import BiologicalKnowledgeGraph, build_reference_knowledge_graph
+from knowledge_graph.schemas.kg_schema import EntityType, KGEdge, KGNode, RelationType
+
+RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw" / "real_world"
+
+
+def build_full_scale_knowledge_graph(
+    *,
+    include_ppi2: bool = True,
+    include_rbc_metabolism: bool = True,
+    include_ensembl_transcripts: bool = True,
+) -> BiologicalKnowledgeGraph:
+    """Populate the multi-scale KG with real downloaded human datasets & full provenance."""
+    kg = build_reference_knowledge_graph()
+
+    if include_ppi2:
+        up_p = RAW_DIR / "uniprot_human_ppi2.json"
+        st_p = RAW_DIR / "string_human_ppi2_700.json"
+        if up_p.exists():
+            up = json.loads(up_p.read_text(encoding="utf-8"))
+            for p in up.get("proteins", []):
+                pid = p["protein_id"]
+                sym = p["gene_symbol"]
+                g_nid = f"GENE:{sym}"
+                p_nid = f"PROTEIN:{pid}"
+                if not kg.has_node(g_nid):
+                    kg.add_node(KGNode(node_id=g_nid, entity_type=EntityType.GENE, name=sym))
+                if not kg.has_node(p_nid):
+                    kg.add_node(
+                        KGNode(
+                            node_id=p_nid,
+                            entity_type=EntityType.PROTEIN,
+                            name=f"{sym} ({pid})",
+                            properties={"uniprot": pid, "length": p.get("length")},
+                        )
+                    )
+                kg.add_edge(
+                    KGEdge(
+                        source_id=g_nid,
+                        target_id=p_nid,
+                        relation=RelationType.ENCODES,
+                        confidence=0.99,
+                        source="UniProtKB_SwissProt",
+                        source_db="UniProtKB",
+                        source_version="2026-12",
+                        evidence_type="curated_database",
+                        organism="Homo sapiens",
+                    )
+                )
+        if st_p.exists():
+            st = json.loads(st_p.read_text(encoding="utf-8"))
+            for e in st.get("edges", []):
+                escore = float(e.get("escore", 0.0))
+                ev_type = "experimental" if escore >= 0.4 else "functional_association"
+                kg.add_edge(
+                    KGEdge(
+                        source_id=f"PROTEIN:{e['source_uniprot']}",
+                        target_id=f"PROTEIN:{e['target_uniprot']}",
+                        relation=RelationType.INTERACTS_WITH,
+                        confidence=float(e["combined_score"]),
+                        source="STRING_v12_ppi2",
+                        source_db="STRING",
+                        source_version="v12",
+                        evidence_type=ev_type,
+                        organism="Homo sapiens",
+                        properties={"escore": escore, "dscore": float(e.get("dscore", 0.0))},
+                    )
+                )
+
+    if include_ensembl_transcripts:
+        cds_p = RAW_DIR / "ensembl_human_cds.json"
+        if cds_p.exists():
+            cds = json.loads(cds_p.read_text(encoding="utf-8"))
+            for gene, info in cds.get("transcripts", {}).items():
+                tid = info["transcript_id"]
+                t_nid = f"TRANSCRIPT:{tid}"
+                g_nid = f"GENE:{gene}"
+                if not kg.has_node(g_nid):
+                    kg.add_node(KGNode(node_id=g_nid, entity_type=EntityType.GENE, name=gene))
+                kg.add_node(
+                    KGNode(
+                        node_id=t_nid,
+                        entity_type=EntityType.TRANSCRIPT,
+                        name=f"{gene} ({tid})",
+                        properties={"assembly": info.get("assembly", "GRCh38"), "cds_length": len(info.get("cds", ""))},
+                    )
+                )
+                kg.add_edge(
+                    KGEdge(
+                        source_id=g_nid,
+                        target_id=t_nid,
+                        relation=RelationType.TRANSCRIBED_TO,
+                        confidence=0.99,
+                        source="Ensembl_GRCh38",
+                        source_db="Ensembl",
+                        source_version="GRCh38",
+                        evidence_type="curated_database",
+                        organism="Homo sapiens",
+                    )
+                )
+
+    if include_rbc_metabolism:
+        rbc_p = RAW_DIR / "bigg_iAB_RBC_283.json"
+        if rbc_p.exists():
+            rbc = json.loads(rbc_p.read_text(encoding="utf-8"))
+            for r in rbc.get("reactions", [])[:120]:
+                rid = f"RXN:RBC:{r['id']}"
+                kg.add_node(
+                    KGNode(
+                        node_id=rid,
+                        entity_type=EntityType.REACTION,
+                        name=r.get("name", r["id"]),
+                        properties={"subsystem": r.get("subsystem", ""), "model": "iAB_RBC_283"},
+                    )
+                )
+                for mid, coeff in r.get("metabolites", {}).items():
+                    mnid = f"MET:RBC:{mid}"
+                    if not kg.has_node(mnid):
+                        kg.add_node(KGNode(node_id=mnid, entity_type=EntityType.METABOLITE, name=mid))
+                    rel = RelationType.CONSUMES if float(coeff) < 0 else RelationType.PRODUCES
+                    kg.add_edge(
+                        KGEdge(
+                            source_id=mnid if rel == RelationType.CONSUMES else rid,
+                            target_id=rid if rel == RelationType.CONSUMES else mnid,
+                            relation=rel,
+                            confidence=0.95,
+                            source="BiGG_iAB_RBC_283",
+                            source_db="BiGG",
+                            source_version="iAB_RBC_283",
+                            evidence_type="curated_stoichiometry",
+                            organism="Homo sapiens",
+                            tissue_context="erythrocyte",
+                        )
+                    )
+
+    return kg

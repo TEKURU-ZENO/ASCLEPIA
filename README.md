@@ -75,3 +75,19 @@ cd frontend && npm install && npm run dev
 
 ## License
 Apache License 2.0 — see [LICENSE](LICENSE).
+
+---
+
+## `v3.1.0-science` Verified Results Snapshot
+All results below are strictly **`in_silico_only=True`, `experimentally_validated=False`**. Earlier unmatched PPI score `0.8430` and synthetic cross-scale `R²=0.7777` are explicitly archived as historical/demo references.
+
+| Engine / Upgrade | Scope | Verified Metric | Report |
+|---|---|---|---|
+| **Protein (PPI-2 + Calibration)** | 1,000 reviewed Swiss-Prot proteins, 3-seed degree-matched | `ESM-2 650M` `InductivePPIHead`: ROC-AUC **`0.8020`** (node-disjoint), **`0.8130`** (cluster-disjoint), **`0.8069`** (physical `escore ≥ 0.4`). Temperature scaling cut ECE **`0.2258 → 0.0705`** (`-0.1553`) & Brier `0.2449 → 0.1910`. | [wave2_report.md](research/benchmarks/ppi/wave2_report.md) · [v31/report.md](research/benchmarks/v31/report.md) |
+| **Genome (VEP + ClinVar LOGO + LoRA)** | 205 exact GRCh38 CDS SNVs, 6 genes + live Ensembl VEP | `grantham_only` **`0.9306`** > `kmer_4` `0.8195` > raw `NT-500M` probe `0.6371` > `NT-500M` LoRA unseen genes (`PTEN`, `TP53`) `0.5516` (`1.15 GB` VRAM, overfits with 4 train genes). 6 canonical variants verified live via Ensembl VEP REST. | [wave2_report.md](research/benchmarks/genome/wave2_report.md) · [v31/report.md](research/benchmarks/v31/report.md) |
+| **Cellular (`iAB_RBC_283`)** | Curated human RBC model (`469` rxns) + `e_coli_core` | `iAB_RBC_283` zero-carbon ATP loop **`False`** (`-0.0`), anaerobic glycolysis **`2.0` ATP/Glc**. `e_coli_core` WT `0.873922 hr⁻¹`. | [wave3_report.md](research/benchmarks/cellular/wave3_report.md) |
+| **Multi-Omics (`BRCA → LUAD`)** | Real matched cohorts (`0` patient overlap) | InfoNCE `mRNA → RPPA` R@5: **`0.3947`** (`9.0×` random) held-out BRCA; **`0.0945`** (`5.8×` random) zero-shot LUAD. | [wave3_report.md](research/benchmarks/multiomics/wave3_report.md) |
+| **Spatial (10x Visium)** | 2,695 mouse brain spots, buffered block holdout | `ResSAGE=0.9826` = `MLP=0.9826` > `GAT=0.9677` > `GCN=0.9652` (PCA+KMeans transcriptional niches). | [wave3_report.md](research/benchmarks/spatial/wave3_report.md) |
+| **Real Cross-Scale Fusion** | Real TCGA-BRCA RPPA (`n=458`, 49 proteins, 3 seeds) | CNA `0.0563` · Naive concat `0.1517` · **Gated CV fusion `0.1720`** · mRNA `0.1734`. | [v31/report.md](research/benchmarks/v31/report.md) |
+| **Full-Scale Knowledge Graph** | UniProt + STRING v12 + Ensembl + BiGG `iAB_RBC_283` | **`2,326` nodes / `3,535` provenance-tagged edges** with contradiction detection. | [v31/report.md](research/benchmarks/v31/report.md) |
+| **Google Colab T4 Scale-Up** | Turnkey 16 GB VRAM notebook for `PPI-3`/`PPI-4` | [notebooks/asclepia_colab_t4_scale.ipynb](notebooks/asclepia_colab_t4_scale.ipynb) | — |

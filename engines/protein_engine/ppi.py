@@ -690,3 +690,28 @@ def cluster_disjoint_edge_split(
             "unseen_unseen": {"pos": test_pos_uu, "neg": test_neg_uu},
         },
     }
+
+
+def fit_temperature_scaling(val_logits: np.ndarray, val_labels: np.ndarray) -> float:
+    """Fit a single positive temperature scalar T > 0 on a held-out validation fold (minimizing NLL)."""
+    from scipy.optimize import minimize_scalar
+
+    z = np.asarray(val_logits, dtype=np.float64)
+    y = np.asarray(val_labels, dtype=np.float64)
+    if len(z) < 4 or len(np.unique(y)) < 2:
+        return 1.0
+
+    def _nll(log_t: float) -> float:
+        t = float(np.exp(np.clip(log_t, -3.0, 3.0)))
+        s = z / t
+        # Numerically stable BCE with logits
+        return float(np.mean(np.maximum(s, 0.0) - s * y + np.log1p(np.exp(-np.abs(s)))))
+
+    res = minimize_scalar(_nll, bounds=(-2.5, 2.5), method="bounded")
+    return float(np.exp(res.x))
+
+
+def apply_temperature_scaling(logits: np.ndarray, temperature: float) -> np.ndarray:
+    """Convert raw logits to calibrated probabilities using fitted temperature T."""
+    s = np.clip(np.asarray(logits, dtype=np.float64) / max(float(temperature), 1e-4), -40.0, 40.0)
+    return 1.0 / (1.0 + np.exp(-s))

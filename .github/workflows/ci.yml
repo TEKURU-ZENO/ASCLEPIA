@@ -1,0 +1,47 @@
+name: ASCLEPIA CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy scikit-learn pandas pydantic pyyaml biopython networkx torch torch-geometric fastapi httpx pytest langgraph langchain-core
+
+      - name: Validate manifests, schemas & benchmark ledger
+        run: python scripts/validate_artifacts.py
+
+      - name: Run unit, leakage, reproducibility & API tests
+        run: python -m pytest tests/unit/ tests/leakage/ tests/reproducibility/ tests/integration/ tests/scientific_validation/ -q
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install & build React console
+        working-directory: frontend
+        run: |
+          pnpm install --no-frozen-lockfile
+          pnpm run build
