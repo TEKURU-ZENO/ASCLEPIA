@@ -1,0 +1,194 @@
+"""Spatial graph construction, Moran's I, neighborhood enrichment, and LR cell-cell communication."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import numpy as np
+import torch
+from scipy.spatial import cKDTree
+from torch_geometric.data import Data
+
+CURATED_LR_PAIRS: list[tuple[str, str, str]] = [
+    ("EGF", "EGFR", "MAPK/proliferative"),
+    ("CXCL12", "CXCR4", "chemotaxis/immune"),
+    ("CD274", "PDCD1", "immune_checkpoint"),
+    ("VEGFA", "KDR", "angiogenesis"),
+    ("TGFB1", "TGFBR1", "stromal_remodeling"),
+    ("IL6", "IL6R", "inflammatory"),
+]
+
+
+def build_spatial_graph(
+    coords: np.ndarray,
+    features: np.ndarray,
+    *,
+    method: str = "knn",
+    k_neighbors: int = 6,
+    radius: float = 2.0,
+) -> tuple[Data, list[tuple[int, int]]]:
+    """Build a spatial adjacency graph from 2D tissue coordinates."""
+    pts = np.asarray(coords, dtype=np.float64)
+    n = pts.shape[0]
+    tree = cKDTree(pts)
+    edge_set: set[tuple[int, int]] = set()
+    if method == "radius":
+        for i in range(n):
+            nbrs = tree.query_ball_point(pts[i], r=radius)
+            for j in nbrs:
+                if i != j:
+                    edge_set.add((min(i, j), max(i, j)))
+    else:
+        k_eff = min(k_neighbors + 1, n)
+        _, indices = tree.query(pts, k=k_eff)
+        for i in range(n):
+            row = np.atleast_1d(indices[i])
+            for j in row:
+                if i != int(j):
+                    edge_set.add((min(i, int(j)), max(i, int(j))))
+
+    edges_sorted = sorted(edge_set)
+    u, v = [], []
+    for i, j in edges_sorted:
+        u.extend([i, j])
+        v.extend([j, i])
+    edge_index = (
+        torch.tensor([u, v], dtype=torch.long) if u else torch.zeros((2, 0), dtype=torch.long)
+    )
+    data = Data(x=torch.tensor(features, dtype=torch.float32), edge_index=edge_index)
+    return data, edges_sorted
+
+
+def compute_morans_i(values: np.ndarray, edges: list[tuple[int, int]]) -> float:
+    """Compute global Moran's I spatial autocorrelation statistic in [-1, 1]."""
+    x = np.asarray(values, dtype=np.float64)
+    n = len(x)
+    if n < 3 or not edges:
+        return 0.0
+    xc = x - x.mean()
+    denom = float(np.sum(xc**2))
+    if denom < 1e-12:
+        return 0.0
+    # Undirected symmetric binary weights (each edge counted in both directions)
+    num = 0.0
+    for i, j in edges:
+        num += 2.0 * xc[i] * xc[j]
+    W = 2.0 * len(edges)
+    return float(round((n / W) * (num / denom), 4))
+
+
+def neighborhood_enrichment(
+    labels: np.ndarray,
+    edges: list[tuple[int, int]],
+    domain_names: list[str],
+    *,
+    n_permutations: int = 99,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Compute permutation-based neighborhood enrichment z-scores between spatial domains."""
+    lbl = np.asarray(labels, dtype=np.int64)
+    c = len(domain_names)
+    rng = np.random.default_rng(seed)
+
+    def _counts(arr: np.ndarray) -> np.ndarray:
+        mat = np.zeros((c, c), dtype=np.float64)
+        for i, j in edges:
+            a, b = int(arr[i]), int(arr[j])
+            mat[a, b] += 1.0
+            if a != b:
+                mat[b, a] += 1.0
+        return mat
+
+    obs = _counts(lbl)
+    perms = np.stack([_counts(rng.permutation(lbl)) for _ in range(n_permutations)], axis=0)
+    mu = perms.mean(axis=0)
+    sd = perms.std(axis=0) + 1e-6
+    z = (obs - mu) / sd
+    return {
+        "domains": domain_names,
+        "observed_contacts": np.round(obs, 1).tolist(),
+        "zscore_matrix": np.round(z, 3).tolist(),
+    }
+
+
+def score_ligand_receptor_interactions(
+    expr: np.ndarray,
+    gene_names: list[str],
+    edges: list[tuple[int, int]],
+    cell_types: np.ndarray,
+    type_names: list[str],
+) -> list[dict[str, Any]]:
+    """Compute spatially constrained mean ligand-receptor interaction scores across cell-type pairs."""
+    g_idx = {g.upper(): i for i, g in enumerate(gene_names)}
+    X = np.asarray(expr, dtype=np.float64)
+    results: list[dict[str, Any]] = []
+    for lig, rec, pathway in CURATED_LR_PAIRS:
+        if lig not in g_idx or rec not in g_idx:
+            continue
+        li, ri = g_idx[lig], g_idx[rec]
+        pair_scores: dict[tuple[int, int], list[float]] = {}
+        for i, j in edges:
+            # Bidirectional communication across touching spots
+            for src, dst in ((i, j), (j, i)):
+                score = float(np.sqrt(max(X[src, li], 0.0) * max(X[dst, ri], 0.0)))
+                pair = (int(cell_types[src]), int(cell_types[dst]))
+                pair_scores.setdefault(pair, []).append(score)
+        best_pair, best_vals = max(pair_scores.items(), key=lambda kv: float(np.mean(kv[1])))
+        results.append(
+            {
+                "ligand": lig,
+                "receptor": rec,
+                "pathway": pathway,
+                "top_sender": type_names[best_pair[0]],
+                "top_receiver": type_names[best_pair[1]],
+                "mean_spatial_score": round(float(np.mean(best_vals)), 4),
+            }
+        )
+    results.sort(key=lambda r: r["mean_spatial_score"], reverse=True)
+    return results
+
+
+def generate_synthetic_visium_tissue(
+    *, grid_size: int = 10, seed: int = 42
+) -> dict[str, Any]:
+    """Generate a clearly labeled synthetic 2D tissue grid (Tumor Core / Immune Niche / Stroma)."""
+    rng = np.random.default_rng(seed)
+    genes = [
+        "EPCAM", "KRAS", "EGFR", "EGF", "VEGFA", "KDR",
+        "CD3D", "PDCD1", "CD274", "CXCL12", "CXCR4",
+        "COL1A1", "TGFB1", "TGFBR1", "IL6", "IL6R",
+    ]
+    domain_names = ["tumor_core", "immune_niche", "stroma"]
+    coords, labels, expr_rows = [], [], []
+    center = (grid_size - 1) / 2.0
+    for y in range(grid_size):
+        for x in range(grid_size):
+            coords.append([float(x), float(y)])
+            d = float(np.hypot(x - center, y - center))
+            if d < grid_size * 0.28:
+                dom = 0  # tumor core
+            elif d < grid_size * 0.44:
+                dom = 1  # immune boundary niche
+            else:
+                dom = 2  # stroma
+            labels.append(dom)
+            base = np.full(len(genes), 0.6, dtype=np.float32)
+            if dom == 0:
+                base[[0, 1, 2, 3, 4, 8]] += [3.0, 2.2, 2.5, 2.1, 2.0, 1.8]
+            elif dom == 1:
+                base[[6, 7, 9, 10, 14, 15]] += [2.8, 2.2, 1.9, 2.3, 1.7, 1.8]
+            else:
+                base[[5, 9, 11, 12, 13]] += [1.7, 1.6, 3.2, 2.3, 2.0]
+            # Higher measurement noise makes spatial smoothing valuable over single-spot expression
+            row = np.maximum(0.0, base + rng.normal(0.0, 1.15, size=len(genes)))
+            expr_rows.append(row)
+
+    return {
+        "dataset_id": "asclepia_synthetic_visium_v0.6",
+        "is_synthetic": True,
+        "coords": np.asarray(coords, dtype=np.float32),
+        "expression": np.asarray(expr_rows, dtype=np.float32),
+        "gene_names": genes,
+        "labels": np.asarray(labels, dtype=np.int64),
+        "domain_names": domain_names,
+    }
