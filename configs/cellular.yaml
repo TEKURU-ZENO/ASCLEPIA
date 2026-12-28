@@ -1,0 +1,18 @@
+engine:
+  name: "cellular_engine"
+  version: "0.1.0"
+  scale: "cell"
+  metabolism:
+    backend: "scipy_highs"
+    default_model: "human_core_central_carbon"
+    objective_reaction: "BIOMASS"
+    flux_tolerance: 1.0e-7
+  single_cell:
+    min_genes: 10
+    min_cells: 2
+    n_pcs: 10
+    foundation_model: "scGPT"
+  ode:
+    method: "RK45"
+    t_span: [0.0, 20.0]
+    n_points: 101

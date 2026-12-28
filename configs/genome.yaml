@@ -1,0 +1,15 @@
+engine:
+  name: "genome_engine"
+  version: "0.1.0"
+  scale: "genome"
+  kmer_size: 4
+  embedding_dim: 64
+  foundation_model:
+    provider: "local_kmer_biophysical"
+    huggingface_id: "zhihan1996/DNABERT-2-117M"
+    use_pretrained_if_cached: false
+  variant:
+    reference_build: "GRCh38"
+    splice_window_bp: 2
+  evaluation:
+    min_sequence_similarity_split_threshold: 0.7

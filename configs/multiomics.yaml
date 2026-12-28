@@ -1,0 +1,13 @@
+engine:
+  name: "multiomics_engine"
+  version: "0.1.0"
+  scale: "multiomics"
+  latent_dim: 16
+  hidden_dim: 64
+  epochs: 60
+  batch_size: 32
+  learning_rate: 0.003
+  beta_kl: 0.5
+  modality_dropout: 0.2
+  contrastive_temperature: 0.2
+  modalities: ["genomics", "transcriptomics", "proteomics", "metabolomics"]

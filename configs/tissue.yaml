@@ -1,0 +1,15 @@
+engine:
+  name: "tissue_engine"
+  version: "0.1.0"
+  scale: "tissue"
+  graph:
+    method: "knn"
+    k_neighbors: 6
+    radius: 2.0
+  gnn:
+    architecture: "gcn"
+    hidden_dim: 32
+    epochs: 80
+    learning_rate: 0.01
+  niche:
+    n_permutations: 99

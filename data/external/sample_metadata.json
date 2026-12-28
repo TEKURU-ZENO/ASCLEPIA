@@ -1,0 +1,12 @@
+[
+  {
+    "gene": "TP53",
+    "uniprot": "P04637",
+    "pathway": "p53 signaling"
+  },
+  {
+    "gene": "KRAS",
+    "uniprot": "P01116",
+    "pathway": "MAPK/RAS signaling"
+  }
+]

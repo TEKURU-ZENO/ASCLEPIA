@@ -1,0 +1,19 @@
+engine:
+  name: "protein_engine"
+  version: "0.1.0"
+  scale: "proteome"
+  embedding_dim: 128
+  foundation_model:
+    provider: "local_biophysical_spectral"
+    huggingface_id: "facebook/esm2_t6_8M_UR50D"
+    use_pretrained_if_cached: false
+    cache_dir: "data/embeddings/protein"
+  ppi:
+    architecture: "graphsage"
+    hidden_dim: 64
+    num_layers: 2
+    dropout: 0.2
+    learning_rate: 0.005
+    epochs: 80
+    negative_sampling_ratio: 1.0
+    split_strategy: "node_disjoint"

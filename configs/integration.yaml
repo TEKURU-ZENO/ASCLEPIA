@@ -1,0 +1,13 @@
+engine:
+  name: "integration_engine"
+  version: "0.1.0"
+  scale: "system"
+  uncertainty:
+    n_monte_carlo: 200
+    propagation_method: "monte_carlo_first_order"
+  evidence:
+    strict_unsupported_transitions: true
+    min_confidence_for_propagation: 0.15
+  knowledge_graph:
+    backend: "networkx"
+    neo4j_uri: ""

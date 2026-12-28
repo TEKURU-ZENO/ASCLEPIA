@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+*.local
+
+# Large data, embeddings, and model checkpoints (never commit to Git)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/embeddings/*
+!data/embeddings/.gitkeep
+training/checkpoints/*
+!training/checkpoints/.gitkeep
+*.pt
+*.pth
+*.safetensors
+*.h5ad
+*.parquet
+*.db
+*.sqlite
+
+# Experiment temporary artifacts
+mlruns/
+experiments/results/*.tmp
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

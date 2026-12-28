@@ -1,0 +1,28 @@
+project:
+  name: "ASCLEPIA"
+  version: "0.1.0"
+  seed: 42
+  environment: "development"
+
+paths:
+  data_dir: "data"
+  registry_dir: "data/registry"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  external_dir: "data/external"
+  embeddings_dir: "data/embeddings"
+  experiments_dir: "experiments/results"
+  checkpoints_dir: "training/checkpoints"
+
+logging:
+  level: "INFO"
+  format: "text"
+
+engines:
+  genome: "configs/genome.yaml"
+  protein: "configs/protein.yaml"
+  cellular: "configs/cellular.yaml"
+  multiomics: "configs/multiomics.yaml"
+  tissue: "configs/tissue.yaml"
+  design: "configs/design.yaml"
+  integration: "configs/integration.yaml"

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "ASCLEPIA: Adaptive System for Cellular & Life-scale Engineering and Intelligent Analysis"
+message: "If you use this software in your research, please cite it using the metadata below."
+type: software
+license: Apache-2.0
+version: "0.1.0"
+repository-code: "https://github.com/TEKURU-ZENO/ASCLEPIA"
+authors:
+  - name: "ASCLEPIA Research Initiative"
+keywords:
+  - systems-biology
+  - multi-scale-modeling
+  - bioinformatics
+  - multi-omics
+  - protein-intelligence
+  - agentic-ai
