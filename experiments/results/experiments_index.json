@@ -1,0 +1,24 @@
+{
+  "99838f3749b2": {
+    "run_id": "99838f3749b2",
+    "experiment_name": "asclepia_v1_benchmarks",
+    "run_name": "full_suite_seed42",
+    "status": "completed",
+    "params": {
+      "seed": 42
+    },
+    "metrics": {
+      "ppi_sage_roc_auc": 0.2099,
+      "multiomics_ari": 0.4145,
+      "spatial_gcn_acc": 0.9,
+      "ablation_integrated_r2": 0.7777,
+      "ablation_gain_r2": 0.3453
+    },
+    "tags": {},
+    "artifacts": [
+      "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\experiments\\results\\benchmark_v1.json"
+    ],
+    "started_at": "2026-12-28T05:27:44.761134+00:00",
+    "finished_at": "2026-12-28T05:27:47.917066+00:00"
+  }
+}

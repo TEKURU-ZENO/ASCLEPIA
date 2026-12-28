@@ -1,0 +1,122 @@
+"""Singleton service container wiring all ASCLEPIA engines, KG, registries, cache, and agents."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+from uuid import uuid4
+
+from agents import AsclepiaOrchestrator
+from core.config.loader import AsclepiaConfig, load_config
+from core.interfaces import EngineRegistry
+from core.monitoring.tracker import ExperimentTracker
+from core.registry.dataset_registry import DatasetRegistry
+from core.registry.model_registry import ModelRegistry
+from engines.cellular_engine import CellularSimulationEngine
+from engines.design_engine import BiologicalDesignEngine
+from engines.genome_engine import GenomeEvolutionEngine
+from engines.integration_engine import IntegrationEngine
+from engines.multiomics_engine import MultiOmicsEngine
+from engines.protein_engine import ProteinIntelligenceEngine
+from engines.tissue_engine import SpatialTissueEngine
+from knowledge_graph import build_reference_knowledge_graph
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class AsclepiaService:
+    """Central backend service supporting deterministic caching and async job execution."""
+
+    def __init__(self, config: AsclepiaConfig | None = None) -> None:
+        self.config = config or load_config("configs/default.yaml", base_dir=ROOT)
+        self.kg = build_reference_knowledge_graph()
+        self.genome_engine = GenomeEvolutionEngine(self.config.get_engine_config("genome"))
+        self.protein_engine = ProteinIntelligenceEngine(self.config.get_engine_config("protein"))
+        self.cellular_engine = CellularSimulationEngine(self.config.get_engine_config("cellular"))
+        self.multiomics_engine = MultiOmicsEngine(self.config.get_engine_config("multiomics"))
+        self.tissue_engine = SpatialTissueEngine(self.config.get_engine_config("tissue"))
+        self.design_engine = BiologicalDesignEngine(self.config.get_engine_config("design"))
+        self.integration_engine = IntegrationEngine(
+            self.config.get_engine_config("integration"),
+            kg=self.kg,
+            genome_engine=self.genome_engine,
+            protein_engine=self.protein_engine,
+            cellular_engine=self.cellular_engine,
+            multiomics_engine=self.multiomics_engine,
+            tissue_engine=self.tissue_engine,
+        )
+        self.registry = EngineRegistry()
+        for eng in (
+            self.genome_engine,
+            self.protein_engine,
+            self.cellular_engine,
+            self.multiomics_engine,
+            self.tissue_engine,
+            self.design_engine,
+            self.integration_engine,
+        ):
+            self.registry.register(eng)
+
+        self.orchestrator = AsclepiaOrchestrator()
+        self.dataset_registry = DatasetRegistry(self.config.resolve_path(self.config.paths.registry_dir) / "datasets.json")
+        self.model_registry = ModelRegistry(self.config.resolve_path(self.config.paths.registry_dir) / "models.json")
+        self.tracker = ExperimentTracker(self.config.resolve_path(self.config.paths.experiments_dir))
+        self._cache: dict[str, dict[str, Any]] = {}
+        self._jobs: dict[str, dict[str, Any]] = {}
+        self._executor = ThreadPoolExecutor(max_workers=2)
+
+    def cache_key(self, namespace: str, payload: dict[str, Any]) -> str:
+        raw = json.dumps({"ns": namespace, "payload": payload}, sort_keys=True, default=str).encode("utf-8")
+        return hashlib.sha256(raw).hexdigest()[:20]
+
+    def get_cached(self, key: str) -> dict[str, Any] | None:
+        return self._cache.get(key)
+
+    def set_cached(self, key: str, value: dict[str, Any]) -> None:
+        if len(self._cache) > 128:
+            self._cache.pop(next(iter(self._cache)))
+        self._cache[key] = value
+
+    def submit_job(self, kind: str, fn, *args, **kwargs) -> dict[str, Any]:
+        job_id = uuid4().hex[:12]
+        self._jobs[job_id] = {
+            "job_id": job_id,
+            "kind": kind,
+            "status": "queued",
+            "submitted_at": datetime.now(timezone.utc).isoformat(),
+            "finished_at": None,
+            "result": None,
+            "error": None,
+        }
+
+        def _runner() -> None:
+            self._jobs[job_id]["status"] = "running"
+            try:
+                res = fn(*args, **kwargs)
+                self._jobs[job_id]["result"] = res
+                self._jobs[job_id]["status"] = "completed"
+            except Exception as exc:
+                self._jobs[job_id]["error"] = str(exc)
+                self._jobs[job_id]["status"] = "failed"
+            finally:
+                self._jobs[job_id]["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+        self._executor.submit(_runner)
+        return self._jobs[job_id]
+
+    def get_job(self, job_id: str) -> dict[str, Any] | None:
+        return self._jobs.get(job_id)
+
+
+_service_instance: AsclepiaService | None = None
+
+
+def get_service() -> AsclepiaService:
+    global _service_instance
+    if _service_instance is None:
+        _service_instance = AsclepiaService()
+    return _service_instance

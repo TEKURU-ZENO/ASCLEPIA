@@ -1,0 +1,146 @@
+{
+  "benchmark_version": "1.0.0",
+  "seed": 42,
+  "protein_engine": {
+    "graphsage": {
+      "roc_auc": 0.2099,
+      "roc_auc_ci95": [
+        0.0,
+        0.4502
+      ],
+      "pr_auc": 0.3896,
+      "precision_at_5": 0.4,
+      "recall_at_5": 0.2222,
+      "brier_score": 0.5257
+    },
+    "gat": {
+      "roc_auc": 0.6543,
+      "roc_auc_ci95": [
+        0.3577,
+        0.9286
+      ],
+      "pr_auc": 0.6329,
+      "precision_at_5": 0.6,
+      "recall_at_5": 0.3333,
+      "brier_score": 0.3007
+    },
+    "cosine_baseline": {
+      "roc_auc": 0.5926,
+      "roc_auc_ci95": [
+        0.3125,
+        0.9125
+      ],
+      "pr_auc": 0.6573,
+      "precision_at_5": 0.6,
+      "recall_at_5": 0.3333,
+      "brier_score": 0.4867
+    }
+  },
+  "genome_engine": {
+    "kras_g12d": {
+      "cds_pos": 35,
+      "ref": "G",
+      "alt": "A",
+      "hgvs_c": "c.35G>A",
+      "hgvs_p": "p.G12D",
+      "consequence": "missense_variant",
+      "codon_position": 12,
+      "ref_codon": "GGT",
+      "alt_codon": "GAT",
+      "ref_aa": "G",
+      "alt_aa": "D",
+      "grantham_distance": 93.77,
+      "wt_cds_length": 66,
+      "alt_cds_length": 66
+    },
+    "impact_prediction": {
+      "functional_impact_probability": 0.6341,
+      "fitness_delta_proxy": -0.9511,
+      "label_scope": "functional_impact_not_clinical_classification",
+      "method": "interpretable_prior_formula"
+    }
+  },
+  "cellular_engine": {
+    "fba_wt_biomass": 11.370558,
+    "fba_mass_balance_residual": 7.11e-15,
+    "hk1_hk2_double_ko_fitness": 0.0,
+    "ode_mut_erk_steady_state": 0.48943
+  },
+  "multiomics_engine": {
+    "poe_vae": {
+      "silhouette": 0.2836,
+      "ari": 0.4145,
+      "reconstruction_r2": {
+        "genomics": 0.6865,
+        "metabolomics": 0.6535,
+        "proteomics": 0.6706,
+        "transcriptomics": 0.775
+      },
+      "dropped_modality": "genomics",
+      "ari_with_missing_modality": 0.4145
+    },
+    "contrastive_retrieval": {
+      "query_modality": "genomics",
+      "target_modality": "metabolomics",
+      "recall_at_1": 0.3333,
+      "recall_at_5": 0.8667,
+      "median_rank": 2.0
+    },
+    "baselines": {
+      "unimodal_pca_silhouette": {
+        "genomics": 0.2759,
+        "metabolomics": 0.3004,
+        "proteomics": 0.3156,
+        "transcriptomics": 0.3914
+      },
+      "unimodal_pca_ari": {
+        "genomics": 0.5532,
+        "metabolomics": 0.3727,
+        "proteomics": 0.4145,
+        "transcriptomics": 0.5088
+      },
+      "concat_pca_silhouette": 0.3155,
+      "concat_pca_ari": 0.456
+    }
+  },
+  "tissue_engine": {
+    "gcn_accuracy": 0.9,
+    "mlp_accuracy": 1.0,
+    "spatial_gain": -0.1,
+    "top_lr_interaction": {
+      "ligand": "CXCL12",
+      "receptor": "CXCR4",
+      "pathway": "chemotaxis/immune",
+      "top_sender": "immune_niche",
+      "top_receiver": "immune_niche",
+      "mean_spatial_score": 2.7069
+    }
+  },
+  "design_engine": {
+    "n_candidates": 6,
+    "mean_novelty": 0.1,
+    "pairwise_diversity": 0.1733,
+    "top_score": 0.9985,
+    "in_silico_only": true
+  },
+  "integration_engine": {
+    "kras_g12d_propagated_impact": 0.061,
+    "transitions": [
+      "supported",
+      "supported",
+      "unsupported"
+    ],
+    "ablation_independent_vs_integrated": {
+      "n_train": 84,
+      "n_test": 36,
+      "single_scale_r2": {
+        "cellular": 0.4324,
+        "genome": 0.0111,
+        "protein": -0.3335
+      },
+      "best_single_scale_r2": 0.4324,
+      "integrated_r2": 0.7777,
+      "integration_gain_r2": 0.3453
+    }
+  }
+}

@@ -1,4 +1,38 @@
 {
+  "asclepia_ref_cds_v0.3": {
+    "dataset_id": "asclepia_ref_cds_v0.3",
+    "name": "ASCLEPIA Canonical CDS Hotspot Fixture",
+    "version": "0.3.0",
+    "source": "public_domain_curated_fixture (GRCh38/Ensembl)",
+    "license": "Apache-2.0",
+    "scale": "genome",
+    "format": "json",
+    "description": "Canonical KRAS exon 2 and TP53/BRAF hotspot CDS windows for variant-effect tests.",
+    "path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\data\\external\\reference_cds.json",
+    "checksum_sha256": "dba18657e13fb7b31ed75f0220985c88b33dc6917948ec8d2ff16695f999271b",
+    "n_samples": 3,
+    "is_synthetic_or_fixture": true,
+    "registered_at": "2026-12-28T05:27:44.762664+00:00",
+    "tags": [],
+    "extra": {}
+  },
+  "asclepia_ref_proteins_v0.2": {
+    "dataset_id": "asclepia_ref_proteins_v0.2",
+    "name": "ASCLEPIA Reference Signaling Proteins & PPI Fixture",
+    "version": "0.2.0",
+    "source": "public_domain_curated_fixture (UniProt/STRING IDs)",
+    "license": "Apache-2.0",
+    "scale": "proteome",
+    "format": "json",
+    "description": "Minimal 16-protein human signaling fixture for offline testing and benchmarking.",
+    "path": "C:\\Users\\Dev Mehta\\Desktop\\Asclepia\\data\\external\\reference_proteins.json",
+    "checksum_sha256": "46605736aebf20e28c52fd6afb00e4917acc1eda9c6b1dca3ff95e580eae919e",
+    "n_samples": 16,
+    "is_synthetic_or_fixture": true,
+    "registered_at": "2026-12-28T05:27:44.761988+00:00",
+    "tags": [],
+    "extra": {}
+  },
   "asclepia_sample_genes_v0.1": {
     "dataset_id": "asclepia_sample_genes_v0.1",
     "name": "ASCLEPIA Minimal Sample Gene Fixture",
