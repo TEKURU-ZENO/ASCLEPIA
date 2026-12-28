@@ -67,19 +67,26 @@ def planner_node(state: AsclepiaAgentState) -> AsclepiaAgentState:
         intent = "mutation_to_phenotype"
         steps = ["data_agent", "omics_agent", "simulation_agent", "analysis_agent"]
 
-    # Check if user explicitly asks for an unknown/custom gene symbol like "GENE XYZ123"
+    # Check if user explicitly asks for an unknown/custom gene symbol (never silently fall back to KRAS/trametinib!)
     if not detected_gene:
-        m = re.search(r"\bvariant\s+(?:in\s+)?([A-Z][A-Z0-9]{2,7})\b", q)
-        if m:
+        m = re.search(r"\b(?:variant|mutation|gene|knockout)\s+(?:in\s+)?([A-Z][A-Z0-9]{2,9})\b", q)
+        if m and m.group(1).upper() not in {"THE", "AND", "FOR", "WITH", "THIS", "WHAT", "THAT", "HOW", "DNA", "RNA", "PPI", "FBA", "ODE"}:
             detected_gene = m.group(1).upper()
+
+    unresolved_entity = False
+    if intent == "drug_simulation" and not detected_drug:
+        unresolved_entity = True
+    elif intent in {"mutation_to_phenotype", "cellular_perturbation"} and not detected_gene:
+        unresolved_entity = True
 
     plan = {
         "intent": intent,
-        "gene": detected_gene or "KRAS",
-        "drug": detected_drug or "trametinib",
+        "gene": detected_gene,
+        "drug": detected_drug,
+        "unresolved_entity": unresolved_entity,
         "include_tissue": "tissue" in ql or "spatial" in ql,
         "include_multiomics": "omics" in ql,
-        "steps": steps,
+        "steps": ["analysis_agent"] if unresolved_entity else steps,
     }
     log = list(state.get("execution_log", []))
     log.append({"agent": "PlannerAgent", "action": "decompose_query", "plan": plan})
@@ -106,15 +113,19 @@ def build_asclepia_agent_graph() -> Any:
 
     def data_agent(state: AsclepiaAgentState) -> AsclepiaAgentState:
         plan = state["plan"]
-        gene = plan["gene"]
-        sub = kg.subgraph(f"GENE:{gene}", depth=1)
+        if plan.get("unresolved_entity"):
+            log = list(state.get("execution_log", []))
+            log.append({"agent": "DataAgent", "action": "skipped_unresolved_entity"})
+            return {"data_context": {"status": "unresolved_entity", "kg_neighbors": []}, "execution_log": log}
+        gene = plan["gene"] or ""
+        sub = kg.subgraph(f"GENE:{gene}", depth=1) if gene else {"nodes": [], "edges": []}
         ctx = {
             "kg_summary": kg.summary(),
             "gene_subgraph_nodes": len(sub["nodes"]),
             "gene_subgraph_edges": len(sub["edges"]),
             "kg_neighbors": [
                 {"node_id": n["node_id"], "relation": n["relation"], "name": n["node"].get("name")}
-                for n in kg.neighbors(f"GENE:{gene}")
+                for n in (kg.neighbors(f"GENE:{gene}") if gene else [])
             ],
         }
         log = list(state.get("execution_log", []))
@@ -201,6 +212,29 @@ def build_asclepia_agent_graph() -> Any:
                     transitions = res["transitions"]
                 if v.get("uncertainty"):
                     uncertainty = v["uncertainty"]
+
+        if plan.get("unresolved_entity"):
+            report = {
+                "query": state["query"],
+                "intent": plan["intent"],
+                "status": "INSUFFICIENT_EVIDENCE",
+                "executive_summary": (
+                    f"Unable to resolve a supported gene or drug entity for intent '{plan['intent']}'. "
+                    "ASCLEPIA refuses to silently substitute a default entity (e.g., KRAS or trametinib). "
+                    "Please specify a supported gene or drug identifier."
+                ),
+                "plan": plan,
+                "knowledge_graph_context": data_ctx,
+                "omics_results": omics,
+                "simulation_results": sim,
+                "scale_transitions": [],
+                "uncertainty": None,
+                "warnings_and_limitations": ["Unresolved entity — clarification required."],
+                "in_silico_only": True,
+                "experimentally_validated": False,
+                "execution_log": list(state.get("execution_log", [])) + [{"agent": "AnalysisAgent", "action": "refuse_unresolved_entity"}],
+            }
+            return {"final_report": report, "execution_log": report["execution_log"]}
 
         summary_lines = [
             f"Intent: {plan['intent']} (entity={plan['gene'] if plan['intent'] != 'drug_simulation' else plan['drug']}).",

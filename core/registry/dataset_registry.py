@@ -23,8 +23,19 @@ class DatasetMetadata(BaseModel):
     format: str
     description: str = ""
     path: str | None = None
+    source_uri: str | None = None
+    source_version: str | None = None
+    retrieved_at: str | None = None
     checksum_sha256: str | None = None
+    processed_sha256: str | None = None
     n_samples: int | None = None
+    n_nodes: int | None = None
+    n_edges: int | None = None
+    organism: str | None = None
+    assembly: str | None = None
+    preprocessing_version: str = "1.0.0"
+    is_synthetic: bool = False
+    is_fixture: bool = False
     is_synthetic_or_fixture: bool = False
     registered_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     tags: list[str] = Field(default_factory=list)

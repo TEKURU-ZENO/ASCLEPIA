@@ -1,0 +1,2 @@
+{"event": "baseline_snapshot", "captured_at": "2026-12-28T10:45:31.499639+00:00", "git_commit": "11c28a2dc81db80bcc7b075ff9a3ec1413f40c45", "python": "3.14.3", "platform": "Windows-11-10.0.26300-SP0", "torch": "2.14.1+cu130", "torch_geometric": "2.7.0", "cuda_available": true, "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU", "numpy": "2.4.2"}
+{"event": "ppi_remediation_completed", "benchmark_id": "ppi_remediated_v3", "git_commit": "11c28a2dc81db80bcc7b075ff9a3ec1413f40c45", "runtime_seconds": 66.26}

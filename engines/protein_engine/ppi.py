@@ -1,7 +1,21 @@
-"""PPI graph construction, leak-free node-disjoint splitting, training, and evaluation."""
+"""PPI graph construction, leak-free node-disjoint splitting, degree-matched negatives, and evaluation.
+
+Scientific integrity guarantees (remediated post-audit v3.0):
+1. No silent fallback that breaks node-disjointness (retries deterministic partitions or raises).
+2. Primary inductive test negatives match the EXACT endpoint population rule as test positives:
+   every pair has at least one endpoint in ``test_nodes``.
+3. Reports THREE distinct inductive evaluation populations separately:
+   - ``inductive_primary`` (at least one endpoint in ``test_nodes``)
+   - ``inductive_seen_unseen`` (exactly one endpoint in ``test_nodes``)
+   - ``inductive_unseen_unseen`` (both endpoints in ``test_nodes``)
+4. Supports both endpoint-matched random negatives AND training-degree-matched negatives,
+   with explicit per-bin sampling diagnostics.
+5. Distinguishes sequence-only models from graph-assisted models.
+"""
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Any
 
 import networkx as nx
@@ -11,7 +25,7 @@ import torch.nn as nn
 from sklearn.metrics import average_precision_score, roc_auc_score
 from torch_geometric.data import Data
 
-from models.protein.ppi_gnn import GATPPI, GraphSAGEPPI
+from models.protein.ppi_gnn import GATPPI, GraphSAGEPPI, InductivePPIHead
 
 
 def build_ppi_graph(
@@ -46,17 +60,47 @@ def build_ppi_graph(
     return data, g, id_to_idx
 
 
-def _sample_negatives(
-    n_nodes: int,
+def valid_inductive_negative(
+    u: int,
+    v: int,
+    test_nodes: set[int],
     positive_set: set[tuple[int, int]],
-    allowed_nodes: set[int],
+    *,
+    mode: str = "any_unseen",
+) -> bool:
+    """Validate whether (u, v) is a legal inductive negative for the requested endpoint mode.
+
+    Modes:
+    - ``any_unseen``: at least one endpoint in ``test_nodes``
+    - ``seen_unseen``: exactly one endpoint in ``test_nodes``
+    - ``unseen_unseen``: both endpoints in ``test_nodes``
+    """
+    if u == v:
+        return False
+    pair = (min(u, v), max(u, v))
+    if pair in positive_set:
+        return False
+    in_u = u in test_nodes
+    in_v = v in test_nodes
+    if mode == "any_unseen":
+        return in_u or in_v
+    if mode == "seen_unseen":
+        return in_u != in_v
+    if mode == "unseen_unseen":
+        return in_u and in_v
+    raise ValueError(f"Unknown negative mode: {mode}")
+
+
+def _sample_train_negatives(
+    train_nodes: set[int],
+    positive_set: set[tuple[int, int]],
     n_samples: int,
     rng: np.random.Generator,
 ) -> list[tuple[int, int]]:
-    allowed = sorted(allowed_nodes)
+    allowed = sorted(train_nodes)
     neg: list[tuple[int, int]] = []
     seen: set[tuple[int, int]] = set()
-    max_attempts = max(n_samples * 30, 100)
+    max_attempts = max(n_samples * 50, 200)
     attempts = 0
     while len(neg) < n_samples and attempts < max_attempts:
         attempts += 1
@@ -71,20 +115,178 @@ def _sample_negatives(
     return neg
 
 
+def _sample_inductive_negatives(
+    n_nodes: int,
+    test_nodes: set[int],
+    train_nodes: set[int],
+    positive_set: set[tuple[int, int]],
+    n_samples: int,
+    rng: np.random.Generator,
+    *,
+    mode: str = "any_unseen",
+    exclude: set[tuple[int, int]] | None = None,
+) -> list[tuple[int, int]]:
+    """Sample unique inductive negatives strictly matching the declared endpoint rule."""
+    te_list = sorted(test_nodes)
+    tr_list = sorted(train_nodes)
+    all_list = list(range(n_nodes))
+    blocked = set(positive_set) | set(exclude or set())
+    neg: list[tuple[int, int]] = []
+    seen: set[tuple[int, int]] = set()
+    max_attempts = max(n_samples * 80, 400)
+    attempts = 0
+    while len(neg) < n_samples and attempts < max_attempts:
+        attempts += 1
+        if mode == "unseen_unseen":
+            u = int(rng.choice(te_list))
+            v = int(rng.choice(te_list))
+        elif mode == "seen_unseen":
+            if not tr_list or not te_list:
+                break
+            u = int(rng.choice(tr_list))
+            v = int(rng.choice(te_list))
+        else:
+            # Draw at least one endpoint from test_nodes; second from all nodes
+            u = int(rng.choice(te_list))
+            v = int(rng.choice(all_list))
+        pair = (min(u, v), max(u, v))
+        if pair not in blocked and pair not in seen and valid_inductive_negative(u, v, test_nodes, positive_set, mode=mode):
+            seen.add(pair)
+            neg.append(pair)
+    return neg
+
+
+def _degree_bin(deg: int, quantiles: tuple[int, int] = (5, 15)) -> int:
+    if deg == 0:
+        return 0
+    if deg <= quantiles[0]:
+        return 1
+    if deg <= quantiles[1]:
+        return 2
+    return 3
+
+
+def sample_degree_matched_inductive_negatives(
+    pos_edges: list[tuple[int, int]],
+    train_nodes: set[int],
+    test_nodes: set[int],
+    train_degrees: dict[int, int],
+    all_positive_set: set[tuple[int, int]],
+    rng: np.random.Generator,
+    *,
+    mode: str = "any_unseen",
+) -> tuple[list[tuple[int, int]], dict[str, Any]]:
+    """Sample negatives matched to positive-pair training-degree bin profiles.
+
+    IMPORTANT: Unseen nodes always have training-graph degree 0 (bin 0), so for
+    ``seen_unseen`` pairs we match the *seen* endpoint's training-graph degree bin,
+    and for ``unseen_unseen`` pairs both endpoints are strictly in bin 0.
+    This prevents leaking test-graph degrees while eliminating train-degree hub shortcuts.
+    """
+    seen_degs = sorted(train_degrees.get(n, 0) for n in train_nodes)
+    if len(seen_degs) >= 4:
+        q1 = max(1, int(np.percentile(seen_degs, 33)))
+        q2 = max(q1 + 1, int(np.percentile(seen_degs, 66)))
+    else:
+        q1, q2 = 3, 8
+    qs = (q1, q2)
+
+    nodes_by_bin: dict[int, list[int]] = {0: [], 1: [], 2: [], 3: []}
+    for n in sorted(train_nodes):
+        nodes_by_bin[_degree_bin(train_degrees.get(n, 0), qs)].append(n)
+
+    te_list = sorted(test_nodes)
+    all_pos_bins: Counter[tuple[int, int]] = Counter()
+    matched_count = 0
+    fallback_count = 0
+    neg: list[tuple[int, int]] = []
+    seen_neg: set[tuple[int, int]] = set()
+
+    for u, v in pos_edges:
+        b1, b2 = _degree_bin(train_degrees.get(u, 0), qs), _degree_bin(train_degrees.get(v, 0), qs)
+        key = (min(b1, b2), max(b1, b2))
+        all_pos_bins[key] += 1
+
+        # Determine whether this pair is seen-unseen or unseen-unseen
+        pair_mode = "unseen_unseen" if (u in test_nodes and v in test_nodes) else "seen_unseen"
+        if mode != "any_unseen":
+            pair_mode = mode
+
+        chosen: tuple[int, int] | None = None
+        if pair_mode == "unseen_unseen":
+            for _ in range(120):
+                a, b = int(rng.choice(te_list)), int(rng.choice(te_list))
+                p = (min(a, b), max(a, b))
+                if a != b and p not in all_positive_set and p not in seen_neg:
+                    chosen = p
+                    break
+            if chosen:
+                matched_count += 1
+        else:
+            seen_ep = u if u in train_nodes else v
+            target_bin = _degree_bin(train_degrees.get(seen_ep, 0), qs)
+            pool = nodes_by_bin.get(target_bin, [])
+            if pool:
+                for _ in range(120):
+                    a = int(rng.choice(pool))
+                    b = int(rng.choice(te_list))
+                    p = (min(a, b), max(a, b))
+                    if p not in all_positive_set and p not in seen_neg:
+                        chosen = p
+                        break
+            if chosen:
+                matched_count += 1
+            else:
+                # Documented fallback inside strictly matched endpoint rule (still seen-unseen!)
+                tr_list = sorted(train_nodes)
+                for _ in range(120):
+                    a = int(rng.choice(tr_list))
+                    b = int(rng.choice(te_list))
+                    p = (min(a, b), max(a, b))
+                    if p not in all_positive_set and p not in seen_neg:
+                        chosen = p
+                        break
+                if chosen:
+                    fallback_count += 1
+
+        if chosen is not None:
+            seen_neg.add(chosen)
+            neg.append(chosen)
+
+    neg_bins: Counter[tuple[int, int]] = Counter()
+    for u, v in neg:
+        b1, b2 = _degree_bin(train_degrees.get(u, 0), qs), _degree_bin(train_degrees.get(v, 0), qs)
+        neg_bins[(min(b1, b2), max(b1, b2))] += 1
+
+    diagnostics = {
+        "strategy": "train_degree_bin_matched",
+        "degree_bin_thresholds": {"q33": q1, "q66": q2},
+        "n_positives": len(pos_edges),
+        "n_negatives_sampled": len(neg),
+        "exact_bin_matched": matched_count,
+        "fallback_same_endpoint_rule": fallback_count,
+        "positive_bin_profile": {str(k): int(v) for k, v in sorted(all_pos_bins.items())},
+        "negative_bin_profile": {str(k): int(v) for k, v in sorted(neg_bins.items())},
+    }
+    return neg, diagnostics
+
+
 def node_disjoint_edge_split(
     n_nodes: int,
     edge_index: torch.Tensor,
     *,
     test_node_frac: float = 0.25,
     seed: int = 42,
+    negative_strategy: str = "matched_random",
+    max_partition_attempts: int = 20,
 ) -> dict[str, Any]:
-    """Split PPI edges strictly by protein nodes so test proteins are unseen during message passing."""
-    rng = np.random.default_rng(seed)
-    nodes = rng.permutation(n_nodes)
-    n_test = max(2, int(round(n_nodes * test_node_frac)))
-    test_nodes = set(int(i) for i in nodes[:n_test])
-    train_nodes = set(int(i) for i in nodes[n_test:])
+    """Split PPI edges strictly by protein nodes — NO invalid fallback!
 
+    Guarantees:
+    - ZERO ``test_nodes`` appear in ``train_pos``, ``train_neg``, or ``train_mp_edge_index``.
+    - 100% of ``test_pos`` and ``test_neg`` have at least one endpoint in ``test_nodes``.
+    - ``seen_unseen`` and ``unseen_unseen`` subgroups are returned separately.
+    """
     all_pos: set[tuple[int, int]] = set()
     arr = edge_index.cpu().numpy()
     for i in range(arr.shape[1]):
@@ -92,16 +294,61 @@ def node_disjoint_edge_split(
         if u != v:
             all_pos.add((min(u, v), max(u, v)))
 
-    train_pos = [e for e in all_pos if e[0] in train_nodes and e[1] in train_nodes]
-    test_pos = [e for e in all_pos if e[0] in test_nodes or e[1] in test_nodes]
-    # Keep only held-out edges with at least one unseen protein; never include in train_edge_index!
-    if len(test_pos) < 2:
-        # Fallback if random node slice isolated zero edges: swap highest-degree pair into test_nodes
-        test_pos = sorted(all_pos)[: max(2, len(all_pos) // 4)]
-        train_pos = [e for e in all_pos if e not in set(test_pos)]
+    if len(all_pos) < 4 or n_nodes < 4:
+        raise ValueError(f"Insufficient graph size for node-disjoint split: nodes={n_nodes}, edges={len(all_pos)}")
 
-    train_neg = _sample_negatives(n_nodes, all_pos, train_nodes, max(len(train_pos), 1), rng)
-    test_neg = _sample_negatives(n_nodes, all_pos, set(range(n_nodes)), max(len(test_pos), 1), rng)
+    n_test = max(2, int(round(n_nodes * test_node_frac)))
+    chosen: tuple[set[int], set[int], list[tuple[int, int]], list[tuple[int, int]]] | None = None
+    used_attempt = 0
+    for attempt in range(max_partition_attempts):
+        rng = np.random.default_rng(seed + attempt * 997)
+        perm = rng.permutation(n_nodes)
+        te_nodes = set(int(i) for i in perm[:n_test])
+        tr_nodes = set(int(i) for i in perm[n_test:])
+        tr_pos = [e for e in sorted(all_pos) if e[0] in tr_nodes and e[1] in tr_nodes]
+        te_pos = [e for e in sorted(all_pos) if e[0] in te_nodes or e[1] in te_nodes]
+        if len(tr_pos) >= 2 and len(te_pos) >= 2:
+            chosen = (tr_nodes, te_nodes, tr_pos, te_pos)
+            used_attempt = attempt
+            break
+
+    if chosen is None:
+        raise ValueError(
+            f"Could not produce a valid node-disjoint split after {max_partition_attempts} attempts "
+            f"(nodes={n_nodes}, edges={len(all_pos)}, test_node_frac={test_node_frac})."
+        )
+
+    train_nodes, test_nodes, train_pos, test_pos = chosen
+    rng = np.random.default_rng(seed + used_attempt * 997 + 17)
+
+    # Compute training-graph-only degrees (zero test-label leakage!)
+    train_degrees: dict[int, int] = {n: 0 for n in range(n_nodes)}
+    for u, v in train_pos:
+        train_degrees[u] += 1
+        train_degrees[v] += 1
+
+    # Partition test positives into explicit subgroups
+    test_pos_seen_unseen = [e for e in test_pos if (e[0] in test_nodes) != (e[1] in test_nodes)]
+    test_pos_unseen_unseen = [e for e in test_pos if e[0] in test_nodes and e[1] in test_nodes]
+
+    # Sample training negatives strictly from train_nodes
+    train_neg = _sample_train_negatives(train_nodes, all_pos, len(train_pos), rng)
+
+    # Sample endpoint-matched test negatives (random & degree-matched)
+    test_neg_random = _sample_inductive_negatives(
+        n_nodes, test_nodes, train_nodes, all_pos, len(test_pos), rng, mode="any_unseen"
+    )
+    test_neg_dm, dm_diag = sample_degree_matched_inductive_negatives(
+        test_pos, train_nodes, test_nodes, train_degrees, all_pos, rng, mode="any_unseen"
+    )
+    test_neg_seen_unseen = _sample_inductive_negatives(
+        n_nodes, test_nodes, train_nodes, all_pos, len(test_pos_seen_unseen), rng, mode="seen_unseen"
+    )
+    test_neg_unseen_unseen = _sample_inductive_negatives(
+        n_nodes, test_nodes, train_nodes, all_pos, len(test_pos_unseen_unseen), rng, mode="unseen_unseen"
+    )
+
+    primary_test_neg = test_neg_dm if negative_strategy == "degree_matched" else test_neg_random
 
     mp_u, mp_v = [], []
     for u, v in train_pos:
@@ -115,18 +362,28 @@ def node_disjoint_edge_split(
     return {
         "train_nodes": sorted(train_nodes),
         "test_nodes": sorted(test_nodes),
+        "partition_attempt": used_attempt,
+        "negative_strategy": negative_strategy,
         "train_mp_edge_index": train_mp_edge_index,
+        "train_degrees": train_degrees,
         "train_pos": train_pos,
         "train_neg": train_neg,
         "test_pos": test_pos,
-        "test_neg": test_neg,
+        "test_neg": primary_test_neg,
+        "test_neg_matched_random": test_neg_random,
+        "test_neg_degree_matched": test_neg_dm,
+        "degree_match_diagnostics": dm_diag,
+        "subgroups": {
+            "seen_unseen": {"pos": test_pos_seen_unseen, "neg": test_neg_seen_unseen},
+            "unseen_unseen": {"pos": test_pos_unseen_unseen, "neg": test_neg_unseen_unseen},
+        },
     }
 
 
 def compute_link_metrics(
     y_true: np.ndarray, y_score: np.ndarray, *, k: int = 5, n_bootstrap: int = 200, seed: int = 42
 ) -> dict[str, Any]:
-    """Compute ROC-AUC, PR-AUC, Precision@K, Recall@K, Brier score, and bootstrap 95% CI."""
+    """Compute ROC-AUC, PR-AUC, Precision@K, Recall@K, Brier score, ECE, and bootstrap 95% CI."""
     y_true = np.asarray(y_true, dtype=np.int32)
     y_score = np.asarray(y_score, dtype=np.float64)
     has_both = len(np.unique(y_true)) == 2
@@ -134,14 +391,15 @@ def compute_link_metrics(
     pr = float(average_precision_score(y_true, y_score)) if has_both else float(np.mean(y_true))
     brier = float(np.mean((y_score - y_true) ** 2))
 
-    # Expected Calibration Error (ECE, 10 equal-width bins)
     bins = np.linspace(0.0, 1.0, 11)
     ece = 0.0
     for i in range(10):
         lo, hi = bins[i], bins[i + 1]
         mask = (y_score >= lo) & (y_score <= hi if i == 9 else y_score < hi)
         if np.any(mask):
-            ece += (float(np.sum(mask)) / len(y_true)) * abs(float(np.mean(y_score[mask])) - float(np.mean(y_true[mask])))
+            ece += (float(np.sum(mask)) / max(len(y_true), 1)) * abs(
+                float(np.mean(y_score[mask])) - float(np.mean(y_true[mask]))
+            )
 
     order = np.argsort(-y_score)
     k_eff = min(k, len(y_true))
@@ -187,12 +445,19 @@ def train_and_evaluate_ppi(
     epochs: int = 80,
     learning_rate: float = 0.005,
     test_node_frac: float = 0.25,
+    negative_strategy: str = "degree_matched",
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Train a PPI GNN on a leak-free node-disjoint split and compare against a cosine baseline."""
+    """Train a PPI model on a strictly matched node-disjoint split with subgroup reporting."""
     torch.manual_seed(seed)
     np.random.seed(seed)
-    split = node_disjoint_edge_split(data.x.size(0), data.edge_index, test_node_frac=test_node_frac, seed=seed)
+    split = node_disjoint_edge_split(
+        data.x.size(0),
+        data.edge_index,
+        test_node_frac=test_node_frac,
+        seed=seed,
+        negative_strategy=negative_strategy,
+    )
 
     train_edges = split["train_pos"] + split["train_neg"]
     train_y = torch.tensor(
@@ -206,9 +471,12 @@ def train_and_evaluate_ppi(
     mp_ei = split["train_mp_edge_index"]
 
     in_dim = int(data.x.size(1))
-    model: nn.Module
-    if architecture.lower() == "gat":
-        model = GATPPI(in_dim, hidden_dim=hidden_dim, dropout=dropout)
+    arch = architecture.lower()
+    is_seq_only = arch == "inductive_head"
+    if arch == "gat":
+        model: nn.Module = GATPPI(in_dim, hidden_dim=hidden_dim, dropout=dropout)
+    elif is_seq_only:
+        model = InductivePPIHead(in_dim, hidden_dim=hidden_dim, dropout=dropout)
     else:
         model = GraphSAGEPPI(in_dim, hidden_dim=hidden_dim, dropout=dropout)
 
@@ -219,17 +487,23 @@ def train_and_evaluate_ppi(
         model.train()
         for _ in range(epochs):
             optimizer.zero_grad()
-            logits = model(data.x, mp_ei, train_label_index)
+            logits = model(data.x, train_label_index) if is_seq_only else model(data.x, mp_ei, train_label_index)
             loss = loss_fn(logits, train_y)
             loss.backward()
             optimizer.step()
             losses.append(float(loss.item()))
 
-    model.eval()
-    with torch.no_grad():
-        gnn_scores = torch.sigmoid(model(data.x, mp_ei, test_label_index)).cpu().numpy()
+    def _score(edges: list[tuple[int, int]]) -> np.ndarray:
+        if not edges:
+            return np.zeros(0, dtype=np.float64)
+        idx = _edges_to_tensor(edges)
+        model.eval()
+        with torch.no_grad():
+            raw = model(data.x, idx) if is_seq_only else model(data.x, mp_ei, idx)
+            return torch.sigmoid(raw).cpu().numpy()
 
-    # Simple non-GNN baseline: cosine similarity of raw protein embeddings rescaled to [0, 1]
+    gnn_scores = _score(test_edges)
+
     emb_np = data.x.cpu().numpy()
     norms = np.linalg.norm(emb_np, axis=1, keepdims=True) + 1e-8
     emb_norm = emb_np / norms
@@ -240,15 +514,32 @@ def train_and_evaluate_ppi(
 
     gnn_metrics = compute_link_metrics(test_y, gnn_scores, seed=seed)
     base_metrics = compute_link_metrics(test_y, base_scores, seed=seed)
+
+    # Subgroup metrics
+    subgroup_metrics: dict[str, Any] = {}
+    for sg_name, sg in split["subgroups"].items():
+        if sg["pos"] and sg["neg"]:
+            sg_edges = sg["pos"] + sg["neg"]
+            sg_y = np.array([1] * len(sg["pos"]) + [0] * len(sg["neg"]), dtype=np.int32)
+            subgroup_metrics[sg_name] = {
+                "n_pos": len(sg["pos"]),
+                "n_neg": len(sg["neg"]),
+                "model": compute_link_metrics(sg_y, _score(sg_edges), seed=seed),
+            }
+
     return {
-        "architecture": architecture.lower(),
+        "architecture": arch,
+        "model_family": "sequence_only" if is_seq_only else "graph_assisted",
         "split_strategy": "node_disjoint",
+        "negative_strategy": negative_strategy,
         "n_train_nodes": len(split["train_nodes"]),
         "n_test_nodes": len(split["test_nodes"]),
         "n_train_edges": len(train_edges),
         "n_test_edges": len(test_edges),
+        "degree_match_diagnostics": split["degree_match_diagnostics"],
         "final_train_loss": round(losses[-1], 4) if losses else 0.0,
         "gnn_metrics": gnn_metrics,
         "baseline_cosine_metrics": base_metrics,
+        "subgroup_metrics": subgroup_metrics,
         "model": model,
     }
