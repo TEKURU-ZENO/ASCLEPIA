@@ -10,21 +10,76 @@ type TabId =
   | "tissue"
   | "design"
   | "simulation"
+  | "kg"
   | "agents"
   | "registry";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "overview", label: "System Overview" },
   { id: "genome", label: "01 Genome Explorer" },
-  { id: "protein", label: "02 Protein & PPI" },
+  { id: "protein", label: "02 Protein & PPI Graph" },
   { id: "cellular", label: "03 Cellular Simulator" },
   { id: "multiomics", label: "04 Multi-Omics Explorer" },
-  { id: "tissue", label: "05 Spatial Tissue" },
+  { id: "tissue", label: "05 Spatial Tissue Viewer" },
   { id: "design", label: "06 Biological Design" },
   { id: "simulation", label: "07 Cross-Scale Sim" },
+  { id: "kg", label: "Knowledge Graph" },
   { id: "agents", label: "Agentic Console" },
   { id: "registry", label: "Models & Datasets" },
 ];
+
+function NetworkGraph({
+  nodes,
+  edges,
+  title,
+}: {
+  nodes: { id: string; label?: string; type?: string }[];
+  edges: { source: string; target: string; label?: string }[];
+  title: string;
+}) {
+  const cx = 240;
+  const cy = 150;
+  const r = Math.min(115, 70 + nodes.length * 3);
+  const pos: Record<string, { x: number; y: number }> = {};
+  nodes.forEach((n, i) => {
+    const a = (2 * Math.PI * i) / Math.max(nodes.length, 1);
+    pos[n.id] = { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+  });
+  const colorFor = (t?: string) => {
+    if (!t) return "#38bdf8";
+    if (t.includes("Gene")) return "#34d399";
+    if (t.includes("Protein")) return "#38bdf8";
+    if (t.includes("Pathway")) return "#fbbf24";
+    if (t.includes("Disease")) return "#f87171";
+    if (t.includes("Drug")) return "#c084fc";
+    return "#94a3b8";
+  };
+  return (
+    <div style={{ marginBottom: 14 }}>
+      <div style={{ fontSize: "0.78rem", color: "var(--muted)", marginBottom: 6 }}>{title}</div>
+      <svg viewBox="0 0 480 300" style={{ width: "100%", maxWidth: 580, height: 300, background: "#090e1c", borderRadius: 8, border: "1px solid var(--border)" }}>
+        {edges.slice(0, 120).map((e, i) => {
+          const p1 = pos[e.source];
+          const p2 = pos[e.target];
+          if (!p1 || !p2) return null;
+          return <line key={i} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="#334155" strokeWidth="1.2" opacity="0.75" />;
+        })}
+        {nodes.map((n) => {
+          const p = pos[n.id];
+          const text = (n.label || n.id).replace(/^[A-Z]+:/, "").slice(0, 12);
+          return (
+            <g key={n.id}>
+              <circle cx={p.x} cy={p.y} r={9} fill={colorFor(n.type)} stroke="#0b1020" strokeWidth="1.5" />
+              <text x={p.x} y={p.y - 12} textAnchor="middle" fill="#cbd5f5" fontSize="9.5">
+                {text}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
 
 export default function App() {
   const [tab, setTab] = useState<TabId>("overview");
@@ -33,9 +88,8 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gene, setGene] = useState("KRAS");
-  const [query, setQuery] = useState(
-    "What biological effects might a KRAS variant have in tissue?"
-  );
+  const [kgEntity, setKgEntity] = useState("GENE:KRAS");
+  const [query, setQuery] = useState("What biological effects might a KRAS variant have in tissue?");
 
   useEffect(() => {
     apiGet("/api/health").then(setHealth).catch((e) => setError(String(e)));
@@ -77,8 +131,7 @@ export default function App() {
 
       <main className="main">
         <div className="banner">
-          IN-SILICO RESEARCH PLATFORM — Outputs are computational predictions and hypotheses,
-          not experimentally validated or clinical results.
+          IN-SILICO RESEARCH CONSOLE — Computational predictions and hypotheses only; not experimentally validated or clinical diagnoses.
         </div>
 
         {error && (
@@ -90,29 +143,17 @@ export default function App() {
         {tab === "overview" && (
           <>
             <div className="grid">
-              <div className="card">
-                <h3>Platform Version</h3>
-                <div className="metric">{health?.version ?? "1.0.0"}</div>
-              </div>
-              <div className="card">
-                <h3>Core Engines Loaded</h3>
-                <div className="metric">{health?.engines_loaded ?? 7}</div>
-              </div>
-              <div className="card">
-                <h3>Knowledge Graph Nodes</h3>
-                <div className="metric">{health?.kg_summary?.n_nodes ?? "—"}</div>
-              </div>
-              <div className="card">
-                <h3>Knowledge Graph Edges</h3>
-                <div className="metric">{health?.kg_summary?.n_edges ?? "—"}</div>
-              </div>
+              <div className="card"><h3>Platform Version</h3><div className="metric">{health?.version ?? "1.0.0"}</div></div>
+              <div className="card"><h3>Core Engines Loaded</h3><div className="metric">{health?.engines_loaded ?? 7}</div></div>
+              <div className="card"><h3>Knowledge Graph Nodes</h3><div className="metric">{health?.kg_summary?.n_nodes ?? "—"}</div></div>
+              <div className="card"><h3>Knowledge Graph Edges</h3><div className="metric">{health?.kg_summary?.n_edges ?? "—"}</div></div>
             </div>
             <div className="card">
-              <h3>Biological Hierarchy &amp; Engine Stack</h3>
+              <h3>Three-Layer Multi-Scale Architecture</h3>
               <p style={{ color: "var(--muted)", fontSize: "0.9rem", lineHeight: 1.6 }}>
-                Genome (01) → Proteome (02) → Cell (03) ↔ Multi-Omics (04) → Tissue (05) →
-                Biological Design (06) coordinated by System Integration (07), the Biological
-                Knowledge Graph, and deterministic LangGraph multi-agent orchestration.
+                <strong>Layer 1 (Biological Engines 01–06):</strong> Genome &amp; Evolution → Protein &amp; ESM-2/PPI → Cellular FBA/ODE/Neural-ODE ↔ Multi-Omics PoE-VAE/Cross-Attention → Spatial Tissue Residual-SAGE → Biological Design VAE/Optimizer.<br />
+                <strong>Layer 2 (Cross-Scale Intelligence):</strong> Typed Biological Knowledge Graph + Engine 07 evidence-gated propagation, counterfactual causal checks &amp; Monte Carlo uncertainty.<br />
+                <strong>Layer 3 (Autonomous Intelligence):</strong> Deterministic LangGraph 6-agent workflow over FastAPI + React Console.
               </p>
             </div>
           </>
@@ -124,17 +165,15 @@ export default function App() {
             <div className="controls">
               <select value={gene} onChange={(e) => setGene(e.target.value)}>
                 <option value="KRAS">KRAS (c.35G&gt;A / p.G12D)</option>
-                <option value="TP53">TP53 (R175H window)</option>
-                <option value="BRAF">BRAF (V600E window)</option>
+                <option value="TP53">TP53 (R175H)</option>
+                <option value="BRAF">BRAF (V600E)</option>
+                <option value="EGFR">EGFR (L858R)</option>
               </select>
-              <button
-                className="primary"
-                disabled={loading}
-                onClick={() =>
-                  runAction(() => apiPost("/api/genome/analyze", { task: "annotate_variant", payload: { gene } }))
-                }
-              >
-                {loading ? "Running..." : "Annotate Variant"}
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/genome/analyze", { task: "annotate_variant", payload: { gene } }))}>
+                Annotate Variant
+              </button>
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/genome/analyze", { task: "regulatory_scan", payload: { sequence: "TATAAACGCGCGCGCGCGCGCGCGCGCGCGCGCGCCACCATGGGTATCGAG" } }))}>
+                Scan Regulatory Motifs
               </button>
             </div>
             {result && <pre className="json">{JSON.stringify(result, null, 2)}</pre>}
@@ -143,61 +182,64 @@ export default function App() {
 
         {tab === "protein" && (
           <div className="card">
-            <h3>Engine 02 — Protein Intelligence &amp; Node-Disjoint PPI</h3>
+            <h3>Engine 02 — Protein Intelligence &amp; Interactive PPI Network</h3>
             <div className="controls">
-              <button
-                className="primary"
-                disabled={loading}
-                onClick={() =>
-                  runAction(() =>
-                    apiPost("/api/protein/analyze", { task: "ppi_train_eval", payload: { architecture: "graphsage", epochs: 50 } })
-                  )
-                }
-              >
-                {loading ? "Training..." : "Train & Evaluate GraphSAGE PPI"}
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/protein/analyze", { task: "ppi_train_eval", payload: { architecture: "gat", epochs: 50 } }))}>
+                Train &amp; Eval GAT PPI
               </button>
-              <button
-                className="primary"
-                disabled={loading}
-                onClick={() =>
-                  runAction(() =>
-                    apiPost("/api/protein/analyze", { task: "mutation_effect", payload: { protein_id: "P01116", position: 12, alt_aa: "D" } })
-                  )
-                }
-              >
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/protein/analyze", { task: "mutation_effect", payload: { protein_id: "P01116", position: 12, alt_aa: "D" } }))}>
                 KRAS G12D Stability Proxy
               </button>
             </div>
+            {result?.results?.graph_summary && (
+              <NetworkGraph
+                title={`PPI Graph (${result.results.graph_summary.n_nodes} nodes, ${result.results.graph_summary.n_edges} edges) — ROC-AUC ${result.results.gnn_metrics?.roc_auc}`}
+                nodes={result.results.graph_summary.nodes.map((id: string) => ({ id, label: id, type: "Protein" }))}
+                edges={result.results.graph_summary.edges}
+              />
+            )}
             {result && <pre className="json">{JSON.stringify(result, null, 2)}</pre>}
           </div>
         )}
 
         {tab === "cellular" && (
           <div className="card">
-            <h3>Engine 03 — Cellular Simulation (FBA + GPR KO + ODE)</h3>
+            <h3>Engine 03 — Cellular Simulator (FBA Flux + ODE Dynamics + Synthetic Lethality)</h3>
             <div className="controls">
-              <button
-                className="primary"
-                disabled={loading}
-                onClick={() =>
-                  runAction(() =>
-                    apiPost("/api/cellular/simulate", { task: "simulate", payload: { knockout_genes: ["HK1"], ras_constitutive_boost: 0.6 } })
-                  )
-                }
-              >
-                {loading ? "Simulating..." : "Run Combined FBA + ODE Simulation"}
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/cellular/simulate", { task: "simulate", payload: { knockout_genes: ["HK1"], ras_constitutive_boost: 0.6 } }))}>
+                Run FBA + ODE Simulation
+              </button>
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/cellular/simulate", { task: "synthetic_lethality", payload: { genes: ["HK1", "HK2", "PFKM", "PFKP", "LDHA"] } }))}>
+                Screen Synthetic Lethality
               </button>
             </div>
             {result?.results?.ode_trajectories && (
-              <svg viewBox="0 0 600 180" style={{ width: "100%", height: 180, marginBottom: 12, background: "#090e1c", borderRadius: 8 }}>
+              <svg viewBox="0 0 600 190" style={{ width: "100%", height: 190, marginBottom: 12, background: "#090e1c", borderRadius: 8 }}>
                 {["RAS_active", "ERK_active", "p53_active"].map((sp, sIdx) => {
                   const vals: number[] = result.results.ode_trajectories[sp] || [];
                   const colors = ["#38bdf8", "#f87171", "#34d399"];
                   const maxV = Math.max(1.0, ...vals);
-                  const pts = vals.map((v, i) => `${(i / Math.max(vals.length - 1, 1)) * 580 + 10},${165 - (v / maxV) * 145}`).join(" ");
-                  return <polyline key={sp} fill="none" stroke={colors[sIdx]} strokeWidth="2.2" points={pts} />;
+                  const pts = vals.map((v, i) => `${(i / Math.max(vals.length - 1, 1)) * 560 + 20},${165 - (v / maxV) * 140}`).join(" ");
+                  return (
+                    <g key={sp}>
+                      <polyline fill="none" stroke={colors[sIdx]} strokeWidth="2.2" points={pts} />
+                      <text x={30 + sIdx * 130} y={18} fill={colors[sIdx]} fontSize="11">{sp}</text>
+                    </g>
+                  );
                 })}
               </svg>
+            )}
+            {result?.results?.fba_baseline?.fluxes && (
+              <div style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: "0.78rem", color: "var(--muted)", marginBottom: 6 }}>Baseline FBA Flux Distribution</div>
+                {Object.entries(result.results.fba_baseline.fluxes).slice(0, 8).map(([rxn, val]: any) => (
+                  <div key={rxn} className="bar-row">
+                    <span>{rxn}</span>
+                    <div className="bar-track"><div className="bar-fill" style={{ width: `${Math.min(100, Math.abs(Number(val)) * 4)}%` }} /></div>
+                    <span>{Number(val).toFixed(2)}</span>
+                  </div>
+                ))}
+              </div>
             )}
             {result && <pre className="json">{JSON.stringify(result, null, 2)}</pre>}
           </div>
@@ -205,32 +247,17 @@ export default function App() {
 
         {tab === "multiomics" && (
           <div className="card">
-            <h3>Engine 04 — Multi-Omics PoE-VAE &amp; Contrastive Alignment</h3>
+            <h3>Engine 04 — Multi-Omics Explorer (PoE-VAE + Missing-Modality Curve)</h3>
             <div className="controls">
-              <button
-                className="primary"
-                disabled={loading}
-                onClick={() =>
-                  runAction(() => apiPost("/api/omics/integrate", { task: "integrate", payload: { n_samples: 120, epochs: 60 } }))
-                }
-              >
-                {loading ? "Integrating..." : "Run Multimodal Integration"}
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/omics/integrate", { task: "integrate", payload: { n_samples: 120, epochs: 60 } }))}>
+                Run Multimodal Integration
               </button>
             </div>
             {result?.results?.latent_projection_2d && (
               <svg viewBox="0 0 400 220" style={{ width: "100%", maxWidth: 520, height: 220, marginBottom: 12, background: "#090e1c", borderRadius: 8 }}>
                 {result.results.latent_projection_2d.map((p: any, i: number) => {
                   const colors = ["#38bdf8", "#34d399", "#fbbf24", "#f87171"];
-                  return (
-                    <circle
-                      key={i}
-                      cx={200 + p.x * 45}
-                      cy={110 - p.y * 45}
-                      r={4.5}
-                      fill={colors[p.cluster % colors.length]}
-                      opacity={0.85}
-                    />
-                  );
+                  return <circle key={i} cx={200 + p.x * 45} cy={110 - p.y * 45} r={4.5} fill={colors[p.cluster % colors.length]} opacity={0.85} />;
                 })}
               </svg>
             )}
@@ -240,23 +267,16 @@ export default function App() {
 
         {tab === "tissue" && (
           <div className="card">
-            <h3>Engine 05 — Spatial Tissue Microenvironment</h3>
+            <h3>Engine 05 — Spatial Tissue Viewer (GCN vs Residual-SAGE vs MLP)</h3>
             <div className="controls">
-              <button
-                className="primary"
-                disabled={loading}
-                onClick={() =>
-                  runAction(() => apiPost("/api/tissue/analyze", { task: "analyze", payload: { grid_size: 10, epochs: 60 } }))
-                }
-              >
-                {loading ? "Analyzing..." : "Analyze Spatial Tissue Grid"}
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/tissue/analyze", { task: "analyze", payload: { grid_size: 10, epochs: 60, graph_method: "delaunay" } }))}>
+                Analyze (Delaunay Graph)
               </button>
             </div>
             {result?.results?.spots && (
               <svg viewBox="0 0 320 320" style={{ width: 280, height: 280, marginBottom: 12, background: "#090e1c", borderRadius: 8 }}>
                 {result.results.spots.map((s: any, i: number) => {
-                  const color =
-                    s.pred_domain === "tumor_core" ? "#f87171" : s.pred_domain === "immune_niche" ? "#34d399" : "#60a5fa";
+                  const color = s.pred_domain === "tumor_core" ? "#f87171" : s.pred_domain === "immune_niche" ? "#34d399" : "#60a5fa";
                   return <circle key={i} cx={35 + s.x * 27} cy={35 + s.y * 27} r={9} fill={color} opacity={0.88} />;
                 })}
               </svg>
@@ -269,21 +289,30 @@ export default function App() {
           <div className="card">
             <h3>Engine 06 — Biological Design Studio (In-Silico Only)</h3>
             <div className="controls">
-              <button
-                className="primary"
-                disabled={loading}
-                onClick={() =>
-                  runAction(() =>
-                    apiPost("/api/design/evaluate", {
-                      task: "generate_candidates",
-                      payload: { preserved_motif: "GAGGVGKS", n_candidates: 6, generations: 8 },
-                    })
-                  )
-                }
-              >
-                {loading ? "Optimizing..." : "Generate Ranked Candidates"}
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/design/evaluate", { task: "generate_candidates", payload: { preserved_motif: "GAGGVGKS", n_candidates: 6, generations: 8 } }))}>
+                Evolutionary Design
+              </button>
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/design/evaluate", { task: "vae_generate", payload: { n_candidates: 5, epochs: 30 } }))}>
+                Sequence VAE Generate
               </button>
             </div>
+            {result?.results?.candidates && (
+              <table className="data-table">
+                <thead><tr><th>Sequence (prefix)</th><th>Rank Score</th><th>Dev Score</th><th>Novelty</th><th>GRAVY</th><th>Liabilities</th></tr></thead>
+                <tbody>
+                  {result.results.candidates.map((c: any, i: number) => (
+                    <tr key={i}>
+                      <td><code>{c.sequence.slice(0, 22)}...</code></td>
+                      <td>{c.composite_rank_score}</td>
+                      <td>{c.developability_score}</td>
+                      <td>{c.novelty_vs_seed}</td>
+                      <td>{c.gravy}</td>
+                      <td>NG:{c.deamidation_ng_ns_count} DG:{c.isomerization_dg_ds_count} Gly:{c.n_glycosylation_motifs}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
             {result && <pre className="json">{JSON.stringify(result, null, 2)}</pre>}
           </div>
         )}
@@ -296,21 +325,10 @@ export default function App() {
                 <option value="KRAS">KRAS</option>
                 <option value="TP53">TP53</option>
                 <option value="BRAF">BRAF</option>
-                <option value="UNKNOWN_GENE">UNKNOWN_GENE (test graceful halt)</option>
+                <option value="UNKNOWN_GENE">UNKNOWN_GENE (graceful halt)</option>
               </select>
-              <button
-                className="primary"
-                disabled={loading}
-                onClick={() =>
-                  runAction(() =>
-                    apiPost("/api/simulation/run", {
-                      task: "mutation_to_phenotype",
-                      payload: { gene, include_tissue: false, include_multiomics: false },
-                    })
-                  )
-                }
-              >
-                {loading ? "Propagating..." : "Run Cross-Scale Simulation"}
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/simulation/run", { task: "mutation_to_phenotype", payload: { gene } }))}>
+                Run Cross-Scale Simulation
               </button>
             </div>
             {result?.results?.transitions && (
@@ -322,7 +340,37 @@ export default function App() {
                 ))}
               </div>
             )}
+            {result?.results?.causal_counterfactual && (
+              <div className="card" style={{ marginBottom: 12, background: "#0f172a" }}>
+                <strong>Counterfactual Causal Check:</strong> {result.results.causal_counterfactual.intervention} → ERK {result.results.causal_counterfactual.baseline_erk} → {result.results.causal_counterfactual.intervened_erk} (Δ = {result.results.causal_counterfactual.ate_erk_delta})
+              </div>
+            )}
             {result && <pre className="json">{JSON.stringify(result, null, 2)}</pre>}
+          </div>
+        )}
+
+        {tab === "kg" && (
+          <div className="card">
+            <h3>Biological Knowledge Graph Explorer</h3>
+            <div className="controls">
+              <select value={kgEntity} onChange={(e) => setKgEntity(e.target.value)}>
+                <option value="GENE:KRAS">GENE:KRAS</option>
+                <option value="GENE:TP53">GENE:TP53</option>
+                <option value="PROTEIN:P01116">PROTEIN:P01116 (KRAS)</option>
+                <option value="PATHWAY:MAPK">PATHWAY:MAPK</option>
+                <option value="DISEASE:luad">DISEASE:luad</option>
+              </select>
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiGet(`/api/kg/subgraph?center_id=${encodeURIComponent(kgEntity)}&depth=1`))}>
+                Explore Subgraph
+              </button>
+            </div>
+            {result?.nodes && (
+              <NetworkGraph
+                title={`Subgraph around ${kgEntity} (${result.nodes.length} nodes, ${result.edges.length} edges)`}
+                nodes={result.nodes.map((n: any) => ({ id: n.id, label: n.name, type: n.entity_type }))}
+                edges={result.edges}
+              />
+            )}
           </div>
         )}
 
@@ -330,18 +378,9 @@ export default function App() {
           <div className="card">
             <h3>LangGraph Agentic Research Console</h3>
             <div className="controls">
-              <input
-                style={{ flex: 1, minWidth: 280 }}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Ask a biological research question..."
-              />
-              <button
-                className="primary"
-                disabled={loading}
-                onClick={() => runAction(() => apiPost("/api/agents/query", { query }))}
-              >
-                {loading ? "Executing..." : "Run Agent Workflow"}
+              <input style={{ flex: 1, minWidth: 280 }} value={query} onChange={(e) => setQuery(e.target.value)} />
+              <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/agents/query", { query }))}>
+                Run Agent Workflow
               </button>
             </div>
             {result?.executive_summary && (
@@ -355,19 +394,33 @@ export default function App() {
 
         {tab === "registry" && (
           <div className="card">
-            <h3>Model Cards, Datasets &amp; Experiment History</h3>
+            <h3>Model Cards, Dataset Catalog &amp; Experiment Runs</h3>
             <div className="controls">
-              <button className="primary" onClick={() => runAction(() => apiGet("/api/registry/models"))}>
-                Load Model Cards
-              </button>
-              <button className="primary" onClick={() => runAction(() => apiGet("/api/registry/datasets"))}>
-                Load Dataset Catalog
-              </button>
-              <button className="primary" onClick={() => runAction(() => apiGet("/api/experiments"))}>
-                Load Experiment Runs
-              </button>
+              <button className="primary" onClick={() => runAction(() => apiGet("/api/registry/models"))}>Model Cards</button>
+              <button className="primary" onClick={() => runAction(() => apiGet("/api/registry/datasets"))}>Datasets</button>
+              <button className="primary" onClick={() => runAction(() => apiGet("/api/experiments"))}>Experiments</button>
             </div>
-            {result && <pre className="json">{JSON.stringify(result, null, 2)}</pre>}
+            {result?.models && (
+              <table className="data-table">
+                <thead><tr><th>Model ID</th><th>Engine</th><th>Architecture</th><th>Split</th><th>Metrics</th></tr></thead>
+                <tbody>
+                  {result.models.map((m: any) => (
+                    <tr key={m.model_id}><td><code>{m.model_id}</code></td><td>{m.engine}</td><td>{m.architecture}</td><td>{m.split_strategy}</td><td><code>{JSON.stringify(m.metrics)}</code></td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {result?.datasets && (
+              <table className="data-table">
+                <thead><tr><th>Dataset ID</th><th>Scale</th><th>Source</th><th>Fixture?</th></tr></thead>
+                <tbody>
+                  {result.datasets.map((d: any) => (
+                    <tr key={d.dataset_id}><td><code>{d.dataset_id}</code></td><td>{d.scale}</td><td>{d.source}</td><td>{d.is_synthetic_or_fixture ? "Yes" : "Real"}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {result?.runs && <pre className="json">{JSON.stringify(result.runs, null, 2)}</pre>}
           </div>
         )}
       </main>

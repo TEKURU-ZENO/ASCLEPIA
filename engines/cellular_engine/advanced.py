@@ -1,0 +1,141 @@
+"""Advanced Cellular Simulation extensions: BiGG JSON loader, E-Flux, synthetic lethality & Neural ODE."""
+
+from __future__ import annotations
+
+import ast
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+import torch.nn as nn
+
+from engines.cellular_engine.metabolism import MetabolicModel, Reaction, compare_knockout, solve_fba
+
+
+def load_bigg_json_model(path: str | Path) -> MetabolicModel:
+    """Parse an official BiGG Models JSON file into ASCLEPIA's MetabolicModel dataclass."""
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    rxns: list[Reaction] = []
+    obj_id = ""
+    for r in raw["reactions"]:
+        gpr = (r.get("gene_reaction_rule") or "").strip()
+        gpr_norm = re.sub(
+            r"\b([A-Za-z_][A-Za-z0-9_]*)\b",
+            lambda m: m.group(1) if m.group(1) in {"and", "or"} else m.group(1).upper(),
+            gpr,
+        )
+        if gpr_norm:
+            try:
+                ast.parse(gpr_norm, mode="eval")
+            except SyntaxError:
+                gpr_norm = ""
+        rxns.append(
+            Reaction(
+                reaction_id=r["id"],
+                name=r.get("name", r["id"]),
+                stoichiometry={k: float(v) for k, v in r["metabolites"].items()},
+                lower_bound=float(r["lower_bound"]),
+                upper_bound=float(r["upper_bound"]),
+                gpr=gpr_norm,
+                pathway=r.get("subsystem") or "central_carbon",
+            )
+        )
+        if float(r.get("objective_coefficient", 0.0)) > 0.0:
+            obj_id = r["id"]
+    return MetabolicModel(
+        model_id=raw.get("id", "bigg_model"),
+        name=raw.get("name", "BiGG Metabolic Model"),
+        reactions=rxns,
+        objective_reaction_id=obj_id or rxns[-1].reaction_id,
+        description="Loaded from official BiGG Models JSON format.",
+    )
+
+
+def solve_eflux_fba(
+    model: MetabolicModel,
+    gene_expression: dict[str, float],
+    *,
+    max_bound_scale: float = 100.0,
+) -> dict[str, Any]:
+    """E-Flux expression-constrained FBA: scale reaction upper bounds by normalized gene expression."""
+    if not gene_expression:
+        return solve_fba(model)
+    expr_upper = {k.upper(): max(0.0, float(v)) for k, v in gene_expression.items()}
+    max_expr = max(expr_upper.values()) if expr_upper else 1.0
+    max_expr = max(max_expr, 1e-8)
+
+    overrides: dict[str, tuple[float | None, float | None]] = {}
+    for r in model.reactions:
+        if not r.gpr.strip():
+            continue
+        genes_in_r = [tok.upper() for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", r.gpr) if tok not in {"and", "or"}]
+        matched = [expr_upper[g] for g in genes_in_r if g in expr_upper]
+        if matched:
+            rel = min(1.0, (sum(matched) / len(matched)) / max_expr)
+            ub = min(r.upper_bound, max(0.0, rel * max_bound_scale))
+            lb = max(r.lower_bound, -ub) if r.lower_bound < 0 else r.lower_bound
+            overrides[r.reaction_id] = (lb, ub)
+    res = solve_fba(model, bound_overrides=overrides)
+    res["constrained_reactions"] = sorted(overrides.keys())
+    return res
+
+
+def synthetic_lethality_screen(model: MetabolicModel, candidate_genes: list[str] | None = None) -> dict[str, Any]:
+    """Identify synthetic-lethal gene pairs (viable alone, lethal when co-deleted)."""
+    genes = [g.upper() for g in (candidate_genes or model.genes[:12])]
+    wt = solve_fba(model)["objective_value"]
+    single_fit = {g: compare_knockout(model, [g])["relative_fitness"] for g in genes}
+    sl_pairs: list[dict[str, Any]] = []
+    for i in range(len(genes)):
+        for j in range(i + 1, len(genes)):
+            ga, gb = genes[i], genes[j]
+            if single_fit[ga] < 0.05 or single_fit[gb] < 0.05:
+                continue
+            dko = compare_knockout(model, [ga, gb])
+            if dko["relative_fitness"] < 0.05:
+                sl_pairs.append(
+                    {
+                        "gene_a": ga,
+                        "gene_b": gb,
+                        "single_a_fitness": single_fit[ga],
+                        "single_b_fitness": single_fit[gb],
+                        "double_ko_fitness": dko["relative_fitness"],
+                    }
+                )
+    return {
+        "model_id": model.model_id,
+        "wt_objective": wt,
+        "genes_screened": genes,
+        "n_pairs_tested": len(genes) * (len(genes) - 1) // 2,
+        "synthetic_lethal_pairs": sl_pairs,
+    }
+
+
+class PathwayNeuralODE(nn.Module):
+    """Lightweight continuous-depth Neural ODE (RK4 integrator) for dynamic cell-state modeling."""
+
+    def __init__(self, state_dim: int = 5, hidden_dim: int = 24) -> None:
+        super().__init__()
+        self.vf = nn.Sequential(
+            nn.Linear(state_dim, hidden_dim),
+            nn.Tanh(),
+            nn.Linear(hidden_dim, state_dim),
+        )
+
+    def rk4_step(self, y: torch.Tensor, dt: float) -> torch.Tensor:
+        k1 = self.vf(y)
+        k2 = self.vf(y + 0.5 * dt * k1)
+        k3 = self.vf(y + 0.5 * dt * k2)
+        k4 = self.vf(y + dt * k3)
+        return y + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+
+    def rollout(self, y0: torch.Tensor, n_steps: int = 20, dt: float = 0.25) -> torch.Tensor:
+        states = [y0]
+        y = y0
+        for _ in range(n_steps):
+            y = self.rk4_step(y, dt)
+            states.append(y)
+        return torch.stack(states, dim=1)  # (batch, n_steps+1, state_dim)

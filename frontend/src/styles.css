@@ -172,3 +172,44 @@ pre.json {
 .badge.partial { background: rgba(251, 191, 36, 0.2); color: var(--amber); }
 .badge.unsupported,
 .badge.insufficient_evidence { background: rgba(248, 113, 113, 0.2); color: var(--red); }
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 60px;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.78rem;
+  margin-bottom: 5px;
+  color: var(--muted);
+}
+
+.bar-track {
+  background: #090e1c;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  background: linear-gradient(90deg, var(--accent), var(--green));
+  height: 100%;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  margin-bottom: 14px;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+  color: var(--muted);
+  font-weight: 600;
+}

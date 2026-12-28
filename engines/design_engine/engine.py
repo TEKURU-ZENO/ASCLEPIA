@@ -20,6 +20,7 @@ from core.schemas.contracts import (
 )
 from engines.protein_engine.engine import ProteinIntelligenceEngine
 from engines.protein_engine.sequences import CANONICAL_AA, validate_sequence
+from models.generative.seq_vae import ProteinSequenceVAE, encode_sequence_onehot
 
 AA_LIST = sorted(CANONICAL_AA)
 OVERSIGHT_NOTICE = (
@@ -41,7 +42,12 @@ def developability_profile(seq: str, *, preserved_motif: str | None = None) -> d
     """Compute interpretable biophysical validity and chemical liability checks."""
     qc = validate_sequence(seq, min_len=5, max_len=2000)
     s = qc["sequence"]
+    import re
+
     deamidation_sites = s.count("NG") + s.count("NS")
+    isomerization_sites = s.count("DG") + s.count("DS")
+    clipping_sites = s.count("DP")
+    nglyco_motifs = len(re.findall(r"N[^P][ST]", s))
     oxidation_sites = s.count("M")
     cys_count = s.count("C")
     entropy = shannon_aa_entropy(s)
@@ -53,8 +59,11 @@ def developability_profile(seq: str, *, preserved_motif: str | None = None) -> d
     score -= min(0.35, max(0.0, abs(qc["gravy"] + 0.3) - 0.5) * 0.25)
     # Penalize low sequence complexity (homopolymer-like repeats)
     score -= min(0.3, max(0.0, 2.8 - entropy) * 0.2)
-    # Penalize chemical liabilities
+    # Penalize chemical & antibody developability liabilities
     score -= min(0.2, deamidation_sites * 0.06)
+    score -= min(0.12, isomerization_sites * 0.04)
+    score -= min(0.08, clipping_sites * 0.04)
+    score -= min(0.12, nglyco_motifs * 0.06)
     score -= min(0.15, (cys_count % 2) * 0.08)
     # Penalize missing required motif
     if not motif_ok:
@@ -69,6 +78,9 @@ def developability_profile(seq: str, *, preserved_motif: str | None = None) -> d
         "aromatic_fraction": qc["aromatic_fraction"],
         "shannon_entropy": round(entropy, 4),
         "deamidation_ng_ns_count": deamidation_sites,
+        "isomerization_dg_ds_count": isomerization_sites,
+        "clipping_dp_count": clipping_sites,
+        "n_glycosylation_motifs": nglyco_motifs,
         "oxidation_met_count": oxidation_sites,
         "unpaired_cysteine_flag": bool(cys_count % 2 == 1),
         "motif_preserved": motif_ok,
@@ -88,7 +100,7 @@ class BiologicalDesignEngine(BaseBiologicalEngine):
     name = "design_engine"
     version = "0.7.0"
     scale = BiologicalScale.DESIGN
-    supported_tasks = ("generate_candidates", "evaluate", "analyze")
+    supported_tasks = ("generate_candidates", "vae_generate", "evaluate", "analyze")
 
     def __init__(self, config: dict[str, Any] | None = None) -> None:
         super().__init__(config)
@@ -150,6 +162,34 @@ class BiologicalDesignEngine(BaseBiologicalEngine):
         if task == "evaluate":
             candidates_in = payload.get("candidates") or [seed_seq]
             scored = [_score_candidate(s.upper()) for s in candidates_in]
+            scored.sort(key=lambda c: c["composite_rank_score"], reverse=True)
+        elif task == "vae_generate":
+            import torch
+            import torch.nn.functional as F
+
+            torch.manual_seed(request.seed)
+            n_candidates = int(payload.get("n_candidates", 6))
+            L = min(len(seed_seq), 64)
+            trimmed_seed = seed_seq[:L]
+            vae = ProteinSequenceVAE(seq_len=L, hidden_dim=48, latent_dim=12)
+            opt = torch.optim.Adam(vae.parameters(), lr=0.015)
+            train_seqs = [trimmed_seed]
+            for _ in range(15):
+                chars = list(trimmed_seed)
+                for p in rng.choice(L, size=max(1, L // 10), replace=False):
+                    chars[int(p)] = AA_LIST[int(rng.integers(0, len(AA_LIST)))]
+                train_seqs.append("".join(chars))
+            X_vae = torch.stack([encode_sequence_onehot(sq, L) for sq in train_seqs])
+            vae.train()
+            for _ in range(int(payload.get("epochs", 40))):
+                opt.zero_grad()
+                logits, mu, logvar = vae(X_vae)
+                ce = F.cross_entropy(logits.view(-1, 20), X_vae.view(-1, 20).argmax(dim=-1))
+                kl = -0.5 * torch.mean(1.0 + logvar - mu.pow(2) - logvar.exp())
+                (ce + 0.05 * kl).backward()
+                opt.step()
+            sampled = vae.sample(n_samples=n_candidates, temperature=float(payload.get("temperature", 0.7)), seed=request.seed)
+            scored = [_score_candidate(sq) for sq in sampled]
             scored.sort(key=lambda c: c["composite_rank_score"], reverse=True)
         else:
             n_candidates = int(payload.get("n_candidates", 6))

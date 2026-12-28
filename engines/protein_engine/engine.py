@@ -29,9 +29,20 @@ from engines.protein_engine.sequences import (
 )
 
 DEFAULT_FIXTURE = Path(__file__).resolve().parents[2] / "data" / "external" / "reference_proteins.json"
+REAL_UNIPROT = Path(__file__).resolve().parents[2] / "data" / "raw" / "real_world" / "uniprot_human_signaling.json"
+REAL_STRING = Path(__file__).resolve().parents[2] / "data" / "raw" / "real_world" / "string_human_ppi_700.json"
 
 
-def load_reference_protein_fixture(path: str | Path = DEFAULT_FIXTURE) -> dict[str, Any]:
+def load_reference_protein_fixture(path: str | Path = DEFAULT_FIXTURE, *, prefer_real: bool = False) -> dict[str, Any]:
+    if prefer_real and REAL_UNIPROT.exists() and REAL_STRING.exists():
+        up = json.loads(REAL_UNIPROT.read_text(encoding="utf-8"))
+        st = json.loads(REAL_STRING.read_text(encoding="utf-8"))
+        return {
+            "dataset_id": "uniprot_string_human_80_816",
+            "is_reference_fixture": False,
+            "proteins": up["proteins"],
+            "interactions": [[e["source_uniprot"], e["target_uniprot"], float(e["combined_score"])] for e in st["edges"]],
+        }
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 

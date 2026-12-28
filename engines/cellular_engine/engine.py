@@ -16,6 +16,11 @@ from core.schemas.contracts import (
     EvidenceRecord,
     UncertaintyEstimate,
 )
+from engines.cellular_engine.advanced import (
+    load_bigg_json_model,
+    solve_eflux_fba,
+    synthetic_lethality_screen,
+)
 from engines.cellular_engine.dynamics import (
     analyze_expression_and_grn,
     ode_parameter_sensitivity,
@@ -38,7 +43,9 @@ class CellularSimulationEngine(BaseBiologicalEngine):
     supported_tasks = (
         "fba",
         "fva",
+        "eflux",
         "gene_knockout",
+        "synthetic_lethality",
         "ode_simulate",
         "grn_analysis",
         "simulate",
@@ -47,6 +54,9 @@ class CellularSimulationEngine(BaseBiologicalEngine):
     def __init__(self, config: dict[str, Any] | None = None) -> None:
         super().__init__(config)
         self.model = build_human_core_model()
+
+    def load_bigg_model(self, path: str) -> None:
+        self.model = load_bigg_json_model(path)
 
     def run(self, request: EngineInput) -> EngineOutput:
         task = request.task
@@ -83,6 +93,29 @@ class CellularSimulationEngine(BaseBiologicalEngine):
                     source="cellular_engine.fva",
                     evidence_level=EvidenceLevel.PHYSICS_SIMULATION,
                     description=f"Flux Variability Analysis computed at {frac:.0%} of optimum.",
+                )
+            )
+
+        elif task == "eflux":
+            expr = payload.get("gene_expression", {})
+            results = {"model_id": self.model.model_id, **solve_eflux_fba(self.model, expr)}
+            evidence.append(
+                EvidenceRecord(
+                    source="cellular_engine.eflux_fba",
+                    evidence_level=EvidenceLevel.PHYSICS_SIMULATION,
+                    description=f"E-Flux FBA constrained {len(results['constrained_reactions'])} reactions; obj={results['objective_value']}.",
+                    score=results["objective_value"],
+                )
+            )
+
+        elif task == "synthetic_lethality":
+            cand = payload.get("genes")
+            results = synthetic_lethality_screen(self.model, cand)
+            evidence.append(
+                EvidenceRecord(
+                    source="cellular_engine.synthetic_lethality",
+                    evidence_level=EvidenceLevel.PHYSICS_SIMULATION,
+                    description=f"Screened {results['n_pairs_tested']} pairs; found {len(results['synthetic_lethal_pairs'])} synthetic-lethal pairs.",
                 )
             )
 

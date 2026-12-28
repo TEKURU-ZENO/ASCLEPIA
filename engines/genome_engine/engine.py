@@ -21,6 +21,7 @@ from core.schemas.contracts import (
 )
 from engines.genome_engine.embeddings import DNASequenceEncoder, kmer_tokenize
 from engines.genome_engine.evolution import pairwise_k2p_matrix, shannon_conservation, upgma_newick
+from engines.genome_engine.regulatory import scan_regulatory_features, simulate_evolutionary_trajectory
 from engines.genome_engine.variants import (
     apply_cds_mutation,
     normalize_variant,
@@ -29,10 +30,38 @@ from engines.genome_engine.variants import (
 from models.genome.variant_classifier import VariantImpactClassifier
 
 DEFAULT_CDS_FIXTURE = Path(__file__).resolve().parents[2] / "data" / "external" / "reference_cds.json"
+REAL_ENSEMBL_CDS = Path(__file__).resolve().parents[2] / "data" / "raw" / "real_world" / "ensembl_human_cds.json"
 
 
 def load_reference_cds_fixture(path: str | Path = DEFAULT_CDS_FIXTURE) -> dict[str, Any]:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    """Load real full-length Ensembl GRCh38 CDS when present locally, merging fallback fixture."""
+    base = json.loads(Path(path).read_text(encoding="utf-8"))
+    if REAL_ENSEMBL_CDS.exists():
+        real = json.loads(REAL_ENSEMBL_CDS.read_text(encoding="utf-8"))
+        defaults = {
+            "KRAS": {"cds_pos": 35, "ref": "G", "alt": "A", "label": "p.G12D", "protein_id": "P01116"},
+            "TP53": {"cds_pos": 524, "ref": "G", "alt": "A", "label": "p.R175H", "protein_id": "P04637"},
+            "BRAF": {"cds_pos": 1799, "ref": "T", "alt": "A", "label": "p.V600E", "protein_id": "P15056"},
+            "EGFR": {"cds_pos": 2573, "ref": "T", "alt": "G", "label": "p.L858R", "protein_id": "P00533"},
+            "PIK3CA": {"cds_pos": 3140, "ref": "A", "alt": "G", "label": "p.H1047R", "protein_id": "P42336"},
+            "PTEN": {"cds_pos": 388, "ref": "C", "alt": "T", "label": "p.R130*", "protein_id": "P60484"},
+            "MAP2K1": {"cds_pos": 167, "ref": "A", "alt": "G", "label": "p.Q56P", "protein_id": "Q02750"},
+            "AKT1": {"cds_pos": 49, "ref": "G", "alt": "A", "label": "p.E17K", "protein_id": "P31749"},
+        }
+        merged: dict[str, Any] = dict(base["transcripts"])
+        for g, info in real.get("transcripts", {}).items():
+            d = defaults.get(g, {"cds_pos": 1, "ref": info["cds"][0], "alt": "A", "label": "pos1", "protein_id": ""})
+            merged[g] = {
+                "transcript_id": info["transcript_id"],
+                "protein_id": d["protein_id"],
+                "genomic_build": info.get("assembly", "GRCh38"),
+                "cds_offset_codon": 0,
+                "cds": info["cds"],
+                "example_variant": {"cds_pos": d["cds_pos"], "ref": d["ref"], "alt": d["alt"], "label": d["label"]},
+                "source": "Ensembl REST API (full-length canonical CDS)",
+            }
+        return {"dataset_id": "ensembl_human_cds_grch38", "transcripts": merged}
+    return base
 
 
 class GenomeEvolutionEngine(BaseBiologicalEngine):
@@ -47,6 +76,8 @@ class GenomeEvolutionEngine(BaseBiologicalEngine):
         "parse_vcf",
         "conservation",
         "phylogeny",
+        "regulatory_scan",
+        "evolution_trajectory",
         "analyze",
     )
 
@@ -192,6 +223,33 @@ class GenomeEvolutionEngine(BaseBiologicalEngine):
                     source="genome_engine.k2p_upgma",
                     evidence_level=EvidenceLevel.PHYSICS_SIMULATION,
                     description=f"Constructed K2P distance matrix and UPGMA tree for {len(names)} taxa.",
+                )
+            )
+
+        elif task == "regulatory_scan":
+            seq = payload["sequence"]
+            results = scan_regulatory_features(seq, window=int(payload.get("window", 200)))
+            evidence.append(
+                EvidenceRecord(
+                    source="genome_engine.regulatory_scanner",
+                    evidence_level=EvidenceLevel.MODEL_PREDICTION,
+                    description=f"Scanned {results['sequence_length']} bp; found {len(results['cpg_islands'])} CpG island windows.",
+                )
+            )
+
+        elif task == "evolution_trajectory":
+            seq = payload["sequence"]
+            results = simulate_evolutionary_trajectory(
+                seq,
+                steps=int(payload.get("steps", 8)),
+                mutation_rate=float(payload.get("mutation_rate", 0.03)),
+                seed=request.seed,
+            )
+            evidence.append(
+                EvidenceRecord(
+                    source="genome_engine.evolution_trajectory",
+                    evidence_level=EvidenceLevel.PHYSICS_SIMULATION,
+                    description=f"Simulated {results['steps']}-step Kimura-biased evolutionary trajectory.",
                 )
             )
 

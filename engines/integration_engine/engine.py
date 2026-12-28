@@ -323,6 +323,18 @@ class IntegrationEngine(BaseBiologicalEngine):
                 )
             )
 
+        # Explicit counterfactual causal check (do-intervention comparison on cellular ODE)
+        cf_wt = self.cellular_engine.run(EngineInput(task="ode_simulate", payload={"ras_constitutive_boost": 0.0, "p53_inhibition": 0.3}, seed=request.seed))
+        cf_erk_wt = cf_wt.results["steady_state"]["ERK_active"]
+        cf_erk_mut = c_out.results["ode_perturbed_steady_state"]["ERK_active"]
+        causal_check = {
+            "intervention": f"do({gene}_perturbation)",
+            "baseline_erk": cf_erk_wt,
+            "intervened_erk": cf_erk_mut,
+            "ate_erk_delta": round(cf_erk_mut - cf_erk_wt, 5),
+            "caveat": "Counterfactual within ODE assumptions only; not empirical clinical causality.",
+        }
+
         # Explicit Organism-level boundary (scientific honesty!)
         transitions.append(
             ScaleTransition(
@@ -345,6 +357,7 @@ class IntegrationEngine(BaseBiologicalEngine):
                 "gene": gene,
                 "variant_summary": f"{gene} {ann['hgvs_c']} ({ann['hgvs_p']})",
                 "scale_outputs": scale_outputs,
+                "causal_counterfactual": causal_check,
                 "transitions": [t.model_dump() for t in transitions],
                 "provenance_dag": pt.to_dict()["records"],
                 "propagated_impact_score": uncertainty.mean,

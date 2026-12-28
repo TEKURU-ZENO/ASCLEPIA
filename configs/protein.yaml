@@ -4,9 +4,9 @@ engine:
   scale: "proteome"
   embedding_dim: 128
   foundation_model:
-    provider: "local_biophysical_spectral"
+    provider: "esm2"
     huggingface_id: "facebook/esm2_t6_8M_UR50D"
-    use_pretrained_if_cached: false
+    use_pretrained_if_cached: true
     cache_dir: "data/embeddings/protein"
   ppi:
     architecture: "graphsage"

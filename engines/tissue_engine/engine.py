@@ -26,7 +26,7 @@ from engines.tissue_engine.spatial import (
     neighborhood_enrichment,
     score_ligand_receptor_interactions,
 )
-from models.spatial.spatial_gnn import NonSpatialMLP, SpatialDomainGCN
+from models.spatial.spatial_gnn import NonSpatialMLP, SpatialDomainGCN, SpatialResidualSAGE
 
 
 class SpatialTissueEngine(BaseBiologicalEngine):
@@ -129,6 +129,20 @@ class SpatialTissueEngine(BaseBiologicalEngine):
             gcn_preds = gcn(data.x, data.edge_index).argmax(dim=-1).numpy()
         gcn_acc = round(float(accuracy_score(labels[te_mask], gcn_preds[te_mask])), 4)
 
+        # Residual GraphSAGE prevents oversmoothing on thin boundary niches
+        res_sage = SpatialResidualSAGE(data.x.size(1), hidden, n_classes)
+        opt_r = torch.optim.Adam(res_sage.parameters(), lr=lr, weight_decay=5e-4)
+        res_sage.train()
+        for _ in range(epochs):
+            opt_r.zero_grad()
+            loss = F.cross_entropy(res_sage(data.x, data.edge_index)[tr_t], y_t[tr_t])
+            loss.backward()
+            opt_r.step()
+        res_sage.eval()
+        with torch.no_grad():
+            res_preds = res_sage(data.x, data.edge_index).argmax(dim=-1).numpy()
+        res_acc = round(float(accuracy_score(labels[te_mask], res_preds[te_mask])), 4)
+
         mlp = NonSpatialMLP(data.x.size(1), hidden, n_classes)
         opt_m = torch.optim.Adam(mlp.parameters(), lr=lr, weight_decay=5e-4)
         mlp.train()
@@ -159,8 +173,9 @@ class SpatialTissueEngine(BaseBiologicalEngine):
             "n_edges": len(edges),
             "domains": domain_names,
             "spatial_gcn_test_accuracy": gcn_acc,
+            "spatial_residual_sage_test_accuracy": res_acc,
             "non_spatial_mlp_test_accuracy": mlp_acc,
-            "spatial_gain": round(gcn_acc - mlp_acc, 4),
+            "spatial_gain": round(max(gcn_acc, res_acc) - mlp_acc, 4),
             "top_morans_i_genes": [{"gene": g, "morans_i": v} for g, v in top_spatial_genes],
             "neighborhood_enrichment": niche,
             "ligand_receptor_interactions": lr_scores,

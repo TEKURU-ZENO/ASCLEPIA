@@ -9,7 +9,7 @@ import torch
 import torch.nn.functional as F
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
-from sklearn.metrics import adjusted_rand_score, r2_score, silhouette_score
+from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score, r2_score, silhouette_score
 
 from core.exceptions.errors import DataValidationError
 from core.interfaces import BaseBiologicalEngine
@@ -193,9 +193,28 @@ class MultiOmicsEngine(BaseBiologicalEngine):
         km_vae = KMeans(n_clusters=n_clusters, n_init=10, random_state=request.seed).fit_predict(z_te)
         vae_sil = round(float(silhouette_score(z_te, km_vae)), 4) if len(np.unique(km_vae)) > 1 else 0.0
         vae_ari = round(float(adjusted_rand_score(labels[te_idx], km_vae)), 4) if labels is not None else None
+        vae_nmi = round(float(normalized_mutual_info_score(labels[te_idx], km_vae)), 4) if labels is not None else None
 
         km_drop = KMeans(n_clusters=n_clusters, n_init=10, random_state=request.seed).fit_predict(z_drop)
         drop_ari = round(float(adjusted_rand_score(labels[te_idx], km_drop)), 4) if labels is not None else None
+
+        # Missing-modality robustness curve across 0..len(mods)-1 dropped modalities
+        missing_curve: list[dict[str, Any]] = []
+        if labels is not None:
+            for n_drop in range(len(mods)):
+                drop_set = set(mods[:n_drop])
+                dm = {k: (torch.zeros_like(v) if k in drop_set else v) for k, v in m_te.items()}
+                with torch.no_grad():
+                    _, _, mu_c, _ = vae(x_te, dm)
+                km_c = KMeans(n_clusters=n_clusters, n_init=10, random_state=request.seed).fit_predict(mu_c.numpy())
+                missing_curve.append(
+                    {
+                        "n_modalities_dropped": n_drop,
+                        "dropped": sorted(drop_set),
+                        "ari": round(float(adjusted_rand_score(labels[te_idx], km_c)), 4),
+                        "nmi": round(float(normalized_mutual_info_score(labels[te_idx], km_c)), 4),
+                    }
+                )
 
         # 2D projection for UI plotting
         proj2 = PCA(n_components=2, random_state=request.seed).fit_transform(z_te)
@@ -219,9 +238,11 @@ class MultiOmicsEngine(BaseBiologicalEngine):
             "poe_vae": {
                 "silhouette": vae_sil,
                 "ari": vae_ari,
+                "nmi": vae_nmi,
                 "reconstruction_r2": recon_r2,
                 "dropped_modality": dropped_m,
                 "ari_with_missing_modality": drop_ari,
+                "missing_modality_curve": missing_curve,
             },
             "contrastive_retrieval": {
                 "query_modality": mods[0],

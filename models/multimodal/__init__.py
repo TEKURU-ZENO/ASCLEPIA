@@ -1,3 +1,7 @@
-from models.multimodal.fusion import ContrastiveMultiOmicsEncoder, MultiModalVAE
+from models.multimodal.fusion import (
+    ContrastiveMultiOmicsEncoder,
+    CrossAttentionMultiOmics,
+    MultiModalVAE,
+)
 
-__all__ = ["ContrastiveMultiOmicsEncoder", "MultiModalVAE"]
+__all__ = ["ContrastiveMultiOmicsEncoder", "CrossAttentionMultiOmics", "MultiModalVAE"]

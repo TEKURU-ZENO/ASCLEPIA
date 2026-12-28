@@ -103,3 +103,53 @@ class ContrastiveMultiOmicsEncoder(nn.Module):
                 total = total + 0.5 * (F.cross_entropy(logits, labels) + F.cross_entropy(logits.T, labels))
                 n_pairs += 1
         return total / max(n_pairs, 1)
+
+
+class CrossAttentionMultiOmics(nn.Module):
+    """Cross-attention Transformer fusion operating over arbitrary subsets of omics modalities."""
+
+    def __init__(
+        self,
+        modality_dims: dict[str, int],
+        d_model: int = 32,
+        nhead: int = 4,
+        latent_dim: int = 16,
+    ) -> None:
+        super().__init__()
+        self.modalities = sorted(modality_dims.keys())
+        self.projections = nn.ModuleDict({m: nn.Linear(modality_dims[m], d_model) for m in self.modalities})
+        layer = nn.TransformerEncoderLayer(
+            d_model=d_model, nhead=nhead, dim_feedforward=d_model * 2, dropout=0.1, batch_first=True
+        )
+        self.transformer = nn.TransformerEncoder(layer, num_layers=1)
+        self.head = nn.Linear(d_model, latent_dim)
+
+    def forward(
+        self,
+        xs: dict[str, torch.Tensor],
+        masks: dict[str, torch.Tensor] | None = None,
+    ) -> torch.Tensor:
+        tokens = []
+        pad_masks = []
+        batch = next(iter(xs.values())).size(0)
+        device = next(iter(xs.values())).device
+        for m in self.modalities:
+            if m not in xs:
+                continue
+            tokens.append(self.projections[m](xs[m]))
+            if masks is not None and m in masks:
+                # PyTorch key_padding_mask: True marks missing tokens to ignore
+                pad_masks.append(masks[m] < 0.5)
+            else:
+                pad_masks.append(torch.zeros(batch, dtype=torch.bool, device=device))
+        seq = torch.stack(tokens, dim=1)  # (batch, n_mod, d_model)
+        kpm = torch.stack(pad_masks, dim=1)  # (batch, n_mod)
+        # Ensure no sample has all tokens masked out
+        all_masked = kpm.all(dim=1)
+        if all_masked.any():
+            kpm = kpm.clone()
+            kpm[all_masked, 0] = False
+        h = self.transformer(seq, src_key_padding_mask=kpm)
+        valid = (~kpm).unsqueeze(-1).float()
+        pooled = (h * valid).sum(dim=1) / valid.sum(dim=1).clamp(min=1.0)
+        return self.head(pooled)

@@ -134,10 +134,14 @@ class ProteinEmbeddingExtractor:
         if self._hf_model is not None and self._hf_tokenizer is not None:
             import torch
 
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            self._hf_model.to(device)
             with torch.no_grad():
                 toks = self._hf_tokenizer(seq, return_tensors="pt", truncation=True, max_length=1022)
+                toks = {k: v.to(device) for k, v in toks.items()}
                 out = self._hf_model(**toks).last_hidden_state.squeeze(0)
                 vec = out[1:-1].mean(dim=0).cpu().numpy().astype(np.float32)
+                vec = vec / (float(np.linalg.norm(vec)) + 1e-8)
         else:
             vec = self._biophysical_embed(seq)
 

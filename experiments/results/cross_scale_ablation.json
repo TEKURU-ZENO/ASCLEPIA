@@ -1,0 +1,18 @@
+{
+  "seed": 42,
+  "full_3scale": {
+    "n_train": 112,
+    "n_test": 48,
+    "single_scale_r2": {
+      "cellular": 0.4541,
+      "genome": 0.0381,
+      "protein": 0.0621
+    },
+    "best_single_scale_r2": 0.4541,
+    "integrated_r2": 0.8249,
+    "integration_gain_r2": 0.3708
+  },
+  "drop_genome": 0.5201,
+  "drop_protein": 0.7002,
+  "drop_cellular": 0.2455
+}

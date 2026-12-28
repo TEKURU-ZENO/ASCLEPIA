@@ -134,6 +134,15 @@ def compute_link_metrics(
     pr = float(average_precision_score(y_true, y_score)) if has_both else float(np.mean(y_true))
     brier = float(np.mean((y_score - y_true) ** 2))
 
+    # Expected Calibration Error (ECE, 10 equal-width bins)
+    bins = np.linspace(0.0, 1.0, 11)
+    ece = 0.0
+    for i in range(10):
+        lo, hi = bins[i], bins[i + 1]
+        mask = (y_score >= lo) & (y_score <= hi if i == 9 else y_score < hi)
+        if np.any(mask):
+            ece += (float(np.sum(mask)) / len(y_true)) * abs(float(np.mean(y_score[mask])) - float(np.mean(y_true[mask])))
+
     order = np.argsort(-y_score)
     k_eff = min(k, len(y_true))
     top_k = y_true[order[:k_eff]]
@@ -159,6 +168,7 @@ def compute_link_metrics(
         f"precision_at_{k_eff}": round(prec_k, 4),
         f"recall_at_{k_eff}": round(rec_k, 4),
         "brier_score": round(brier, 4),
+        "ece": round(float(ece), 4),
     }
 
 

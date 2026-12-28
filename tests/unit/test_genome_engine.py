@@ -42,11 +42,13 @@ def test_kras_g12d_and_tp53_r175h_and_braf_v600e_annotations():
     assert ann["alt_codon"] == "GAT"
     assert kras.results["impact_prediction"]["label_scope"] == "functional_impact_not_clinical_classification"
 
-    tp53 = eng.run(EngineInput(task="annotate_variant", payload={"gene": "TP53", "cds_pos": 26, "ref": "G", "alt": "A"}))
+    tp53_pos = 524 if len(eng.run(EngineInput(task="annotate_variant", payload={"gene": "TP53"})).results["wt_protein_seq"]) > 100 else 26
+    tp53 = eng.run(EngineInput(task="annotate_variant", payload={"gene": "TP53", "cds_pos": tp53_pos, "ref": "G", "alt": "A"}))
     assert tp53.results["variant_annotation"]["ref_aa"] == "R"
     assert tp53.results["variant_annotation"]["alt_aa"] == "H"
 
-    braf = eng.run(EngineInput(task="annotate_variant", payload={"gene": "BRAF", "cds_pos": 14, "ref": "T", "alt": "A"}))
+    braf_pos = 1799 if len(eng.run(EngineInput(task="annotate_variant", payload={"gene": "BRAF"})).results["wt_protein_seq"]) > 100 else 14
+    braf = eng.run(EngineInput(task="annotate_variant", payload={"gene": "BRAF", "cds_pos": braf_pos, "ref": "T", "alt": "A"}))
     assert braf.results["variant_annotation"]["ref_aa"] == "V"
     assert braf.results["variant_annotation"]["alt_aa"] == "E"
 

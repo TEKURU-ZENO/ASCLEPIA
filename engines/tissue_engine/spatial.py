@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 import torch
-from scipy.spatial import cKDTree
+from scipy.spatial import Delaunay, cKDTree
 from torch_geometric.data import Data
 
 CURATED_LR_PAIRS: list[tuple[str, str, str]] = [
@@ -32,7 +32,15 @@ def build_spatial_graph(
     n = pts.shape[0]
     tree = cKDTree(pts)
     edge_set: set[tuple[int, int]] = set()
-    if method == "radius":
+    if method == "delaunay" and n >= 4:
+        tri = Delaunay(pts)
+        for simplex in tri.simplices:
+            for a_i in range(3):
+                for b_i in range(a_i + 1, 3):
+                    i, j = int(simplex[a_i]), int(simplex[b_i])
+                    if i != j:
+                        edge_set.add((min(i, j), max(i, j)))
+    elif method == "radius":
         for i in range(n):
             nbrs = tree.query_ball_point(pts[i], r=radius)
             for j in nbrs:
@@ -146,6 +154,48 @@ def score_ligand_receptor_interactions(
         )
     results.sort(key=lambda r: r["mean_spatial_score"], reverse=True)
     return results
+
+
+def load_10x_visium_directory(visium_dir: str | Path, *, max_spots: int = 800, n_hvg: int = 100, seed: int = 42) -> dict[str, Any]:
+    """Load real 10x Genomics Space Ranger Visium output (matrix.mtx.gz + tissue_positions_list.csv)."""
+    import csv
+    import gzip
+    from scipy.io import mmread
+
+    base = Path(visium_dir)
+    mtx = base / "filtered_feature_bc_matrix" / "matrix.mtx.gz"
+    bcs = base / "filtered_feature_bc_matrix" / "barcodes.tsv.gz"
+    feats = base / "filtered_feature_bc_matrix" / "features.tsv.gz"
+    pos_file = base / "spatial" / "tissue_positions_list.csv"
+    if not pos_file.exists():
+        pos_file = base / "spatial" / "tissue_positions.csv"
+    with gzip.open(bcs, "rt", encoding="utf-8") as fh:
+        barcodes = [ln.strip() for ln in fh]
+    with gzip.open(feats, "rt", encoding="utf-8") as fh:
+        gene_names = [ln.strip().split("\t")[1] for ln in fh]
+    pos_map: dict[str, tuple[int, float, float]] = {}
+    with pos_file.open("r", encoding="utf-8") as fh:
+        for row in csv.reader(fh):
+            if len(row) >= 6 and row[1] in {"0", "1"}:
+                pos_map[row[0]] = (int(row[1]), float(row[4]), float(row[5]))
+    valid = [i for i, b in enumerate(barcodes) if b in pos_map and pos_map[b][0] == 1]
+    coords = np.array([[pos_map[barcodes[i]][1], pos_map[barcodes[i]][2]] for i in valid], dtype=np.float32)
+    csc = mmread(mtx).tocsc()[:, valid].T.tocsr()
+    totals = np.maximum(np.asarray(csc.sum(axis=1)).ravel(), 1.0)
+    gsums = np.asarray(csc.sum(axis=0)).ravel()
+    top_pool = np.argsort(-gsums)[: min(600, csc.shape[1])]
+    dense = np.log1p(csc[:, top_pool].toarray().astype(np.float32) / totals[:, None] * 1e4)
+    hvg_local = np.argsort(-dense.var(axis=0))[: min(n_hvg, dense.shape[1])]
+    X_hvg = dense[:, hvg_local]
+    hvg_names = [gene_names[int(top_pool[int(j)])] for j in hvg_local]
+    rng = np.random.default_rng(seed)
+    sidx = np.sort(rng.choice(X_hvg.shape[0], size=min(max_spots, X_hvg.shape[0]), replace=False))
+    return {
+        "coords": coords[sidx],
+        "expression": X_hvg[sidx],
+        "gene_names": hvg_names,
+        "full_shape": [len(valid), len(gene_names)],
+    }
 
 
 def generate_synthetic_visium_tissue(
