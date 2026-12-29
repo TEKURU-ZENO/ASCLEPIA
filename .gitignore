@@ -24,6 +24,8 @@ data/processed/*
 !data/processed/.gitkeep
 data/embeddings/*
 !data/embeddings/.gitkeep
+data/cache/*
+!data/cache/.gitkeep
 training/checkpoints/*
 !training/checkpoints/.gitkeep
 *.pt

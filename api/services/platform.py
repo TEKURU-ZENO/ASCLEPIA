@@ -27,7 +27,7 @@ from engines.protein_engine import ProteinIntelligenceEngine
 from engines.tissue_engine import SpatialTissueEngine
 from api.services.job_store import SQLiteJobStore
 from knowledge_graph import build_reference_knowledge_graph
-from knowledge_graph.builders import build_full_scale_knowledge_graph
+from knowledge_graph.builders import build_multi_assay_kg_v2
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -38,7 +38,7 @@ class AsclepiaService:
     def __init__(self, config: AsclepiaConfig | None = None) -> None:
         self.config = config or load_config("configs/default.yaml", base_dir=ROOT)
         self.kg_mode = os.getenv("ASCLEPIA_KG_MODE", "reference").lower()
-        self.kg = build_full_scale_knowledge_graph() if self.kg_mode == "full" else build_reference_knowledge_graph()
+        self.kg = build_multi_assay_kg_v2(use_snapshot=True) if self.kg_mode == "full" else build_reference_knowledge_graph()
         self.genome_engine = GenomeEvolutionEngine(self.config.get_engine_config("genome"))
         self.protein_engine = ProteinIntelligenceEngine(self.config.get_engine_config("protein"))
         self.cellular_engine = CellularSimulationEngine(self.config.get_engine_config("cellular"))

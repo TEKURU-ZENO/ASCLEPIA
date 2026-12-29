@@ -74,6 +74,7 @@ class GenomeEvolutionEngine(BaseBiologicalEngine):
         "embed",
         "annotate_variant",
         "vep_annotate",
+        "score_missense_llr",
         "parse_vcf",
         "conservation",
         "phylogeny",
@@ -208,6 +209,26 @@ class GenomeEvolutionEngine(BaseBiologicalEngine):
                     source=str(results.get("source", "ensembl_vep")),
                     evidence_level=EvidenceLevel.DATABASE_CURATED if not results.get("offline_fallback") else EvidenceLevel.HYPOTHESIS,
                     description=f"VEP annotation for {hgvs}: {results.get('most_severe_consequence')}.",
+                )
+            )
+
+        elif task == "score_missense_llr":
+            from engines.genome_engine.esm2_llr import ESM2MissenseLLRScorer
+
+            wt_seq = str(payload["wt_protein_seq"])
+            pos_1idx = int(payload["position"])
+            alt_aa = str(payload["alt_aa"])
+            window_size = int(payload.get("window_size", 251))
+            if not hasattr(self, "_llr_scorer") or self._llr_scorer.window_size != window_size:
+                self._llr_scorer = ESM2MissenseLLRScorer(window_size=window_size)
+            results = self._llr_scorer.score_one(wt_seq, pos_1idx, alt_aa)
+            ev_lvl = EvidenceLevel.MODEL_PREDICTION if results.get("llr") is not None else EvidenceLevel.HYPOTHESIS
+            evidence.append(
+                EvidenceRecord(
+                    source=results.get("model_id", "facebook/esm2_t33_650M_UR50D"),
+                    evidence_level=ev_lvl,
+                    description=f"Residue-specific ESM-2 LLR for p.{results.get('wt_aa')}{pos_1idx}{alt_aa}: {results.get('llr')}.",
+                    score=results.get("risk_score_sigmoid_neg_llr"),
                 )
             )
 

@@ -30,8 +30,20 @@ def main() -> None:
     parser.add_argument("--verify", action="store_true", help="Fail on missing required datasets or SHA-256 mismatches")
     parser.add_argument("--allow-missing", action="store_true", help="Do not fail on missing files (check mismatches only)")
     parser.add_argument("--fetch-public", action="store_true", help="Run public dataset acquisition scripts")
+    parser.add_argument("--build-kg-snapshot", action="store_true", help="Build fast gzip KG v2.1 snapshot in data/cache/")
     parser.add_argument("--list", action="store_true", help="List all registered datasets and availability")
     args = parser.parse_args()
+
+    if args.build_kg_snapshot:
+        sys.path.insert(0, str(ROOT))
+        from knowledge_graph.builders import build_multi_assay_kg_v2, save_kg_snapshot
+
+        kg = build_multi_assay_kg_v2(use_snapshot=False)
+        out_p = save_kg_snapshot(kg)
+        s = kg.summary()
+        print(f"[OK] Saved KG v2.1 snapshot: {out_p} ({out_p.stat().st_size / 1e6:.2f} MB, {s['n_nodes']} nodes, {s['n_edges']} edges)")
+        if not args.verify and not args.fetch_public and not args.list:
+            return
 
     if args.fetch_public:
         for script in ("scripts/download_wave2_datasets.py", "scripts/fetch_v31_external.py"):

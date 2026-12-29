@@ -66,7 +66,7 @@ class IntegrationEngine(BaseBiologicalEngine):
     name = "integration_engine"
     version = "0.9.0"
     scale = BiologicalScale.SYSTEM
-    supported_tasks = ("mutation_to_phenotype", "drug_simulation", "simulate", "organism_extension")
+    supported_tasks = ("mutation_to_phenotype", "drug_simulation", "simulate", "organism_extension", "elasticnet_fusion")
 
     def __init__(
         self,
@@ -93,6 +93,61 @@ class IntegrationEngine(BaseBiologicalEngine):
             return self._run_mutation_to_phenotype(request)
         if task == "drug_simulation":
             return self._run_drug_simulation(request)
+        if task == "elasticnet_fusion":
+            from sklearn.linear_model import ElasticNet
+            from sklearn.metrics import r2_score
+            from sklearn.preprocessing import StandardScaler
+
+            payload = request.payload
+            Xc_tr = np.asarray(payload["cna_train"], dtype=np.float32)
+            Xm_tr = np.asarray(payload["mrna_train"], dtype=np.float32)
+            Y_tr = np.asarray(payload["target_train"], dtype=np.float32)
+            Xc_te = np.asarray(payload["cna_test"], dtype=np.float32)
+            Xm_te = np.asarray(payload["mrna_test"], dtype=np.float32)
+            Y_te = np.asarray(payload["target_test"], dtype=np.float32)
+            if Y_tr.ndim == 1:
+                Y_tr = Y_tr[:, None]
+                Y_te = Y_te[:, None]
+            alpha = float(payload.get("alpha", 0.1))
+            l1_ratio = float(payload.get("l1_ratio", 0.5))
+            sc = StandardScaler().fit(np.hstack([Xc_tr, Xm_tr]))
+            Xtr_s = sc.transform(np.hstack([Xc_tr, Xm_tr]))
+            Xte_s = sc.transform(np.hstack([Xc_te, Xm_te]))
+            preds = np.column_stack(
+                [
+                    ElasticNet(alpha=alpha, l1_ratio=l1_ratio, max_iter=1500, random_state=request.seed)
+                    .fit(Xtr_s, Y_tr[:, j])
+                    .predict(Xte_s)
+                    for j in range(Y_tr.shape[1])
+                ]
+            )
+            r2s = [float(r2_score(Y_te[:, j], preds[:, j])) for j in range(Y_tr.shape[1])]
+            return EngineOutput(
+                engine_name=self.name,
+                engine_version=self.version,
+                scale=self.scale,
+                task=task,
+                results={
+                    "model": "sparse_elasticnet_cna_mrna_fusion",
+                    "alpha": alpha,
+                    "l1_ratio": l1_ratio,
+                    "n_targets": int(Y_tr.shape[1]),
+                    "mean_r2": round(float(np.mean(r2s)), 4),
+                    "median_r2": round(float(np.median(r2s)), 4),
+                    "per_target_r2": [round(v, 4) for v in r2s],
+                },
+                evidence=[
+                    EvidenceRecord(
+                        source="integration_engine.elasticnet_fusion",
+                        evidence_level=EvidenceLevel.MODEL_PREDICTION,
+                        description=f"Sparse ElasticNet CNA+mRNA fusion across {Y_tr.shape[1]} targets: mean R2={np.mean(r2s):.4f}.",
+                        score=round(float(np.mean(r2s)), 4),
+                    )
+                ],
+                provenance=self.make_provenance(request, model_id="asclepia_elasticnet_cross_scale_v37"),
+                in_silico_only=True,
+                experimentally_validated=False,
+            )
         if task == "organism_extension":
             from engines.organism_engine import simulate_glucose_insulin_inflammation
 

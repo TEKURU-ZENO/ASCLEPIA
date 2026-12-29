@@ -144,10 +144,37 @@ def build_full_scale_knowledge_graph(
     return kg
 
 
+SNAPSHOT_PATH = Path(__file__).resolve().parents[1] / "data" / "cache" / "kg_v21_snapshot.pkl.gz"
+
+
+def save_kg_snapshot(kg: BiologicalKnowledgeGraph, path: Path = SNAPSHOT_PATH) -> Path:
+    """Persist a built multi-assay KG as a gzip-compressed pickle for sub-second startup."""
+    import gzip
+    import pickle
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wb", compresslevel=3) as fh:
+        pickle.dump(kg, fh, protocol=pickle.HIGHEST_PROTOCOL)
+    return path
+
+
+def load_kg_snapshot(path: Path = SNAPSHOT_PATH) -> BiologicalKnowledgeGraph | None:
+    import gzip
+    import pickle
+
+    p = Path(path)
+    if not p.exists():
+        return None
+    with gzip.open(p, "rb") as fh:
+        return pickle.load(fh)
+
+
 def build_multi_assay_kg_v2(
     *,
     max_string_edges: int | None = None,
     max_bioplex_edges_per_cell: int | None = None,
+    use_snapshot: bool = False,
 ) -> BiologicalKnowledgeGraph:
     """Build full multi-assay KG v2.1 including STRING v12, BioPlex 3.0 293T AND HCT116.
 
@@ -156,6 +183,11 @@ def build_multi_assay_kg_v2(
     and runs ``resolve_contradictions()`` preserving full ``evidence_history``.
     """
     import csv
+
+    if use_snapshot and max_string_edges is None and max_bioplex_edges_per_cell is None:
+        cached = load_kg_snapshot()
+        if cached is not None:
+            return cached
 
     kg = build_full_scale_knowledge_graph(include_ppi2=False, include_rbc_metabolism=True, include_ensembl_transcripts=True)
     up_p = RAW_DIR / "uniprot_human_ppi4.json"

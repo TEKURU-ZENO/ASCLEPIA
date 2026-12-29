@@ -104,6 +104,7 @@ class ProteinIntelligenceEngine(BaseBiologicalEngine):
         "embed",
         "qc",
         "ppi_train_eval",
+        "predict_ppi_calibrated",
         "mutation_effect",
         "structure_analysis",
         "analyze",
@@ -165,6 +166,23 @@ class ProteinIntelligenceEngine(BaseBiologicalEngine):
                     source=self.extractor.active_model_id,
                     evidence_level=EvidenceLevel.MODEL_PREDICTION,
                     description=f"Computed embeddings for {len(ids)} proteins.",
+                )
+            )
+
+        elif task == "predict_ppi_calibrated":
+            from engines.protein_engine.calibrated_ppi import CalibratedPPIPredictor
+
+            pa = str(payload["protein_a"])
+            pb = str(payload["protein_b"])
+            if not hasattr(self, "_calibrated_ppi"):
+                self._calibrated_ppi = CalibratedPPIPredictor()
+            results = self._calibrated_ppi.predict_pair(pa, pb)
+            evidence.append(
+                EvidenceRecord(
+                    source=results.get("embedding_model", "protein_engine.calibrated_ppi"),
+                    evidence_level=EvidenceLevel.MODEL_PREDICTION if results.get("calibrated_probability") is not None else EvidenceLevel.HYPOTHESIS,
+                    description=f"Calibrated PPI query ({pa}, {pb}): status={results['status']}, prob={results.get('calibrated_probability')}.",
+                    score=results.get("calibrated_probability"),
                 )
             )
 
