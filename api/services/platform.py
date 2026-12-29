@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -71,7 +72,10 @@ class AsclepiaService:
         self.tracker = ExperimentTracker(self.config.resolve_path(self.config.paths.experiments_dir))
         self._cache: dict[str, dict[str, Any]] = {}
         self.job_store = SQLiteJobStore(self.config.resolve_path(self.config.paths.experiments_dir) / "jobs.sqlite")
+        self.job_store.recover_orphaned_jobs()
         self._jobs: dict[str, dict[str, Any]] = {}
+        self._cancel_events: dict[str, threading.Event] = {}
+        self._job_callables: dict[str, tuple[str, Any, tuple, dict]] = {}
         self._executor = ThreadPoolExecutor(max_workers=2)
 
     def cache_key(self, namespace: str, payload: dict[str, Any]) -> str:
@@ -97,22 +101,32 @@ class AsclepiaService:
             "result": None,
             "error": None,
         }
+        cancel_ev = threading.Event()
+        self._cancel_events[job_id] = cancel_ev
+        self._job_callables[job_id] = (kind, fn, args, kwargs)
         self._jobs[job_id] = job_record
         self.job_store.upsert(job_record)
 
         def _runner() -> None:
+            if cancel_ev.is_set() or (self.job_store.get(job_id) or {}).get("status") == "cancelled":
+                return
             self._jobs[job_id]["status"] = "running"
             self.job_store.upsert(self._jobs[job_id])
             try:
                 res = fn(*args, **kwargs)
+                if cancel_ev.is_set() or (self.job_store.get(job_id) or {}).get("status") == "cancelled":
+                    return
                 self._jobs[job_id]["result"] = res
                 self._jobs[job_id]["status"] = "completed"
             except Exception as exc:
+                if cancel_ev.is_set():
+                    return
                 self._jobs[job_id]["error"] = str(exc)
                 self._jobs[job_id]["status"] = "failed"
             finally:
-                self._jobs[job_id]["finished_at"] = datetime.now(timezone.utc).isoformat()
-                self.job_store.upsert(self._jobs[job_id])
+                if not cancel_ev.is_set() and (self.job_store.get(job_id) or {}).get("status") != "cancelled":
+                    self._jobs[job_id]["finished_at"] = datetime.now(timezone.utc).isoformat()
+                    self.job_store.upsert(self._jobs[job_id])
 
         self._executor.submit(_runner)
         return self._jobs[job_id]
@@ -121,7 +135,21 @@ class AsclepiaService:
         return self._jobs.get(job_id) or self.job_store.get(job_id)
 
     def cancel_job(self, job_id: str) -> bool:
-        return self.job_store.cancel(job_id)
+        ev = self._cancel_events.get(job_id)
+        if ev is not None:
+            ev.set()
+        ok = self.job_store.cancel(job_id)
+        if ok and job_id in self._jobs:
+            self._jobs[job_id]["status"] = "cancelled"
+            self._jobs[job_id]["finished_at"] = datetime.now(timezone.utc).isoformat()
+        return ok
+
+    def retry_job(self, job_id: str) -> dict[str, Any] | None:
+        meta = self._job_callables.get(job_id)
+        if meta is None:
+            return None
+        kind, fn, args, kwargs = meta
+        return self.submit_job(kind, fn, *args, **kwargs)
 
 
 _service_instance: AsclepiaService | None = None

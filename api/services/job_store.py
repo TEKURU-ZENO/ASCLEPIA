@@ -87,9 +87,20 @@ class SQLiteJobStore:
 
     def cancel(self, job_id: str) -> bool:
         job = self.get(job_id)
-        if not job or job["status"] in {"completed", "failed", "cancelled"}:
+        if not job or job["status"] in {"completed", "failed", "cancelled", "interrupted"}:
             return False
         job["status"] = "cancelled"
         job["finished_at"] = datetime.now(timezone.utc).isoformat()
         self.upsert(job)
         return True
+
+    def recover_orphaned_jobs(self) -> int:
+        """Mark jobs left in queued/running across a server restart as interrupted."""
+        now = datetime.now(timezone.utc).isoformat()
+        with self._conn() as con:
+            cur = con.execute(
+                "UPDATE jobs SET status='interrupted', finished_at=?, error='Server restarted before completion' "
+                "WHERE status IN ('queued', 'running')",
+                (now,),
+            )
+            return int(cur.rowcount or 0)

@@ -141,4 +141,102 @@ def build_full_scale_knowledge_graph(
                         )
                     )
 
+def build_multi_assay_kg_v2(
+    *,
+    max_string_edges: int | None = None,
+    max_bioplex_edges_per_cell: int | None = None,
+) -> BiologicalKnowledgeGraph:
+    """Build full multi-assay KG v2.1 including STRING v12, BioPlex 3.0 293T AND HCT116.
+
+    Reads actual BioPlex ``pW``/``pInt`` interaction probabilities directly from raw TSVs
+    (never assigns a uniform hardcoded confidence), preserves cell_line & assay metadata,
+    and runs ``resolve_contradictions()`` preserving full ``evidence_history``.
+    """
+    import csv
+
+    kg = build_full_scale_knowledge_graph(include_ppi2=False, include_rbc_metabolism=True, include_ensembl_transcripts=True)
+    up_p = RAW_DIR / "uniprot_human_ppi4.json"
+    st_p = RAW_DIR / "string_human_ppi4_700.json"
+    valid_ids: set[str] = set()
+    g2u: dict[str, str] = {}
+    if up_p.exists():
+        u4 = json.loads(up_p.read_text(encoding="utf-8")).get("proteins", [])
+        for p in u4:
+            pid = p["protein_id"]
+            valid_ids.add(pid)
+            sym = p.get("gene_symbol")
+            if sym:
+                g2u[sym.upper()] = pid
+            pn = f"PROTEIN:{pid}"
+            if not kg.has_node(pn):
+                kg.add_node(KGNode(node_id=pn, entity_type=EntityType.PROTEIN, name=sym or pid))
+
+    if st_p.exists():
+        st_edges = json.loads(st_p.read_text(encoding="utf-8")).get("edges", [])
+        if max_string_edges is not None:
+            st_edges = st_edges[:max_string_edges]
+        for e in st_edges:
+            esc = float(e.get("escore", 0.0))
+            kg.add_edge(
+                KGEdge(
+                    source_id=f"PROTEIN:{e['source_uniprot']}",
+                    target_id=f"PROTEIN:{e['target_uniprot']}",
+                    relation=RelationType.INTERACTS_WITH,
+                    confidence=float(e["combined_score"]),
+                    source="STRING_v12_ppi4",
+                    source_db="STRING",
+                    source_version="v12.0",
+                    evidence_type="experimental" if esc >= 0.4 else "functional_association",
+                    organism="Homo sapiens",
+                    properties={"assay": "STRING_integrated", "escore": esc, "dscore": float(e.get("dscore", 0.0))},
+                )
+            )
+
+    for tsv_name, cell_line, src_db in (
+        ("bioplex3_293t.tsv", "HEK293T", "BioPlex_293T"),
+        ("bioplex3_hct116.tsv", "HCT116", "BioPlex_HCT116"),
+    ):
+        tsv_p = RAW_DIR / tsv_name
+        if not tsv_p.exists():
+            continue
+        added = 0
+        with tsv_p.open("r", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh, delimiter="\t"):
+                if max_bioplex_edges_per_cell is not None and added >= max_bioplex_edges_per_cell:
+                    break
+                ua = (r.get("UniprotA") or "").split("-")[0].strip()
+                ub = (r.get("UniprotB") or "").split("-")[0].strip()
+                if ua not in valid_ids:
+                    ua = g2u.get((r.get("SymbolA") or "").upper().strip(), "")
+                if ub not in valid_ids:
+                    ub = g2u.get((r.get("SymbolB") or "").upper().strip(), "")
+                if not ua or not ub or ua == ub:
+                    continue
+                # Use real BioPlex interaction probability pInt (or pW fallback), NEVER hardcoded 0.88!
+                raw_pint = r.get("pInt")
+                raw_pw = r.get("pW")
+                try:
+                    conf = float(raw_pint) if raw_pint not in (None, "") else (1.0 - float(raw_pw) if raw_pw not in (None, "") else 0.75)
+                except ValueError:
+                    conf = 0.75
+                conf = max(0.0, min(1.0, conf))
+                a, b = min(ua, ub), max(ua, ub)
+                kg.add_edge(
+                    KGEdge(
+                        source_id=f"PROTEIN:{a}",
+                        target_id=f"PROTEIN:{b}",
+                        relation=RelationType.INTERACTS_WITH,
+                        confidence=round(conf, 4),
+                        source=f"BioPlex_3.0_{cell_line}_APMS",
+                        source_db=src_db,
+                        source_version="3.0",
+                        evidence_type="experimental",
+                        organism="Homo sapiens",
+                        tissue_context=cell_line,
+                        properties={"assay": "AP-MS", "cell_line": cell_line, "pInt": round(conf, 4)},
+                    )
+                )
+                added += 1
+
+    kg.resolve_contradictions()
     return kg

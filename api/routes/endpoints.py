@@ -171,6 +171,14 @@ def cancel_job(job_id: str) -> dict[str, Any]:
     return {"job_id": job_id, "status": "cancelled"}
 
 
+@router.post("/jobs/{job_id}/retry")
+def retry_job(job_id: str) -> dict[str, Any]:
+    retried = get_service().retry_job(job_id)
+    if retried is None:
+        raise HTTPException(status_code=404, detail={"error": f"Job '{job_id}' cannot be retried (callable unavailable)."})
+    return retried
+
+
 @router.get("/kg/manifest")
 def kg_manifest() -> dict[str, Any]:
     svc = get_service()

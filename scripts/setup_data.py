@@ -1,8 +1,7 @@
-"""Phase 1: One-command public-clone dataset setup & SHA-256 verifier.
+"""Phase 0 (v3.7): Strict public-clone dataset setup & SHA-256 verifier.
 
-Usage:
-  python scripts/setup_data.py --verify     # Verify existing local datasets against datasets.json
-  python scripts/setup_data.py --list       # List required vs optional datasets & download URLs
+By default, ``--verify`` exits with code 1 on ANY missing required dataset OR checksum mismatch.
+Pass ``--allow-missing`` only for partial development environments.
 """
 
 from __future__ import annotations
@@ -10,6 +9,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,20 +26,31 @@ def sha256_file(p: Path) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ASCLEPIA dataset setup & checksum verifier")
-    parser.add_argument("--verify", action="store_true", help="Verify local files against SHA-256 registry")
+    parser = argparse.ArgumentParser(description="ASCLEPIA dataset setup & strict checksum verifier")
+    parser.add_argument("--verify", action="store_true", help="Fail on missing required datasets or SHA-256 mismatches")
+    parser.add_argument("--allow-missing", action="store_true", help="Do not fail on missing files (check mismatches only)")
+    parser.add_argument("--fetch-public", action="store_true", help="Run public dataset acquisition scripts")
     parser.add_argument("--list", action="store_true", help="List all registered datasets and availability")
     args = parser.parse_args()
 
+    if args.fetch_public:
+        for script in ("scripts/download_wave2_datasets.py", "scripts/fetch_v31_external.py"):
+            sp = ROOT / script
+            if sp.exists():
+                print(f">>> Running {script}...", flush=True)
+                rc = subprocess.call([sys.executable, "-u", str(sp)], cwd=ROOT)
+                if rc != 0:
+                    raise SystemExit(f"Fetch script failed: {script} (exit {rc})")
+
     reg = json.loads(REG_PATH.read_text(encoding="utf-8"))
-    if args.list or not args.verify:
+    if args.list or (not args.verify and not args.fetch_public):
         for did, meta in sorted(reg.items()):
             rp = meta.get("path") or ""
             ok = "PRESENT" if (rp and (ROOT / rp).exists()) else "MISSING"
             cls = "SYNTH" if meta.get("is_synthetic") else ("FIXTURE" if meta.get("is_fixture") else "REAL")
             print(f"[{ok:7s}] [{cls:7s}] {did:38s} -> {rp} ({meta.get('source', '')})")
         print(f"\nTotal registered datasets: {len(reg)}")
-        print("Re-acquisition scripts: scripts/download_wave2_datasets.py, scripts/fetch_v31_external.py, notebooks/asclepia_colab_t4_ppi4.ipynb")
+        print("Re-acquisition: python scripts/setup_data.py --fetch-public")
         return
 
     ok_c, miss_c, bad_c = 0, 0, 0
@@ -57,7 +69,7 @@ def main() -> None:
         else:
             ok_c += 1
     print(f"\nVerify summary: ok={ok_c}, missing={miss_c}, mismatches={bad_c}")
-    if bad_c > 0:
+    if bad_c > 0 or (miss_c > 0 and not args.allow_missing):
         raise SystemExit(1)
 
 

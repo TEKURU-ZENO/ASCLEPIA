@@ -23,7 +23,12 @@ def sha256_file(path: str | Path) -> str | None:
     return h.hexdigest()
 
 
-def capture_git_provenance(repo_root: str | Path, *, script_path: str | Path | None = None) -> dict[str, Any]:
+def capture_git_provenance(
+    repo_root: str | Path,
+    *,
+    script_path: str | Path | None = None,
+    require_clean: bool = False,
+) -> dict[str, Any]:
     root = Path(repo_root)
     commit = "unknown"
     is_dirty = None
@@ -33,13 +38,21 @@ def capture_git_provenance(repo_root: str | Path, *, script_path: str | Path | N
         is_dirty = bool(status)
     except Exception:
         pass
+    if require_clean and is_dirty:
+        raise RuntimeError(
+            f"Release-grade benchmark requires a clean working tree (git_dirty=False), "
+            f"but repo at {commit[:7]} has uncommitted changes."
+        )
+    lock_p = root / "requirements.lock"
     return {
         "git_commit": commit,
         "git_dirty": is_dirty,
+        "run_grade": "release_clean" if is_dirty is False else "draft_dirty",
         "script_path": str(Path(script_path).resolve().relative_to(root.resolve())).replace("\\", "/")
         if script_path and Path(script_path).exists()
         else (str(script_path) if script_path else None),
         "script_sha256": sha256_file(script_path) if script_path else None,
+        "requirements_lock_sha256": sha256_file(lock_p),
         "captured_at": datetime.now(timezone.utc).isoformat(),
         "python_version": platform.python_version(),
         "platform": platform.platform(),

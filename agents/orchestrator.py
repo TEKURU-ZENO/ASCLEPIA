@@ -65,25 +65,74 @@ def _load_dynamic_gene_vocab() -> set[str]:
     return vocab
 
 
-class DeterministicLLMPlannerStub:
-    """Configurable optional LLM planner interface (env-keyed via ASCLEPIA_LLM_API_KEY).
+class ConfigurableLLMPlanner:
+    """Optional OpenAI-compatible structured-JSON planner (env-keyed via ASCLEPIA_LLM_API_KEY).
 
-    Falls back deterministically when offline or when no API key is configured, ensuring
-    100% reproducible scientific routing and zero hallucinated entity substitutions.
+    Validates every returned intent and entity against the live KG/vocabulary and falls
+    back cleanly to deterministic routing on missing key, network error, or invalid JSON.
     """
 
-    def __init__(self, model_name: str | None = None) -> None:
+    VALID_INTENTS = {
+        "mutation_to_phenotype",
+        "drug_simulation",
+        "biological_design",
+        "spatial_tissue",
+        "multiomics_integration",
+        "cellular_perturbation",
+    }
+
+    def __init__(self, model_name: str | None = None, base_url: str | None = None) -> None:
         import os
 
         self.api_key = os.getenv("ASCLEPIA_LLM_API_KEY", "")
-        self.model_name = model_name or os.getenv("ASCLEPIA_LLM_MODEL", "none")
+        self.model_name = model_name or os.getenv("ASCLEPIA_LLM_MODEL", "gpt-4o-mini")
+        self.base_url = (base_url or os.getenv("ASCLEPIA_LLM_BASE_URL", "https://api.openai.com/v1")).rstrip("/")
         self.enabled = bool(self.api_key)
 
-    def plan(self, query: str) -> dict[str, Any] | None:
+    def plan(self, query: str, allowed_genes: set[str]) -> dict[str, Any] | None:
         if not self.enabled:
             return None
-        # Hook reserved for live API-keyed tool-calling provider; deterministic execution owns science
-        return None
+        import json as _json
+        import urllib.request as _req
+
+        sys_prompt = (
+            "Return ONLY valid JSON with keys: intent (one of "
+            + ", ".join(sorted(self.VALID_INTENTS))
+            + "), gene (uppercase symbol or null), drug (lowercase or null). Never invent entities."
+        )
+        body = _json.dumps(
+            {
+                "model": self.model_name,
+                "temperature": 0.0,
+                "response_format": {"type": "json_object"},
+                "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": query}],
+            }
+        ).encode("utf-8")
+        try:
+            r = _req.Request(
+                f"{self.base_url}/chat/completions",
+                data=body,
+                headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
+                method="POST",
+            )
+            with _req.urlopen(r, timeout=15) as resp:
+                data = _json.loads(resp.read().decode("utf-8"))
+            parsed = _json.loads(data["choices"][0]["message"]["content"])
+            intent = parsed.get("intent")
+            gene = parsed.get("gene")
+            drug = parsed.get("drug")
+            if intent not in self.VALID_INTENTS:
+                return None
+            if gene is not None and str(gene).upper() not in allowed_genes:
+                return None  # Reject hallucinated gene symbol!
+            if drug is not None and str(drug).lower() not in KNOWN_DRUGS:
+                return None  # Reject hallucinated drug!
+            return {"intent": intent, "gene": str(gene).upper() if gene else None, "drug": str(drug).lower() if drug else None}
+        except Exception:
+            return None
+
+
+DeterministicLLMPlannerStub = ConfigurableLLMPlanner
 
 
 def planner_node(state: AsclepiaAgentState) -> AsclepiaAgentState:

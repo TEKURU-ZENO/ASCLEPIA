@@ -64,6 +64,72 @@ class BiologicalKnowledgeGraph:
                     )
         return conflicts
 
+    DEFAULT_EVIDENCE_PRIORITY = (
+        "experimental",
+        "curated_stoichiometry",
+        "curated_database",
+        "functional_association",
+        "computational_prediction",
+        "synthetic",
+    )
+
+    def resolve_contradictions(
+        self,
+        priority_order: tuple[str, ...] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Resolve multi-source edge conflicts using explicit evidence-priority ordering.
+
+        Never destroys raw provenance: all original records are preserved inside
+        ``resolved_edge["evidence_history"]``.
+        """
+        order = priority_order or self.DEFAULT_EVIDENCE_PRIORITY
+        rank_map = {ev: i for i, ev in enumerate(order)}
+        by_pair: dict[tuple[str, str, str], list[tuple[str, dict[str, Any]]]] = {}
+        for u, v, key, data in self.graph.edges(keys=True, data=True):
+            by_pair.setdefault((u, v, str(data.get("relation", ""))), []).append((str(key), dict(data)))
+
+        resolved: list[dict[str, Any]] = []
+        for (u, v, rel), items in by_pair.items():
+            if len(items) < 2:
+                continue
+            ranked = sorted(
+                items,
+                key=lambda kv: (
+                    rank_map.get(str(kv[1].get("evidence_type", "")), len(rank_map)),
+                    -float(kv[1].get("confidence", 0.0)),
+                ),
+            )
+            win_key, win_data = ranked[0]
+            history = [
+                {
+                    "source_db": d.get("source_db", d.get("source")),
+                    "evidence_type": d.get("evidence_type"),
+                    "confidence": float(d.get("confidence", 0.0)),
+                    "tissue_context": d.get("tissue_context"),
+                    "is_synthetic": bool(d.get("is_synthetic", False)),
+                }
+                for _, d in ranked
+            ]
+            if self.graph.has_edge(u, v, key=win_key):
+                self.graph.edges[u, v, win_key]["is_resolved_primary"] = True
+                self.graph.edges[u, v, win_key]["evidence_history"] = history
+            for lose_key, _ in ranked[1:]:
+                if self.graph.has_edge(u, v, key=lose_key):
+                    self.graph.edges[u, v, lose_key]["is_resolved_primary"] = False
+            resolved.append(
+                {
+                    "source": u,
+                    "target": v,
+                    "relation": rel,
+                    "winning_source": win_data.get("source_db", win_data.get("source")),
+                    "winning_evidence_type": win_data.get("evidence_type"),
+                    "winning_confidence": float(win_data.get("confidence", 0.0)),
+                    "n_records_merged": len(ranked),
+                    "evidence_history": history,
+                }
+            )
+        return resolved
+
     def has_node(self, node_id: str) -> bool:
         return self.graph.has_node(node_id)
 

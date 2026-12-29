@@ -16,15 +16,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Python dependencies
+      - name: Install pinned Python dependencies (CPU torch + requirements.lock)
         run: |
           python -m pip install --upgrade pip
-          pip install numpy scipy scikit-learn pandas pydantic pyyaml biopython networkx torch torch-geometric fastapi httpx pytest langgraph langchain-core
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          grep -v '^torch==' requirements.lock | xargs -r pip install
 
       - name: Validate manifests, schemas & benchmark ledger
         run: python scripts/validate_artifacts.py
 
-      - name: Run unit, leakage, reproducibility & API tests
+      - name: Run unit, leakage, reproducibility, integration & scientific tests
         run: python -m pytest tests/unit/ tests/leakage/ tests/reproducibility/ tests/integration/ tests/scientific_validation/ -q
 
   frontend-build:
@@ -43,5 +44,5 @@ jobs:
       - name: Install & build React console
         working-directory: frontend
         run: |
-          pnpm install --no-frozen-lockfile
+          if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install; fi
           pnpm run build
