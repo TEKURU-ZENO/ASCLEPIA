@@ -141,6 +141,9 @@ def build_full_scale_knowledge_graph(
                         )
                     )
 
+    return kg
+
+
 def build_multi_assay_kg_v2(
     *,
     max_string_edges: int | None = None,
