@@ -1,5 +1,5 @@
 # ASCLEPIA `v4.0.0` Flagship Demonstrations Report (Auto-Generated)
-- **Git Commit:** `50f3ff3d0a4cfb54bae842209f108cc279e8bdd6` (`git_dirty=True`)
+- **Git Commit:** `18d0c1f89f4b1345404bb5f67370ed15d80ed346` (`git_dirty=False`)
 - **Policy:** Strictly `in_silico_only=True`, `experimentally_validated=False`, `clinical_use_permitted=False`.
 
 ## Flagship 1 — `KRAS p.G12D` Variant → Cellular Consequence
