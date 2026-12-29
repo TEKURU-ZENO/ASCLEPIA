@@ -183,3 +183,10 @@ Executed cleanly from committed revisions `af98b6c` & `fbe5664` (`run_grade=rele
 - **ClinVar Coordinate Discovery**: `isoform_mismatch_genes = 0` — **100% (`821/821`)** of missense SNVs in the `22` UniProt-present genes match exact canonical WT amino acids; the remaining `1,781` are simply `38` genes absent from `uniprot_human_ppi4.json`.
 - **Full Human `RECON1` Sparse LP FBA (`3,741` rxns, `2,766` mets, `1,905` genes)** (`max_resid=5.66e-09`, `16` KOs in `1.6s`) & **5-state OGTT ODE LOO CV** (`healthy=2.89`, `igt=18.77`, `t2d=54.91 mg/dL`).
 - **`v40_flagship_suite.json`** re-stamped **`run_grade=release_clean` (`git_dirty=False`)**.
+
+### `v4.1.1` — Scientific Foundation Remediation (`release_clean`, `git_dirty=False`)
+- **`RECON1` Free-ATP Loop Discovery (`v411_scientific_remediation.json`)**: Replacing BiGG's default `S6T14g` objective with `ATPM` (`atp_c+h2o_c→adp_c+h_c+pi_c`) under closed `EX_*` carbon exchanges revealed an **unconstrained `DM_`/`SK_` / internal free-ATP cycle (`zero_carbon_atp_loop_flux=1000.0`, `loop_free=False`)** — contrasting sharply with loop-free `iAB_RBC_283` (`0.0` zero-C, exact `2.0` ATP/Glc). Explicitly flagged so `RECON1` ATP fluxes are never misrepresented as stoichiometric yields.
+- **Strict Unique, Collision-Free, Zero-Pair-Overlap `BioPlex 3.0` Calibration (`dups=0, cols=0`)**:
+  - `293T` held-out (`n=10,000`): **ECE `0.2661 → 0.0360`** (`deg_gap=0.88`).
+  - `HCT116`-only (`0` pair overlap w/ `293T`): **ECE `0.3042 → 0.0294`** (over `10×` drop!), **`ROC=0.5857`** (`deg_gap=1.07`) — transparently separating disjoint novel-pair generalization from overlapping-pair performance.
+- **OGTT Claims Re-Scoped**: Explicitly separates calibration fit (`4-state` Healthy `4.87`), regime-specific expressiveness (`5-state` `1.09 / 14.85 / 43.01`), within-regime LOO interpolation (`2.89 / 18.77 / 54.91`), and unvalidated clinical subject-level generalization.

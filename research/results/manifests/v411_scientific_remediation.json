@@ -1,0 +1,229 @@
+{
+  "benchmark_id": "v411_scientific_remediation",
+  "provenance": {
+    "git_commit": "c45d03cbcc4025cba65e77664793e019e395f03d",
+    "git_dirty": false,
+    "run_grade": "release_clean",
+    "script_path": "scripts/run_v411_remediation.py",
+    "script_sha256": "76dc651a36d5a3d0cb450ac263003da197d7548f96b35a027a2384cbeab4ba6a",
+    "requirements_lock_sha256": "924605885d365459b2c07b3849f7f6f663af073aa6f13bceaac351980fe1f80d",
+    "captured_at": "2026-12-29T19:10:48.895486+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "in_silico_only": true,
+  "experimentally_validated": false,
+  "clinical_use_permitted": false,
+  "recon1_atpm_remediated": {
+    "model_id": "bigg_RECON1_ATPM_corrected",
+    "original_default_objective_replaced": "S6T14g",
+    "objective": "ATPM_ASCLEPIA_OBJ (atp_c + h2o_c -> adp_c + h_c + pi_c)",
+    "media": "minimal_glucose_1.0_o2_10.0_other_carbon_closed",
+    "zero_carbon_atp_loop_flux": 1000.0,
+    "zero_carbon_loop_free": false,
+    "anaerobic_atp_per_glc": 1000.0,
+    "aerobic_atp_per_glc": 1000.0,
+    "max_mass_balance_residual": 9.31e-10,
+    "knockouts": {
+      "HK1": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "HK2": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "G6PD": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "PKM": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "LDHA": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "PFKM": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "CS": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "IDH1": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "PDHA1": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "GLS": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "SDHA": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "GAPDH": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "PGK1": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "GPI": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "ENO1": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      },
+      "TPI1": {
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "atp_per_glc": 1000.0,
+        "relative_atp": 1.0
+      }
+    },
+    "runtime_seconds": 1.9
+  },
+  "bioplex_strict_disjoint_calibration": {
+    "negative_sampler_diagnostics": {
+      "293t_fit": {
+        "n_pos": 10000,
+        "n_neg": 10000,
+        "n_duplicates": 0,
+        "n_self_loops": 0,
+        "n_pos_collisions": 0,
+        "n_fallbacks": 24,
+        "pos_mean_pair_deg": 95.01,
+        "neg_mean_pair_deg": 94.3,
+        "degree_gap": 0.71
+      },
+      "293t_val": {
+        "n_pos": 10000,
+        "n_neg": 10000,
+        "n_duplicates": 0,
+        "n_self_loops": 0,
+        "n_pos_collisions": 0,
+        "n_fallbacks": 31,
+        "pos_mean_pair_deg": 93.06,
+        "neg_mean_pair_deg": 92.19,
+        "degree_gap": 0.88
+      },
+      "hct116_only_test": {
+        "n_pos": 15000,
+        "n_neg": 15000,
+        "n_duplicates": 0,
+        "n_self_loops": 0,
+        "n_pos_collisions": 0,
+        "n_fallbacks": 52,
+        "pos_mean_pair_deg": 106.03,
+        "neg_mean_pair_deg": 104.96,
+        "degree_gap": 1.07
+      }
+    },
+    "calibrator_params_293t_fit": {
+      "coef": 0.1787,
+      "intercept": 0.2586,
+      "n_samples": 20000.0,
+      "positive_rate": 0.5
+    },
+    "293t_heldout_eval": {
+      "raw": {
+        "roc_auc": 0.6234,
+        "roc_auc_ci95": [
+          0.6234,
+          0.6234
+        ],
+        "pr_auc": 0.6528,
+        "precision_at_5": 0.6,
+        "recall_at_5": 0.0003,
+        "brier_score": 0.3175,
+        "ece": 0.2661
+      },
+      "calibrated": {
+        "roc_auc": 0.6234,
+        "roc_auc_ci95": [
+          0.6234,
+          0.6234
+        ],
+        "pr_auc": 0.6528,
+        "precision_at_5": 0.8,
+        "recall_at_5": 0.0004,
+        "brier_score": 0.2354,
+        "ece": 0.036
+      }
+    },
+    "hct116_only_zero_pair_overlap_eval": {
+      "raw": {
+        "roc_auc": 0.5857,
+        "roc_auc_ci95": [
+          0.5857,
+          0.5857
+        ],
+        "pr_auc": 0.6026,
+        "precision_at_5": 0.8,
+        "recall_at_5": 0.0003,
+        "brier_score": 0.3476,
+        "ece": 0.3042
+      },
+      "calibrated": {
+        "roc_auc": 0.5857,
+        "roc_auc_ci95": [
+          0.5857,
+          0.5857
+        ],
+        "pr_auc": 0.6027,
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.0003,
+        "brier_score": 0.2434,
+        "ece": 0.0294
+      }
+    }
+  },
+  "ogtt_claim_classification": {
+    "healthy_fit_rmse_4_87_mg_dl": "calibration_fit_only (4-state)",
+    "5state_rmse_1_09_14_85_43_01": "regime_specific_expressiveness_fit (NOT out_of_sample)",
+    "5state_loo_cv_2_89_18_77_54_91": "within_regime_timepoint_interpolation",
+    "clinical_subject_level_validation": "not_yet_available"
+  },
+  "runtime_seconds": 12.4
+}
