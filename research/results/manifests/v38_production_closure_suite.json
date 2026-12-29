@@ -1,0 +1,562 @@
+{
+  "benchmark_id": "v38_production_closure_suite",
+  "provenance": {
+    "git_commit": "af98b6cdabd36b1c8230dce1842df9d5b0983cf3",
+    "git_dirty": false,
+    "run_grade": "release_clean",
+    "script_path": "scripts/run_v38_production_suite.py",
+    "script_sha256": "e137da13b89ff9b72518d688acae36dbb0d17a531c8b29efdc0566c09d28ea4e",
+    "requirements_lock_sha256": "924605885d365459b2c07b3849f7f6f663af073aa6f13bceaac351980fe1f80d",
+    "captured_at": "2026-12-29T15:11:29.901935+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "in_silico_only": true,
+  "experimentally_validated": false,
+  "track2_full_clinvar_missense_llr": {
+    "n_verified_missense": 817,
+    "n_genes": 22,
+    "runtime_251aa_seconds": 34.7,
+    "zero_shot_llr_raw": {
+      "roc_auc": 0.9095,
+      "roc_auc_ci95": [
+        0.8882,
+        0.9285
+      ],
+      "pr_auc": 0.9682,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0082,
+      "brier_score": 0.1386,
+      "ece": 0.1344
+    },
+    "platt_calibrated_llr_5fold_gene_disjoint": {
+      "roc_auc": 0.9077,
+      "roc_auc_ci95": [
+        0.8866,
+        0.9271
+      ],
+      "pr_auc": 0.9674,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0082,
+      "brier_score": 0.1033,
+      "ece": 0.038
+    },
+    "grantham_only_5fold_gene_disjoint": {
+      "roc_auc": 0.6857,
+      "roc_auc_ci95": [
+        0.6451,
+        0.7292
+      ],
+      "pr_auc": 0.8562,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0082,
+      "brier_score": 0.1739,
+      "ece": 0.0326
+    },
+    "biophysical_deltas_5fold_gene_disjoint": {
+      "roc_auc": 0.7123,
+      "roc_auc_ci95": [
+        0.6712,
+        0.7571
+      ],
+      "pr_auc": 0.8602,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0082,
+      "brier_score": 0.1685,
+      "ece": 0.055
+    },
+    "combined_phys_plus_llr_5fold_gene_disjoint": {
+      "roc_auc": 0.9051,
+      "roc_auc_ci95": [
+        0.8808,
+        0.9253
+      ],
+      "pr_auc": 0.9664,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0082,
+      "brier_score": 0.1042,
+      "ece": 0.0403
+    },
+    "window_ablation_400_subset": {
+      "n": 400,
+      "win_251_roc_auc": 0.9172,
+      "win_512_roc_auc": 0.9237,
+      "delta_512_minus_251": 0.0065
+    },
+    "tier_zero_shot_llr": {
+      "1_star": {
+        "n": 189,
+        "roc_auc": 0.9143,
+        "roc_auc_ci95": [
+          0.8445,
+          0.9581
+        ],
+        "pr_auc": 0.9754,
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.0331,
+        "brier_score": 0.1077,
+        "ece": 0.1119
+      },
+      "2_star": {
+        "n": 628,
+        "roc_auc": 0.9072,
+        "roc_auc_ci95": [
+          0.883,
+          0.9295
+        ],
+        "pr_auc": 0.9666,
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.0109,
+        "brier_score": 0.1479,
+        "ece": 0.1429
+      }
+    }
+  },
+  "track4ab_ppi4_and_bioplex_cold_start": {
+    "ppi4_clean_commit": {
+      "n_proteins": 19243,
+      "n_functional_edges": 197480,
+      "n_physical_edges_escore04": 76169,
+      "node_disjoint": {
+        "roc_auc_mean": 0.9215,
+        "roc_auc_std": 0.0012,
+        "pr_auc_mean": 0.9298,
+        "calibrated_ece_mean": 0.0335
+      },
+      "cluster_disjoint": {
+        "roc_auc_mean": 0.9152,
+        "roc_auc_std": 0.0046,
+        "pr_auc_mean": 0.9238,
+        "calibrated_ece_mean": 0.0396
+      },
+      "physical_escore04": {
+        "roc_auc_mean": 0.9342,
+        "roc_auc_std": 0.0021,
+        "pr_auc_mean": 0.9448,
+        "calibrated_ece_mean": 0.0435
+      },
+      "checkpoint_path": "training/checkpoints/ppi_inductive_head_esm2_650m_ppi4.pt",
+      "checkpoint_sha256": "f79af4a8e9a417093f0119e15c66ae48fa4f6f0c3aab2b1ce736c7b42dbe5da3",
+      "temperature": 1.0738
+    },
+    "bioplex_strict_pairwise_and_cold_start": {
+      "bioplex_293t": {
+        "all_mapped": {
+          "n_pos": 104525,
+          "degree_diagnostics": {
+            "pos_mean_pair_deg": 93.22,
+            "neg_mean_pair_deg": 75.55,
+            "pos_median_pair_deg": 72.0,
+            "neg_median_pair_deg": 65.0
+          },
+          "inductive_head": {
+            "roc_auc": 0.6235,
+            "roc_auc_ci95": [
+              0.6214,
+              0.6263
+            ],
+            "pr_auc": 0.6566,
+            "precision_at_5": 1.0,
+            "recall_at_5": 0.0,
+            "brier_score": 0.319,
+            "ece": 0.2688
+          },
+          "cosine_roc_auc": 0.5251
+        },
+        "novel_non_string": {
+          "n_pos": 89642,
+          "degree_diagnostics": {
+            "pos_mean_pair_deg": 96.37,
+            "neg_mean_pair_deg": 77.44,
+            "pos_median_pair_deg": 76.0,
+            "neg_median_pair_deg": 67.0
+          },
+          "inductive_head": {
+            "roc_auc": 0.5713,
+            "roc_auc_ci95": [
+              0.5688,
+              0.5743
+            ],
+            "pr_auc": 0.5789,
+            "precision_at_5": 0.2,
+            "recall_at_5": 0.0,
+            "brier_score": 0.3564,
+            "ece": 0.3112
+          },
+          "cosine_roc_auc": 0.5148
+        },
+        "cold_start_ge1_unseen": {
+          "n_pos": 38792,
+          "degree_diagnostics": {
+            "pos_mean_pair_deg": 96.67,
+            "neg_mean_pair_deg": 79.29,
+            "pos_median_pair_deg": 74.0,
+            "neg_median_pair_deg": 68.0
+          },
+          "inductive_head": {
+            "roc_auc": 0.6167,
+            "roc_auc_ci95": [
+              0.612,
+              0.6209
+            ],
+            "pr_auc": 0.6487,
+            "precision_at_5": 0.6,
+            "recall_at_5": 0.0001,
+            "brier_score": 0.323,
+            "ece": 0.2725
+          },
+          "cosine_roc_auc": 0.5298
+        },
+        "cold_start_both_unseen": {
+          "n_pos": 4490,
+          "degree_diagnostics": {
+            "pos_mean_pair_deg": 100.81,
+            "neg_mean_pair_deg": 86.23,
+            "pos_median_pair_deg": 76.0,
+            "neg_median_pair_deg": 72.0
+          },
+          "inductive_head": {
+            "roc_auc": 0.6238,
+            "roc_auc_ci95": [
+              0.613,
+              0.6345
+            ],
+            "pr_auc": 0.6516,
+            "precision_at_5": 1.0,
+            "recall_at_5": 0.0011,
+            "brier_score": 0.3222,
+            "ece": 0.2726
+          },
+          "cosine_roc_auc": 0.5208
+        }
+      },
+      "bioplex_hct116": {
+        "all_mapped": {
+          "n_pos": 64613,
+          "degree_diagnostics": {
+            "pos_mean_pair_deg": 97.84,
+            "neg_mean_pair_deg": 73.51,
+            "pos_median_pair_deg": 75.0,
+            "neg_median_pair_deg": 62.0
+          },
+          "inductive_head": {
+            "roc_auc": 0.64,
+            "roc_auc_ci95": [
+              0.6373,
+              0.6431
+            ],
+            "pr_auc": 0.672,
+            "precision_at_5": 1.0,
+            "recall_at_5": 0.0001,
+            "brier_score": 0.308,
+            "ece": 0.2577
+          },
+          "cosine_roc_auc": 0.5266
+        },
+        "novel_non_string": {
+          "n_pos": 53254,
+          "degree_diagnostics": {
+            "pos_mean_pair_deg": 103.79,
+            "neg_mean_pair_deg": 77.86,
+            "pos_median_pair_deg": 81.0,
+            "neg_median_pair_deg": 66.0
+          },
+          "inductive_head": {
+            "roc_auc": 0.5776,
+            "roc_auc_ci95": [
+              0.5744,
+              0.5804
+            ],
+            "pr_auc": 0.5796,
+            "precision_at_5": 0.2,
+            "recall_at_5": 0.0,
+            "brier_score": 0.3532,
+            "ece": 0.3088
+          },
+          "cosine_roc_auc": 0.5122
+        },
+        "cold_start_ge1_unseen": {
+          "n_pos": 22702,
+          "degree_diagnostics": {
+            "pos_mean_pair_deg": 97.99,
+            "neg_mean_pair_deg": 77.74,
+            "pos_median_pair_deg": 75.0,
+            "neg_median_pair_deg": 66.0
+          },
+          "inductive_head": {
+            "roc_auc": 0.6468,
+            "roc_auc_ci95": [
+              0.6422,
+              0.6516
+            ],
+            "pr_auc": 0.6754,
+            "precision_at_5": 1.0,
+            "recall_at_5": 0.0002,
+            "brier_score": 0.3047,
+            "ece": 0.2517
+          },
+          "cosine_roc_auc": 0.5247
+        },
+        "cold_start_both_unseen": {
+          "n_pos": 2396,
+          "degree_diagnostics": {
+            "pos_mean_pair_deg": 99.11,
+            "neg_mean_pair_deg": 78.69,
+            "pos_median_pair_deg": 76.0,
+            "neg_median_pair_deg": 66.0
+          },
+          "inductive_head": {
+            "roc_auc": 0.6435,
+            "roc_auc_ci95": [
+              0.6268,
+              0.6589
+            ],
+            "pr_auc": 0.6678,
+            "precision_at_5": 1.0,
+            "recall_at_5": 0.0021,
+            "brier_score": 0.304,
+            "ece": 0.2487
+          },
+          "cosine_roc_auc": 0.5265
+        }
+      }
+    }
+  },
+  "track4c_crystal_pdb_audit": {
+    "KRAS_4OBE.pdb": {
+      "n_residues": 339,
+      "n_chains": 2,
+      "chain_ids": [
+        "A",
+        "B"
+      ],
+      "resolution_angstrom": 1.24,
+      "missing_residue_gaps": 0,
+      "high_bfactor_fraction": 0.0059,
+      "quality_flags": [],
+      "quality_pass": true,
+      "source_provenance": "RCSB_PDB:4OBE",
+      "radius_of_gyration": 20.775,
+      "n_contacts": 1313,
+      "contact_density": 3.873,
+      "mean_bfactor": 13.864,
+      "candidate_buried_or_pocket_residues": [
+        {
+          "chain": "B",
+          "resseq": 150,
+          "resname": "GLN",
+          "contact_count": 16
+        },
+        {
+          "chain": "B",
+          "resseq": 81,
+          "resname": "VAL",
+          "contact_count": 16
+        },
+        {
+          "chain": "A",
+          "resseq": 82,
+          "resname": "PHE",
+          "contact_count": 16
+        },
+        {
+          "chain": "A",
+          "resseq": 81,
+          "resname": "VAL",
+          "contact_count": 16
+        },
+        {
+          "chain": "B",
+          "resseq": 82,
+          "resname": "PHE",
+          "contact_count": 15
+        }
+      ]
+    },
+    "TP53_1TUP.pdb": {
+      "n_residues": 585,
+      "n_chains": 3,
+      "chain_ids": [
+        "A",
+        "B",
+        "C"
+      ],
+      "resolution_angstrom": 2.2,
+      "missing_residue_gaps": 0,
+      "high_bfactor_fraction": 0.0821,
+      "quality_flags": [],
+      "quality_pass": true,
+      "source_provenance": "RCSB_PDB:1TUP",
+      "radius_of_gyration": 30.224,
+      "n_contacts": 2325,
+      "contact_density": 3.974,
+      "mean_bfactor": 33.764,
+      "candidate_buried_or_pocket_residues": [
+        {
+          "chain": "C",
+          "resseq": 278,
+          "resname": "PRO",
+          "contact_count": 19
+        },
+        {
+          "chain": "B",
+          "resseq": 135,
+          "resname": "CYS",
+          "contact_count": 18
+        },
+        {
+          "chain": "B",
+          "resseq": 278,
+          "resname": "PRO",
+          "contact_count": 18
+        },
+        {
+          "chain": "C",
+          "resseq": 134,
+          "resname": "PHE",
+          "contact_count": 17
+        },
+        {
+          "chain": "A",
+          "resseq": 278,
+          "resname": "PRO",
+          "contact_count": 17
+        }
+      ]
+    },
+    "BRAF_4MNF.pdb": {
+      "n_residues": 514,
+      "n_chains": 2,
+      "chain_ids": [
+        "A",
+        "B"
+      ],
+      "resolution_angstrom": 2.8,
+      "missing_residue_gaps": 2,
+      "high_bfactor_fraction": 0.1965,
+      "quality_flags": [
+        "chain_gaps_detected_2"
+      ],
+      "quality_pass": true,
+      "source_provenance": "RCSB_PDB:4MNF",
+      "radius_of_gyration": 25.09,
+      "n_contacts": 1924,
+      "contact_density": 3.743,
+      "mean_bfactor": 48.601,
+      "candidate_buried_or_pocket_residues": [
+        {
+          "chain": "A",
+          "resseq": 647,
+          "resname": "TYR",
+          "contact_count": 16
+        },
+        {
+          "chain": "B",
+          "resseq": 647,
+          "resname": "TYR",
+          "contact_count": 15
+        },
+        {
+          "chain": "B",
+          "resseq": 640,
+          "resname": "TYR",
+          "contact_count": 15
+        },
+        {
+          "chain": "B",
+          "resseq": 641,
+          "resname": "ALA",
+          "contact_count": 15
+        },
+        {
+          "chain": "B",
+          "resseq": 591,
+          "resname": "LYS",
+          "contact_count": 15
+        }
+      ]
+    },
+    "EGFR_1M17.pdb": {
+      "n_residues": 312,
+      "n_chains": 1,
+      "chain_ids": [
+        "A"
+      ],
+      "resolution_angstrom": 2.6,
+      "missing_residue_gaps": 1,
+      "high_bfactor_fraction": 0.3846,
+      "quality_flags": [
+        "high_flexibility_bfactor_gt_60",
+        "chain_gaps_detected_1"
+      ],
+      "quality_pass": true,
+      "source_provenance": "RCSB_PDB:1M17",
+      "radius_of_gyration": 22.175,
+      "n_contacts": 1113,
+      "contact_density": 3.567,
+      "mean_bfactor": 60.61,
+      "candidate_buried_or_pocket_residues": [
+        {
+          "chain": "A",
+          "resseq": 867,
+          "resname": "TYR",
+          "contact_count": 15
+        },
+        {
+          "chain": "A",
+          "resseq": 872,
+          "resname": "ASP",
+          "contact_count": 15
+        },
+        {
+          "chain": "A",
+          "resseq": 828,
+          "resname": "LYS",
+          "contact_count": 15
+        },
+        {
+          "chain": "A",
+          "resseq": 827,
+          "resname": "VAL",
+          "contact_count": 15
+        },
+        {
+          "chain": "A",
+          "resseq": 819,
+          "resname": "VAL",
+          "contact_count": 15
+        }
+      ]
+    }
+  },
+  "track5a_ecoli_keio_essentiality": {
+    "reference": "Classic glucose M9 central-carbon subset (Orth et al. MSB 2011 / Baba et al. Keio MSB 2006)",
+    "n_genes_evaluated": 50,
+    "n_essential_true": 11,
+    "wt_growth_hr_inv": 0.8739,
+    "accuracy": 0.92,
+    "mcc": 0.7597,
+    "roc_auc_growth_drop": 0.9347
+  },
+  "track5c_ogtt_3vs4_state_comparison": {
+    "reference_citation": "ADA 75g OGTT threshold-anchored textbook curves (Healthy, IGT, T2D; NOT individual clinical patients)",
+    "bergman_3state": {
+      "healthy_fit_rmse": 20.15,
+      "igt_val_rmse": 54.52,
+      "t2d_val_rmse": 111.26
+    },
+    "gut_abs_4state": {
+      "healthy_fit_rmse": 4.87,
+      "igt_val_rmse": 48.21,
+      "t2d_val_rmse": 108.07
+    },
+    "single_exp_baseline": {
+      "healthy_fit_rmse": 23.17,
+      "igt_val_rmse": 49.48,
+      "t2d_val_rmse": 104.63
+    },
+    "clinical_use_permitted": false,
+    "extension_experimental": true
+  },
+  "runtime_seconds": 330.2
+}
