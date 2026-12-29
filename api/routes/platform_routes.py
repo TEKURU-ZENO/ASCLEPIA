@@ -329,3 +329,47 @@ def export_experiment_report(experiment_id: str, fmt: str = "md", authorization:
     if f == "json":
         return {"format": "json", "content": exp}
     return {"format": "md", "content": export_experiment_markdown(exp)}
+
+
+@router.get("/protein/structure/{gene}")
+def get_protein_structure_ca(gene: str) -> dict[str, Any]:
+    """Return real C-alpha 3D coordinates from cached RCSB crystal PDBs for the interactive 3D viewer."""
+    from pathlib import Path
+
+    g = gene.strip().upper()
+    pdb_dir = Path(__file__).resolve().parents[2] / "data" / "raw" / "real_world" / "pdb"
+    pdb_map = {
+        "KRAS": "KRAS_4OBE.pdb",
+        "TP53": "TP53_1TUP.pdb",
+        "BRAF": "BRAF_4MNF.pdb",
+        "EGFR": "EGFR_1M17.pdb",
+    }
+    fname = pdb_map.get(g)
+    if not fname or not (pdb_dir / fname).exists():
+        raise HTTPException(status_code=404, detail={"error": f"No cached crystal PDB for '{g}'. Available: {sorted(pdb_map)}"})
+
+    atoms: list[dict[str, Any]] = []
+    for line in (pdb_dir / fname).read_text(encoding="utf-8", errors="ignore").splitlines():
+        if line.startswith("ATOM") and line[12:16].strip() == "CA":
+            try:
+                atoms.append(
+                    {
+                        "chain": line[21].strip() or "A",
+                        "resseq": int(line[22:26].strip()),
+                        "resname": line[17:20].strip(),
+                        "x": round(float(line[30:38]), 3),
+                        "y": round(float(line[38:46]), 3),
+                        "z": round(float(line[46:54]), 3),
+                        "bfactor": round(float(line[60:66]), 2),
+                    }
+                )
+            except ValueError:
+                continue
+    return {
+        "gene": g,
+        "pdb_id": fname.split("_")[1].replace(".pdb", ""),
+        "source": f"RCSB_PDB:{fname}",
+        "n_residues": len(atoms),
+        "ca_atoms": atoms,
+        "in_silico_only": True,
+    }

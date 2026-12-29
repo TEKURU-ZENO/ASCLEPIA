@@ -423,12 +423,26 @@ class AsclepiaOrchestrator:
 
     def __init__(self) -> None:
         from agents.critic import ScientificCriticAgent
+        from agents.literature import LiteratureIntelligenceClient
 
         self._app = build_asclepia_agent_graph()
         self._critic = ScientificCriticAgent()
+        self._literature = LiteratureIntelligenceClient()
 
-    def run_query(self, query: str, *, seed: int = 42) -> dict[str, Any]:
+    def run_query(self, query: str, *, seed: int = 42, allow_literature_network: bool = False) -> dict[str, Any]:
+        from agents.experiment_designer import design_computational_experiment
+
         state = self._app.invoke({"query": query, "seed": seed, "execution_log": []})
         report = dict(state["final_report"])
+        intent = str(report.get("intent", "variant_effect"))
+        task_map = {"ppi_prediction": "ppi", "multiomics_integration": "multiomics"}
+        report["experiment_design"] = design_computational_experiment(
+            objective=query,
+            task_type=task_map.get(intent, "variant_effect"),
+            seed=seed,
+        )
+        report["literature"] = self._literature.search(
+            query, source="openalex", limit=3, allow_network=allow_literature_network
+        )
         report["critic_audit"] = self._critic.critique(report).model_dump()
         return report

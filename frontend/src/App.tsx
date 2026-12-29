@@ -4,10 +4,14 @@ import { CrossScaleDAG } from "./components/CrossScaleDAG";
 import { ResearchWorkspace } from "./components/ResearchWorkspace";
 import { DesignStudio } from "./components/DesignStudio";
 import { ReproducibilityDashboard } from "./components/ReproducibilityDashboard";
+import { AuthModal } from "./components/AuthModal";
+import { ProteinStructureViewer } from "./components/ProteinStructureViewer";
+import { IntelligencePanel } from "./components/IntelligencePanel";
 
 type TabId =
   | "overview"
   | "workspace"
+  | "intelligence"
   | "genome"
   | "protein"
   | "cellular"
@@ -22,6 +26,7 @@ type TabId =
 const TABS: { id: TabId; label: string }[] = [
   { id: "overview", label: "System Overview" },
   { id: "workspace", label: "Research Workspace" },
+  { id: "intelligence", label: "Scientific Intelligence" },
   { id: "genome", label: "01 Genome Explorer" },
   { id: "protein", label: "02 Protein & PPI Graph" },
   { id: "cellular", label: "03 Cellular Simulator" },
@@ -136,8 +141,9 @@ export default function App() {
       </aside>
 
       <main className="main">
-        <div className="banner">
-          IN-SILICO RESEARCH CONSOLE — Computational predictions and hypotheses only; not experimentally validated or clinical diagnoses.
+        <div className="banner" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <span>IN-SILICO RESEARCH CONSOLE — Computational predictions and hypotheses only; not experimentally validated or clinical diagnoses.</span>
+          <AuthModal />
         </div>
 
         {error && (
@@ -166,6 +172,8 @@ export default function App() {
         )}
 
         {tab === "workspace" && <ResearchWorkspace />}
+
+        {tab === "intelligence" && <IntelligencePanel />}
 
         {tab === "genome" && (
           <div className="card">
@@ -201,8 +209,8 @@ export default function App() {
             </div>
             <div className="card" style={{ marginBottom: 12, background: "#0f172a", fontSize: "0.82rem" }}>
               <strong>Verified Cross-Scale &amp; Cross-Assay Summary (in-silico):</strong>{" "}
-              PPI-4 (`19,243` proteins, STRING v12): <code>0.9223</code> node-disjoint · <code>0.9168</code> cluster-disjoint · <code>0.9371</code> physical · Cal. ECE <code>0.0376</code>.{" "}
-              BioPlex 3.0 zero-shot (`HCT116` novel): STRING-only <code>0.5936</code> vs 293T AP-MS <code>0.6952</code> (assay-shift confirmed).
+              PPI-4 (19,243 proteins, STRING v12, release_clean): <code>0.9215</code> node-disjoint · <code>0.9152</code> cluster-disjoint · <code>0.9342</code> physical · Cal. ECE <code>0.0335</code>.{" "}
+              BioPlex 3.0 zero-pair-overlap (<code>HCT116</code>-only, dups=0): ROC <code>0.5857</code>, 293T-calibrated ECE <code>0.3042 → 0.0294</code>.
             </div>
             {result?.results?.graph_summary && (
               <NetworkGraph
@@ -211,6 +219,7 @@ export default function App() {
                 edges={result.results.graph_summary.edges}
               />
             )}
+            <ProteinStructureViewer defaultGene="KRAS" highlightRes={12} />
             {result && <pre className="json">{JSON.stringify(result, null, 2)}</pre>}
           </div>
         )}

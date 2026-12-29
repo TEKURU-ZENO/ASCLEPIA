@@ -213,3 +213,10 @@ Executed cleanly from committed revisions `af98b6c` & `fbe5664` (`run_grade=rele
 ### `v4.5.0` — Hybrid Compute Scheduler & Reproducible Report Exporter
 - **Hybrid Compute Scheduler (`core/execution/scheduler.py` + `GET /api/v1/compute/status`)**: Auto-detects CPU / CUDA VRAM / optional `ASCLEPIA_CLOUD_GPU_URL` and routes tasks cleanly between `local_cpu`, `local_gpu`, and `cloud_gpu`.
 - **Report Exporter (`core/reports/exporter.py` + `GET /api/v1/experiments/{id}/report?fmt=html|md|json`)**: Generates self-contained dark scientific HTML, Markdown, and JSON experiment reports embedding SHA-256 provenance, `ScientificCriticAgent` audit badge, and `in_silico_only` safety footer.
+
+### `v5.0.0` — Complete Multi-Scale Biological Research Application
+- **3D Crystal PDB Viewer (`ProteinStructureViewer.tsx` + `GET /api/v1/protein/structure/{gene}`)**: Offline-safe interactive HTML5 Canvas rotatable/zoomable 3D Cα backbone viewer serving real cached RCSB structures (`KRAS_4OBE`, `TP53_1TUP`, `BRAF_4MNF`, `EGFR_1M17`), B-factor coloring, and residue highlighting.
+- **Auth UI (`AuthModal.tsx` + Bearer token in `api.ts`)**: Sign-up / Login / Sign-out modal preserving anonymous `local_researcher` dev mode.
+- **Scientific Intelligence Hub (`IntelligencePanel.tsx`)**: Dedicated UI combining **Literature Reader**, **Experiment Designer**, and **Scientific Memory & Contradiction Viewer**.
+- **Chained Orchestrator & Assay-Aware PPI Runtime**: `AsclepiaOrchestrator.run_query()` now automatically returns `experiment_design`, offline-safe `literature`, and `critic_audit`; `CalibratedPPIPredictor.predict_pair(..., assay=...)` supports optional assay-aware calibration.
+- **Multi-Service Production Blueprint (`docker-compose.prod.yml`)**: `postgres:16-alpine` + `redis:7-alpine` + `asclepia-api`.

@@ -146,7 +146,7 @@ class CalibratedPPIPredictor:
         self._resolved_ckpt = load_target
         return True
 
-    def predict_pair(self, protein_a: str, protein_b: str) -> dict[str, Any]:
+    def predict_pair(self, protein_a: str, protein_b: str, *, assay: str | None = None) -> dict[str, Any]:
         pa, pb = protein_a.strip().upper(), protein_b.strip().upper()
         if not self._ensure_embeddings():
             return {
@@ -202,4 +202,9 @@ class CalibratedPPIPredictor:
             out["checkpoint_path"] = self._resolved_ckpt.name if self._resolved_ckpt else None
             out["checkpoint_sha256"] = self._resolved_sha
             out["strict_loaded"] = True
+            if assay:
+                from engines.protein_engine.assay_aware import AssayAwarePPICalibrator
+
+                cal = getattr(self, "_assay_calibrator", None) or AssayAwarePPICalibrator()
+                out["assay_calibration"] = cal.predict_probability(assay, logit)
         return out

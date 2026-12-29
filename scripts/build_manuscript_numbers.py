@@ -56,7 +56,7 @@ def build_manuscript() -> str:
     lines = [
         "# ASCLEPIA: A Leakage-Controlled, Evidence-Aware Multi-Scale Biological Intelligence Platform",
         "",
-        "> **Auto-Generated Manuscript Draft (`v4.5.0` Unified Platform Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.",
+        "> **Auto-Generated Manuscript Draft (`v5.0.0` Complete Research Application Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.",
         f"> **Canonical Clean-Run Provenance:** `v38_production_closure_suite.json` (`git_commit={v38['provenance']['git_commit']}`, `git_dirty={v38['provenance']['git_dirty']}`, `run_grade={v38['provenance']['run_grade']}`) · `esm2_650m_lora_v38.json` (`git_commit={lora38['provenance']['git_commit']}`, `git_dirty={lora38['provenance']['git_dirty']}`) · `v37_validation_closure_suite.json` (`git_commit={v37_prov['git_commit']}`, `git_dirty={v37_prov['git_dirty']}`).",
         "> **Safety Notice:** Strictly **`in_silico_only=True`**, **`experimentally_validated=False`**, **`clinical_use_permitted=False`**. No wet-lab or clinical efficacy claims are made.",
         "",

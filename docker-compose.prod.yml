@@ -1,0 +1,47 @@
+# ASCLEPIA v5.0.0 — Full production multi-service deployment blueprint (Postgres + Redis + API + Worker)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: asclepia
+      POSTGRES_USER: asclepia
+      POSTGRES_PASSWORD: ${ASCLEPIA_DB_PASSWORD:-change_me_in_prod}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U asclepia"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  asclepia-api:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ASCLEPIA_KG_MODE: reference
+      ASCLEPIA_DATABASE_URL: postgresql://asclepia:${ASCLEPIA_DB_PASSWORD:-change_me_in_prod}@postgres:5432/asclepia
+      ASCLEPIA_REDIS_URL: redis://redis:6379/0
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - ./data:/app/data:ro
+      - ./training/checkpoints:/app/training/checkpoints:ro
+
+volumes:
+  pgdata:
+  redisdata:
