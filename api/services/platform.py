@@ -26,6 +26,7 @@ from engines.multiomics_engine import MultiOmicsEngine
 from engines.protein_engine import ProteinIntelligenceEngine
 from engines.tissue_engine import SpatialTissueEngine
 from api.services.job_store import SQLiteJobStore
+from core.memory.hypothesis_store import SQLiteHypothesisStore
 from knowledge_graph import build_reference_knowledge_graph
 from knowledge_graph.builders import build_multi_assay_kg_v2
 
@@ -73,6 +74,7 @@ class AsclepiaService:
         self._cache: dict[str, dict[str, Any]] = {}
         self.job_store = SQLiteJobStore(self.config.resolve_path(self.config.paths.experiments_dir) / "jobs.sqlite")
         self.job_store.recover_orphaned_jobs()
+        self.hypothesis_store = SQLiteHypothesisStore(self.config.resolve_path(self.config.paths.experiments_dir) / "hypotheses.sqlite")
         self._jobs: dict[str, dict[str, Any]] = {}
         self._cancel_events: dict[str, threading.Event] = {}
         self._job_callables: dict[str, tuple[str, Any, tuple, dict]] = {}

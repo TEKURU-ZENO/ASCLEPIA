@@ -95,7 +95,12 @@ def run_flagship_3_ogtt() -> dict:
 
 
 def main() -> None:
-    prov = capture_git_provenance(ROOT, script_path=__file__, require_clean=False)
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--allow-dirty", action="store_true")
+    args = parser.parse_args()
+    prov = capture_git_provenance(ROOT, script_path=__file__, require_clean=not args.allow_dirty)
     t0 = time.perf_counter()
     critic = ScientificCriticAgent()
 

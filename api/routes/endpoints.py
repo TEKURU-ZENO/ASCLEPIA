@@ -204,3 +204,80 @@ def kg_contradictions() -> dict[str, Any]:
 @router.get("/v1/health")
 def v1_health() -> dict[str, Any]:
     return health()
+
+
+@router.post("/simulation/flagship/tme")
+def simulation_flagship_tme(body: EngineRequest) -> dict[str, Any]:
+    from pipelines.flagship_tme import run_flagship_tme
+
+    return run_flagship_tme(
+        cohort=str(body.payload.get("cohort", "tcga_brca")),
+        test_frac=float(body.payload.get("test_frac", 0.25)),
+        seed=body.seed,
+    )
+
+
+@router.post("/simulation/ogtt/v5")
+def simulation_ogtt_v5(body: EngineRequest) -> dict[str, Any]:
+    from engines.organism_engine.physiology import simulate_ogtt_five_state_hepatic
+
+    p = body.payload
+    return simulate_ogtt_five_state_hepatic(
+        oral_glucose_dose_mg_dl=float(p.get("oral_glucose_dose_mg_dl", 120.0)),
+        fasting_glucose_mg_dl=float(p.get("fasting_glucose_mg_dl", 90.0)),
+        beta_cell_function=float(p.get("beta_cell_function", 1.0)),
+        hepatic_egp_excess=float(p.get("hepatic_egp_excess", 0.0)),
+    )
+
+
+@router.post("/cellular/pathway")
+def cellular_pathway(body: EngineRequest) -> dict[str, Any]:
+    from engines.cellular_engine.pathways_v4 import (
+        simulate_cell_cycle_g1s,
+        simulate_p53_dna_damage,
+        simulate_pi3k_akt_pathway,
+    )
+
+    name = str(body.payload.get("pathway", "pi3k_akt")).lower()
+    if name in {"pi3k_akt", "pi3k"}:
+        return simulate_pi3k_akt_pathway(
+            rtk_signal=float(body.payload.get("rtk_signal", 0.6)),
+            pten_activity=float(body.payload.get("pten_activity", 0.8)),
+        )
+    if name in {"p53", "p53_mdm2_p21"}:
+        return simulate_p53_dna_damage(dna_damage=float(body.payload.get("dna_damage", 0.7)))
+    if name in {"g1s", "cell_cycle"}:
+        return simulate_cell_cycle_g1s(
+            mitogenic_drive=float(body.payload.get("mitogenic_drive", 0.65)),
+            p21_arrest=float(body.payload.get("p21_arrest", 0.15)),
+        )
+    raise HTTPException(status_code=400, detail={"error": f"Unknown pathway '{name}'. Choose pi3k_akt, p53, or g1s."})
+
+
+@router.post("/design/multi-objective")
+def design_multi_objective(body: EngineRequest) -> dict[str, Any]:
+    from engines.design_engine.evaluators_v4 import evaluate_design_multi_objective
+
+    return evaluate_design_multi_objective(
+        list(body.payload.get("candidates", [])),
+        wt_sequence=str(body.payload.get("wt_sequence", "")),
+    )
+
+
+@router.post("/critic/audit")
+def critic_audit(payload: dict[str, Any]) -> dict[str, Any]:
+    from agents.critic import ScientificCriticAgent
+
+    return ScientificCriticAgent().critique(payload).model_dump()
+
+
+@router.get("/hypotheses")
+def list_hypotheses(limit: int = 50) -> dict[str, Any]:
+    return {"hypotheses": get_service().hypothesis_store.list_recent(limit=limit)}
+
+
+@router.post("/hypotheses")
+def save_hypothesis(record: dict[str, Any]) -> dict[str, Any]:
+    if "hypothesis_id" not in record or "statement" not in record:
+        raise HTTPException(status_code=422, detail={"error": "hypothesis_id and statement are required."})
+    return get_service().hypothesis_store.save(record)

@@ -422,8 +422,13 @@ class AsclepiaOrchestrator:
     """High-level wrapper around the compiled LangGraph agent workflow."""
 
     def __init__(self) -> None:
+        from agents.critic import ScientificCriticAgent
+
         self._app = build_asclepia_agent_graph()
+        self._critic = ScientificCriticAgent()
 
     def run_query(self, query: str, *, seed: int = 42) -> dict[str, Any]:
         state = self._app.invoke({"query": query, "seed": seed, "execution_log": []})
-        return state["final_report"]
+        report = dict(state["final_report"])
+        report["critic_audit"] = self._critic.critique(report).model_dump()
+        return report
