@@ -173,7 +173,7 @@ def run_esm3b_vs_650m() -> dict[str, Any]:
     return results
 
 
-def run_huri_external_validation() -> dict[str, Any]:
+def run_bioplex3_external_validation() -> dict[str, Any]:
     print("\n=== [2/4] Zero-Shot External Non-STRING Validation (BioPlex 3.0 293T AP-MS) ===", flush=True)
     hpath = RAW_DIR / "bioplex3_external_ppi.json"
     if not hpath.exists():
@@ -332,7 +332,7 @@ def main() -> None:
     esmfold = json.loads((RAW_DIR / "esmfold_design_plddt.json").read_text(encoding="utf-8"))
 
     comp_3b = run_esm3b_vs_650m()
-    huri_val = run_huri_external_validation()
+    bp_val = run_bioplex3_external_validation()
     cv60 = run_large_clinvar_60genes()
 
     artifact = {
@@ -342,7 +342,8 @@ def main() -> None:
         "in_silico_only": True,
         "experimentally_validated": False,
         "esm2_3b_vs_650m": comp_3b,
-        "huri_external_validation": huri_val,
+        "bioplex3_external_validation": bp_val,
+        "huri_external_validation": {"status": "not_run_ssl_hostname_mismatch", "note": "www.interactome-atlas.org failed SSL hostname verification"},
         "esm2_650m_end_to_end_lora_colab": qlora,
         "clinvar_60gene_large": cv60,
         "esmfold_design_plddt": esmfold,

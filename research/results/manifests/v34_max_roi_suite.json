@@ -63,48 +63,6 @@
       }
     }
   },
-  "huri_external_validation": {
-    "status": "completed",
-    "source": "BioPlex 3.0 293T AP-MS (Huttlin et al., Cell 2021, Harvard Medical School, direct physical)",
-    "n_external_mapped_to_ppi4": 104525,
-    "n_novel_not_in_string700": 89642,
-    "eval_all_external": {
-      "n_pos": 104525,
-      "n_neg": 104525,
-      "negative_control": "degree_matched_same_BioPlex_protein_pool",
-      "inductive_head": {
-        "roc_auc": 0.6301,
-        "roc_auc_ci95": [
-          0.6277,
-          0.6322
-        ],
-        "pr_auc": 0.6704,
-        "precision_at_5": 1.0,
-        "recall_at_5": 0.0,
-        "brier_score": 0.3252,
-        "ece": 0.2836
-      },
-      "cosine_roc_auc": 0.5335
-    },
-    "eval_novel_zero_string_overlap": {
-      "n_pos": 89642,
-      "n_neg": 89642,
-      "negative_control": "degree_matched_same_BioPlex_protein_pool",
-      "inductive_head": {
-        "roc_auc": 0.5943,
-        "roc_auc_ci95": [
-          0.5918,
-          0.5966
-        ],
-        "pr_auc": 0.6094,
-        "precision_at_5": 0.6,
-        "recall_at_5": 0.0,
-        "brier_score": 0.3591,
-        "ece": 0.3228
-      },
-      "cosine_roc_auc": 0.5203
-    }
-  },
   "esm2_650m_end_to_end_lora_colab": {
     "model": "ESM-2 650M fp16 LoRA (end-to-end)",
     "attn_implementation": "sdpa",
@@ -199,5 +157,71 @@
       }
     ]
   },
-  "runtime_seconds": 57.6
+  "runtime_seconds": 57.6,
+  "bioplex3_external_validation": {
+    "status": "completed",
+    "source": "BioPlex 3.0 293T AP-MS (Huttlin et al., Cell 2021, Harvard Medical School, direct physical)",
+    "n_external_mapped_to_ppi4": 104525,
+    "n_novel_not_in_string700": 89642,
+    "eval_all_external": {
+      "n_pos": 104525,
+      "n_neg": 104525,
+      "negative_control": "degree_matched_same_BioPlex_protein_pool",
+      "inductive_head": {
+        "roc_auc": 0.6301,
+        "roc_auc_ci95": [
+          0.6277,
+          0.6322
+        ],
+        "pr_auc": 0.6704,
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.0,
+        "brier_score": 0.3252,
+        "ece": 0.2836
+      },
+      "cosine_roc_auc": 0.5335
+    },
+    "eval_novel_zero_string_overlap": {
+      "n_pos": 89642,
+      "n_neg": 89642,
+      "negative_control": "degree_matched_same_BioPlex_protein_pool",
+      "inductive_head": {
+        "roc_auc": 0.5943,
+        "roc_auc_ci95": [
+          0.5918,
+          0.5966
+        ],
+        "pr_auc": 0.6094,
+        "precision_at_5": 0.6,
+        "recall_at_5": 0.0,
+        "brier_score": 0.3591,
+        "ece": 0.3228
+      },
+      "cosine_roc_auc": 0.5203
+    }
+  },
+  "huri_external_validation": {
+    "status": "not_run_ssl_hostname_mismatch",
+    "note": "www.interactome-atlas.org failed SSL hostname verification in both Colab and local environments; BioPlex 3.0 used instead."
+  },
+  "provenance": {
+    "reconciled_at": "2026-12-29T12:06:34.356928+00:00",
+    "git_commit": "3d8ef8c772d03d16cc57444260ac99ebd6a57a5a",
+    "git_dirty": true,
+    "script_path": "scripts/run_v34_maxroi_benchmarks.py",
+    "script_sha256": "b97dc3416e093f16de810734f4f20830a7d3fb77cabe95c3de2dd3029e442ff6",
+    "notebook_path": "notebooks/asclepia_colab_t4_max_roi.ipynb",
+    "notebook_sha256": "947fc1562a5ef750ef2c19e58aff69443dad12ce77de4eb542c7d3ab30db78e5",
+    "dataset_sha256": {
+      "uniprot_human_ppi4.json": "bd57890b92aa62f527c75a42ffbaf8791d4eb72bc288e54ff842ed1c7ea41d33",
+      "string_human_ppi4_700.json": "5021ae2a08d00523505e81237d034627038202cc361429a5f2bf078aa511608f",
+      "esm2_650m_ppi4.npy": "672bafec646469f7a7236a50d6e00bee7d8b025edf36a66f9d66abea488527be",
+      "esm2_3b_2500.npy": "d8125d745ca24bce71c7e62d3104c5c7ff3e4687ea771b6a72d513cbb18d6d18",
+      "bioplex3_external_ppi.json": "bd163bc306db283f97c7184d2b2b7192ba484d3757f3107493c00c979fd65b97",
+      "clinvar_grch38_large_balanced.json": "f79aa628336e943dbf550b10f10c2b5351b60f421a9d596bad9d156911d756f6",
+      "esm2_650m_qlora_ppi_result.json": "b775d5ebcc3ee4252cc6d1f46bdac13e749fa5ff23ec280994e1f31c1dd40d42",
+      "esmfold_design_plddt.json": "904035ac6a1467c80c870632e2e76c3ced6f1a9ce40275e92b30195a6937b5f6"
+    },
+    "lora_execution_note": "600-step fp16 LoRA JSON was produced in an external Colab T4 session with exact config recorded in esm2_650m_end_to_end_lora_colab; committed template notebook contains 180-step defaults. Marked reported_external_colab_run until reproduced from committed script."
+  }
 }
