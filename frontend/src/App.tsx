@@ -425,6 +425,47 @@ export default function App() {
               <button className="primary" onClick={() => runAction(() => apiGet("/api/registry/models"))}>Model Cards</button>
               <button className="primary" onClick={() => runAction(() => apiGet("/api/registry/datasets"))}>Datasets</button>
               <button className="primary" onClick={() => runAction(() => apiGet("/api/experiments"))}>Experiments</button>
+              {result && (
+                <button
+                  className="primary"
+                  onClick={() => {
+                    const blob = new Blob([JSON.stringify(result, null, 2)], { type: "application/json" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "asclepia_registry_export.json";
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                >
+                  Export JSON
+                </button>
+              )}
+            </div>
+            <div style={{ marginBottom: 14 }}>
+              <div style={{ fontSize: "0.78rem", color: "var(--muted)", marginBottom: 6 }}>
+                Verified PPI Scaling &amp; Cross-Assay ROC-AUC Comparison (in-silico, degree-matched)
+              </div>
+              <svg viewBox="0 0 560 175" style={{ width: "100%", maxWidth: 640, height: 175, background: "#090e1c", borderRadius: 8, border: "1px solid var(--border)" }}>
+                {[
+                  { label: "PPI-1 (250)", val: 0.7774, color: "#60a5fa" },
+                  { label: "PPI-2 (1k)", val: 0.8020, color: "#38bdf8" },
+                  { label: "PPI-3 (5k)", val: 0.8710, color: "#22d3ee" },
+                  { label: "PPI-4 (19.2k)", val: 0.9223, color: "#34d399" },
+                  { label: "BP3T->HCT116", val: 0.6952, color: "#fbbf24" },
+                  { label: "STR->HCT116", val: 0.5936, color: "#f87171" },
+                ].map((b, i) => {
+                  const h = b.val * 120;
+                  const x = 24 + i * 88;
+                  return (
+                    <g key={b.label}>
+                      <rect x={x} y={140 - h} width={58} height={h} rx={4} fill={b.color} opacity={0.9} />
+                      <text x={x + 29} y={134 - h} textAnchor="middle" fill="#e2e8f0" fontSize="10">{b.val.toFixed(3)}</text>
+                      <text x={x + 29} y={158} textAnchor="middle" fill="#94a3b8" fontSize="9.5">{b.label}</text>
+                    </g>
+                  );
+                })}
+              </svg>
             </div>
             {result?.models && (
               <table className="data-table">

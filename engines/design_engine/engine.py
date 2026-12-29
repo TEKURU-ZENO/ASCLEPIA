@@ -224,6 +224,13 @@ class BiologicalDesignEngine(BaseBiologicalEngine):
 
             scored = [c for c in sorted(pool.values(), key=lambda c: c["composite_rank_score"], reverse=True) if c["sequence"] != seed_seq][:n_candidates]
 
+        from engines.design_engine.esmfold_adapter import ESMFoldEvaluator
+
+        esmfold_eval = ESMFoldEvaluator()
+        scored = [
+            {**c, "esmfold_check": esmfold_eval.evaluate_sequence(c["sequence"])}
+            for c in scored
+        ]
         # Compute pairwise diversity across returned candidates
         pair_dists = []
         for i in range(len(scored)):

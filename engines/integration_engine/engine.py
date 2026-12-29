@@ -66,7 +66,7 @@ class IntegrationEngine(BaseBiologicalEngine):
     name = "integration_engine"
     version = "0.9.0"
     scale = BiologicalScale.SYSTEM
-    supported_tasks = ("mutation_to_phenotype", "drug_simulation", "simulate")
+    supported_tasks = ("mutation_to_phenotype", "drug_simulation", "simulate", "organism_extension")
 
     def __init__(
         self,
@@ -93,6 +93,31 @@ class IntegrationEngine(BaseBiologicalEngine):
             return self._run_mutation_to_phenotype(request)
         if task == "drug_simulation":
             return self._run_drug_simulation(request)
+        if task == "organism_extension":
+            from engines.organism_engine import simulate_glucose_insulin_inflammation
+
+            res = simulate_glucose_insulin_inflammation(
+                glucose_bolus_mg_dl=float(request.payload.get("glucose_bolus_mg_dl", 140.0)),
+                cytokine_level=float(request.payload.get("cytokine_level", 0.0)),
+            )
+            return EngineOutput(
+                engine_name=self.name,
+                engine_version=self.version,
+                scale=BiologicalScale.ORGANISM,
+                task=task,
+                results=res,
+                evidence=[
+                    EvidenceRecord(
+                        source="organism_engine.bergman_minimal_ode",
+                        evidence_level=EvidenceLevel.HYPOTHESIS,
+                        description=f"Experimental Bergman minimal ODE peak glucose={res['summary']['peak_glucose_mg_dl']} mg/dL.",
+                    )
+                ],
+                provenance=self.make_provenance(request, model_id=res["model"]),
+                warnings=res["warnings"],
+                in_silico_only=True,
+                experimentally_validated=False,
+            )
         raise DataValidationError(
             f"Unsupported task '{task}' for {self.name}. Supported: {self.supported_tasks}"
         )

@@ -113,10 +113,11 @@ class ProteinIntelligenceEngine(BaseBiologicalEngine):
         super().__init__(config)
         eng_cfg = self.config.get("engine", self.config)
         fm_cfg = eng_cfg.get("foundation_model", {})
+        self.requested_provider = fm_cfg.get("provider", "local_biophysical_spectral")
         self.extractor = ProteinEmbeddingExtractor(
             embedding_dim=int(eng_cfg.get("embedding_dim", 128)),
-            provider=fm_cfg.get("provider", "local_biophysical_spectral"),
-            huggingface_id=fm_cfg.get("huggingface_id", "facebook/esm2_t6_8M_UR50D"),
+            provider=self.requested_provider,
+            huggingface_id=fm_cfg.get("huggingface_id", "facebook/esm2_t33_650M_UR50D"),
             use_pretrained_if_cached=bool(fm_cfg.get("use_pretrained_if_cached", False)),
             cache_dir=fm_cfg.get("cache_dir"),
         )

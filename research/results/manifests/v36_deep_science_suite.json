@@ -1,0 +1,181 @@
+{
+  "benchmark_id": "v36_deep_science_suite",
+  "provenance": {
+    "git_commit": "7d3a6a280761d6d405ef294113af78534aeb506d",
+    "git_dirty": true,
+    "script_path": "scripts/run_v36_deep_science.py",
+    "script_sha256": "2bb81aedc37404099a134f6856727d840cab3a9426d4cbf3c5cef1f2308edae0",
+    "captured_at": "2026-12-29T12:29:34.185964+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "in_silico_only": true,
+  "experimentally_validated": false,
+  "p9_cross_cohort_elasticnet": {
+    "tcga_brca": {
+      "cna_only": {
+        "mean_r2": 0.0563,
+        "std": 0.0045
+      },
+      "mrna_only": {
+        "mean_r2": 0.1734,
+        "std": 0.0176
+      },
+      "naive_concat_ridge": {
+        "mean_r2": 0.1517,
+        "std": 0.0116
+      },
+      "elasticnet_concat": {
+        "mean_r2": 0.1973,
+        "std": 0.0109
+      },
+      "elasticnet_gain_over_mrna": 0.0239
+    },
+    "tcga_luad": {
+      "cna_only": {
+        "mean_r2": 0.0273,
+        "std": 0.0112
+      },
+      "mrna_only": {
+        "mean_r2": 0.1418,
+        "std": 0.0224
+      },
+      "naive_concat_ridge": {
+        "mean_r2": 0.1268,
+        "std": 0.017
+      },
+      "elasticnet_concat": {
+        "mean_r2": 0.1477,
+        "std": 0.0233
+      },
+      "elasticnet_gain_over_mrna": 0.0059
+    }
+  },
+  "p2_paired_stats_and_ranking": {
+    "paired_bootstrap_vs_inductive_head": {
+      "inductive_vs_topsy_turvy_style": {
+        "delta_roc_auc": 0.0093,
+        "ci95": [
+          0.006,
+          0.0125
+        ],
+        "two_sided_p": 0.0
+      },
+      "inductive_vs_dppi_style": {
+        "delta_roc_auc": 0.0041,
+        "ci95": [
+          0.0008,
+          0.0076
+        ],
+        "two_sided_p": 0.03
+      },
+      "inductive_vs_dscript_style": {
+        "delta_roc_auc": 0.0223,
+        "ci95": [
+          0.018,
+          0.0265
+        ],
+        "two_sided_p": 0.0
+      },
+      "inductive_vs_pipr_style": {
+        "delta_roc_auc": 0.0321,
+        "ci95": [
+          0.028,
+          0.0364
+        ],
+        "two_sided_p": 0.0
+      },
+      "inductive_vs_cosine": {
+        "delta_roc_auc": 0.2857,
+        "ci95": [
+          0.2759,
+          0.2955
+        ],
+        "two_sided_p": 0.0
+      }
+    },
+    "inductive_head_per_protein_ranking": {
+      "n_proteins_evaluated": 2745,
+      "mrr": 0.9154,
+      "hit_at_10": 0.9985
+    }
+  },
+  "p3_missense_esm2_650m": {
+    "n_missense_variants": 2602,
+    "n_genes": 60,
+    "grantham_only": {
+      "roc_auc": 0.6578,
+      "roc_auc_ci95": [
+        0.6362,
+        0.6793
+      ],
+      "pr_auc": 0.7752,
+      "precision_at_5": 0.8,
+      "recall_at_5": 0.0023,
+      "brier_score": 0.2106,
+      "ece": 0.0408
+    },
+    "grantham_plus_biophysical_deltas": {
+      "roc_auc": 0.703,
+      "roc_auc_ci95": [
+        0.6834,
+        0.7228
+      ],
+      "pr_auc": 0.8047,
+      "precision_at_5": 0.8,
+      "recall_at_5": 0.0023,
+      "brier_score": 0.2004,
+      "ece": 0.0265
+    },
+    "grantham_phys_plus_esm2_650m_pca16": {
+      "roc_auc": 0.7,
+      "roc_auc_ci95": [
+        0.6806,
+        0.7178
+      ],
+      "pr_auc": 0.8043,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0029,
+      "brier_score": 0.204,
+      "ece": 0.0406
+    }
+  },
+  "p13_bergman_ogtt_fit": {
+    "reference_type": "literature_healthy_75g_ogtt_textbook_curve",
+    "rmse_mg_dl": 21.33,
+    "fitted_bolus": 34.9,
+    "fitted_p1": 0.00991,
+    "fitted_p3": 1e-06,
+    "extension_experimental": true,
+    "clinical_use_permitted": false
+  },
+  "p8_kg_v2_manifest": {
+    "kg_version": "2.0.0",
+    "summary": {
+      "n_nodes": 19555,
+      "n_edges": 100394,
+      "nodes_by_type": {
+        "Pathway": 4,
+        "Tissue": 3,
+        "CellType": 3,
+        "Gene": 16,
+        "Protein": 19245,
+        "Drug": 5,
+        "Metabolite": 147,
+        "Reaction": 121,
+        "Disease": 3,
+        "Transcript": 8
+      }
+    },
+    "contradictions_detected": 107,
+    "resolution_priority": [
+      "experimental",
+      "curated_stoichiometry",
+      "curated_database",
+      "functional_association",
+      "computational_prediction",
+      "synthetic"
+    ]
+  },
+  "runtime_seconds": 55.9
+}

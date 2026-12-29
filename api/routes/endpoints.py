@@ -156,3 +156,33 @@ def get_job(job_id: str) -> dict[str, Any]:
     if job is None:
         raise HTTPException(status_code=404, detail={"error": f"Job '{job_id}' not found."})
     return job
+
+
+@router.get("/jobs")
+def list_jobs(limit: int = 25) -> dict[str, Any]:
+    return {"jobs": get_service().job_store.list_recent(limit=limit)}
+
+
+@router.post("/jobs/{job_id}/cancel")
+def cancel_job(job_id: str) -> dict[str, Any]:
+    ok = get_service().cancel_job(job_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail={"error": f"Job '{job_id}' not cancellable or not found."})
+    return {"job_id": job_id, "status": "cancelled"}
+
+
+@router.get("/kg/manifest")
+def kg_manifest() -> dict[str, Any]:
+    svc = get_service()
+    return {"kg_mode": svc.kg_mode, **svc.kg.summary()}
+
+
+@router.get("/kg/contradictions")
+def kg_contradictions() -> dict[str, Any]:
+    conflicts = get_service().kg.detect_contradictions()
+    return {"n_contradictions": len(conflicts), "contradictions": conflicts[:50]}
+
+
+@router.get("/v1/health")
+def v1_health() -> dict[str, Any]:
+    return health()

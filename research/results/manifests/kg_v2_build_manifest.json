@@ -1,0 +1,28 @@
+{
+  "kg_version": "2.0.0",
+  "summary": {
+    "n_nodes": 19555,
+    "n_edges": 100394,
+    "nodes_by_type": {
+      "Pathway": 4,
+      "Tissue": 3,
+      "CellType": 3,
+      "Gene": 16,
+      "Protein": 19245,
+      "Drug": 5,
+      "Metabolite": 147,
+      "Reaction": 121,
+      "Disease": 3,
+      "Transcript": 8
+    }
+  },
+  "contradictions_detected": 107,
+  "resolution_priority": [
+    "experimental",
+    "curated_stoichiometry",
+    "curated_database",
+    "functional_association",
+    "computational_prediction",
+    "synthetic"
+  ]
+}

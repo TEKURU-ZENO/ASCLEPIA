@@ -66,13 +66,23 @@ def _load_dynamic_gene_vocab() -> set[str]:
 
 
 class DeterministicLLMPlannerStub:
-    """Clean optional LLM planner interface; falls back deterministically when offline/no key."""
+    """Configurable optional LLM planner interface (env-keyed via ASCLEPIA_LLM_API_KEY).
+
+    Falls back deterministically when offline or when no API key is configured, ensuring
+    100% reproducible scientific routing and zero hallucinated entity substitutions.
+    """
 
     def __init__(self, model_name: str | None = None) -> None:
-        self.model_name = model_name
-        self.enabled = False
+        import os
+
+        self.api_key = os.getenv("ASCLEPIA_LLM_API_KEY", "")
+        self.model_name = model_name or os.getenv("ASCLEPIA_LLM_MODEL", "none")
+        self.enabled = bool(self.api_key)
 
     def plan(self, query: str) -> dict[str, Any] | None:
+        if not self.enabled:
+            return None
+        # Hook reserved for live API-keyed tool-calling provider; deterministic execution owns science
         return None
 
 
