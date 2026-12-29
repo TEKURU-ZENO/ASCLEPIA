@@ -1,0 +1,82 @@
+{
+  "kg_version": "2.1.0",
+  "summary": {
+    "n_nodes": 19555,
+    "n_edges": 367012,
+    "nodes_by_type": {
+      "Pathway": 4,
+      "Tissue": 3,
+      "CellType": 3,
+      "Gene": 16,
+      "Protein": 19245,
+      "Drug": 5,
+      "Metabolite": 147,
+      "Reaction": 121,
+      "Disease": 3,
+      "Transcript": 8
+    }
+  },
+  "edges_by_source_db": {
+    "curated_reference": 20,
+    "UniProt": 16,
+    "OpenTargets_curated": 8,
+    "Ensembl": 8,
+    "Reactome_curated": 16,
+    "STRING_fixture": 24,
+    "STRING": 197480,
+    "BioPlex_293T": 104525,
+    "BioPlex_HCT116": 64613,
+    "asclepia_human_core": 1,
+    "ChEMBL_curated": 5,
+    "BiGG": 296
+  },
+  "n_contradictions_detected": 1206,
+  "n_multi_source_pairs_resolved": 28675,
+  "priority_order": [
+    "experimental",
+    "curated_stoichiometry",
+    "curated_database",
+    "functional_association",
+    "computational_prediction",
+    "synthetic"
+  ],
+  "sample_resolved_edge": {
+    "source": "PROTEIN:P04637",
+    "target": "PROTEIN:Q00987",
+    "relation": "INTERACTS_WITH",
+    "winning_source": "BioPlex_HCT116",
+    "winning_evidence_type": "experimental",
+    "winning_confidence": 1.0,
+    "n_records_merged": 4,
+    "evidence_history": [
+      {
+        "source_db": "BioPlex_HCT116",
+        "evidence_type": "experimental",
+        "confidence": 1.0,
+        "tissue_context": "HCT116",
+        "is_synthetic": false
+      },
+      {
+        "source_db": "STRING",
+        "evidence_type": "experimental",
+        "confidence": 0.999,
+        "tissue_context": null,
+        "is_synthetic": false
+      },
+      {
+        "source_db": "BioPlex_293T",
+        "evidence_type": "experimental",
+        "confidence": 0.9805,
+        "tissue_context": "HEK293T",
+        "is_synthetic": false
+      },
+      {
+        "source_db": "STRING_fixture",
+        "evidence_type": "curated_database",
+        "confidence": 0.99,
+        "tissue_context": null,
+        "is_synthetic": false
+      }
+    ]
+  }
+}

@@ -1,16 +1,74 @@
 # ASCLEPIA: A Leakage-Controlled, Evidence-Aware Multi-Scale Biological Intelligence Platform
 
-> **Draft Status:** Preprint/research manuscript draft compiled strictly from verified repository manifests (`v3.0.0-integrity` → `v3.6.0-perfected`). All results are **`in_silico_only=True, experimentally_validated=False`**.
+> **Auto-Generated Manuscript Draft (`v3.7.0-validated`)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.
+> **Canonical Clean-Run Provenance:** `git_commit=7256cbae43771301303b8eec10a1d460176f713a`, `git_dirty=False`, `run_grade=release_clean`.
+> **Safety Notice:** Strictly **`in_silico_only=True`**, **`experimentally_validated=False`**, **`clinical_use_permitted=False`**. No wet-lab or clinical efficacy claims are made.
 
 ## Abstract
-Multi-scale biological modeling frequently suffers from silent evaluation leakage, uncalibrated probabilities, synthetic-target inflation, and poor cross-assay transfer. We present **ASCLEPIA** (*Adaptive System for Cellular & Life-scale Engineering and Intelligent Analysis*), an open-source, seven-engine platform integrating genomics, proteomics, cellular metabolism/dynamics, multi-omics fusion, spatial transcriptomics, computational protein design, and an evidence-gated cross-scale integrator over a provenance-tracked knowledge graph and deterministic LangGraph orchestrator.
+Multi-scale biological modeling frequently suffers from silent evaluation leakage, uncalibrated probabilities, synthetic-target inflation, and unacknowledged cross-assay shift. We present **ASCLEPIA** (*Adaptive System for Cellular & Life-scale Engineering and Intelligent Analysis*), an open-source, seven-engine platform spanning genomics, proteomics, cellular metabolism/dynamics, multi-omics fusion, spatial transcriptomics, computational protein design, and evidence-gated cross-scale integration over a provenance-tracked multi-assay knowledge graph (`v2.1.0`: `19,555` nodes, `367,012` edges).
 
-Using strict endpoint-matched, training-degree-matched, and homology-cluster-disjoint splits across **`19,243` reviewed human Swiss-Prot proteins (`94.3%` proteome coverage)**, we demonstrate monotonic protein–protein interaction scaling (`0.7774 → 0.8020 → 0.8662 → 0.9223` ROC-AUC; physical `escore ≥ 0.4` = `0.9371`, calibrated ECE `0.0376–0.0464`). Controlled comparison reveals that scaling the frozen protein backbone **`4.6×` (`ESM-2 650M → 3B`) plateaus (`Δ = +0.0018` node / `+0.0007` cluster / `-0.0007` physical)** while scaling the interaction graph yields **`+0.145` ROC-AUC**. Zero-shot evaluation on **Harvard Medical School `BioPlex 3.0`** exposes a substantial cross-assay gap (`STRING-only` → `HCT116` novel = `0.5936`), which training on matching `293T` AP-MS assays immediately recovers (**`0.6952`, `+0.1016`**). Across the remaining engines, we establish remediated gene-disjoint ClinVar (`9,052` ≥1-star SNVs, `60` genes, `0.8900` ROC-AUC; hard missense-only `0.6579`), loop-free human erythrocyte stoichiometry (`iAB_RBC_283`: `2.0` ATP/Glc), cross-cancer multi-omics retrieval (`TCGA-BRCA → LUAD`), BH-FDR spatial autocorrelation (`15/15` Visium HVGs `q ≤ 0.05`), `ESMFold` pLDDT confidence checks on 60-AA designs (`71.3–73.4` vs `42.2` random), and **positive real-data cross-scale integration gain via sparse `ElasticNet` fusion (`0.1973` vs `0.1734` mRNA-only)**.
+On **`19,243` reviewed human Swiss-Prot proteins** (`94.3%` proteome coverage; `197,480` STRING v12 functional edges, `76,169` physical `escore>=0.4` edges), strict endpoint-matched, training-degree-matched, 3-seed evaluation achieves **`0.9223 ± 0.0013`** (node-disjoint), **`0.9168 ± 0.0043`** (cluster-disjoint, `16,258` clusters), and **`0.9371 ± 0.0011`** (physical), with temperature-calibrated ECE `0.0376–0.0464`. Scaling the frozen backbone `4.6x` (`ESM-2 650M -> 3B` on `2,998` shared proteins) plateaus (`Δ=+0.0018` node / `+0.0007` cluster / `-0.0007` physical).
 
-## Key Scientific Findings
-1. **Fixing Evaluation Shortcuts Matters**: Archiving the historical unmatched-negative score (`0.8430`, superseded) and enforcing endpoint-matched degree-matched negatives revealed true cold-start performance (`0.7774` at 250 proteins) and drove all 4 classical network-only heuristics to exactly `0.5000`.
-2. **Data Scale Beats Frozen Backbone Size**: On the exact same `2,998` reviewed human proteins, `ESM-2 3B` (`2,560-d`) performed identically to `ESM-2 650M` (`1,280-d`, `Δ = +0.0018`), while scaling the interaction graph `250 → 19,243` gained `+0.145` ROC-AUC.
-3. **Cross-Assay Shift Explains the External Generalization Gap**: Training on `STRING v12` alone gave `0.5936` on `42,055` novel `BioPlex 3.0 HCT116` pairs; matching the AP-MS assay via `BioPlex 293T` jumped performance to **`0.6952` (`+0.1016`)**.
-4. **Published-Style Baselines**: On `PPI-3` (`5,000` proteins, 3 seeds), `InductivePPIHead` (`0.8710 ± 0.0049`) outperformed `Topsy-Turvy-style` (`0.8626`), `DPPI-style` (`0.8611`), `D-SCRIPT-style` (`0.8441`), `PIPR-style` (`0.8408`), and `Cosine` (`0.5766`).
-5. **Real Cross-Scale Integration Requires Regularization**: Unlike the historical synthetic demo (`R²=0.7777`), naive unweighted `CNA+mRNA` concatenation (`0.1517`) degraded real `TCGA-BRCA` RPPA prediction relative to `mRNA` alone (`0.1734`); **L1+L2 sparse `ElasticNet` fusion (`0.1973`)** recovered a positive cross-scale gain (`+0.0239`).
-6. **Honest Limitations**: No experimental wet-lab validation or clinical adjudication is claimed. Unobserved AP-MS/STRING pairs are not confirmed non-interactions. `ESMFold` checks cover a 60-AA fragment (not full-length protein). `HuRI` could not be retrieved due to remote SSL hostname mismatch. Spatial mouse brain niche labels are unsupervised PCA+KMeans clusters rather than pathologist annotations. `ESM-3`, `AlphaFold 3`, and `RFdiffusion` remain gated/licensed external tools.
+## 1. Protein Intelligence & Leakage-Controlled PPI Scaling
+
+### 1.1 Distinct Benchmark Populations & Protocols (Do Not Pool)
+| Cohort / Protocol | Proteins | Edges | Seeds | `InductivePPIHead` ROC-AUC | Calibrated ECE | Source Manifest |
+|---|---:|---:|---:|---:|---:|---|
+| `PPI-3` functional `node_disjoint` | `5,000` | `26,350` | 3 | `0.8657 ± 0.0043` | `0.0420` | `ppi3_colab_t4_scale.json` |
+| `PPI-3` functional `cluster_disjoint` | `5,000` | `26,350` | 3 | `0.8662 ± 0.0029` | `0.0423` | `ppi3_colab_t4_scale.json` |
+| `PPI-4` functional `node_disjoint` | `19,243` | `197,480` | 3 | `0.9223 ± 0.0013` | `0.0382` | `ppi4_full_human_proteome.json` |
+| `PPI-4` functional `cluster_disjoint` | `19,243` | `197,480` | 3 | `0.9168 ± 0.0043` | `0.0376` | `ppi4_full_human_proteome.json` |
+| `PPI-4` physical (`escore>=0.4`) | `19,243` | `76,169` | 3 | `0.9371 ± 0.0011` | `0.0464` | `ppi4_full_human_proteome.json` |
+| `2,998`-shared `ESM-2 650M` vs `3B` | `2,998` | `8,904` | 3 | `650M=0.8623` vs `3B=0.8641` | `0.0447` vs `0.0494` | `v34_max_roi_suite.json` |
+
+### 1.2 `PPI-3` Baseline Matrix & Remediated Paired Statistics (`v3.7.0`, `B=5,000`, Holm–Bonferroni)
+- **Reference 3-seed baseline means (`phase2_protein_baselines.json`, embedding-space architectural reproductions, NOT upstream raw-weight CLIs):** `InductivePPIHead=0.8710±0.0049` > `Topsy-Turvy-style=0.8626` > `DPPI-style=0.8611` > `D-SCRIPT-style=0.8441` > `PIPR-style=0.8408` > `Cosine=0.5766`; all 4 network-only heuristics=`0.5000`.
+
+| Paired Comparison (`InductivePPIHead` vs) | Δ ROC-AUC (3-seed pooled) | 95% Protein-Cluster CI | Raw Exact-Bound p | Holm–Bonferroni p |
+|---|---:|---|---:|---:|
+| `inductive_vs_topsy_turvy_style` | `+0.0064` | `[+0.0035, +0.0095]` | `0.00040` | `0.00200` |
+| `inductive_vs_dppi_style` | `+0.0053` | `[+0.0027, +0.0082]` | `0.00040` | `0.00200` |
+| `inductive_vs_dscript_style` | `+0.0269` | `[+0.0224, +0.0321]` | `0.00040` | `0.00200` |
+| `inductive_vs_pipr_style` | `+0.0301` | `[+0.0263, +0.0337]` | `0.00040` | `0.00200` |
+| `inductive_vs_cosine` | `+0.2972` | `[+0.2843, +0.3101]` | `0.00040` | `0.00200` |
+- **Remediated query-level partner ranking (`seed=42`, `500` / `5000` queries, fixed `100` negatives/query):** **MRR=`0.5663`**, **Hit@1=`0.4420`**, **Hit@5=`0.7180`**, **Hit@10=`0.8000`**. *(Supersedes provisional v3.6 pooled-endpoint ranking `0.9154 / 0.9985`.)*
+
+### 1.3 External Zero-Shot Cross-Assay Evaluation (`BioPlex 3.0` — NOT Cold-Start Proteins)
+- **`BioPlex 3.0 HEK293T` (`v34_max_roi_suite.json`, `104,525` pairs, `89,642` novel non-STRING):** `InductivePPIHead` = **`0.6301`** all / **`0.5943`** novel (vs cosine `0.5335` / `0.5203`). Negative controls are aggregate degree-frequency-weighted unobserved pairs, not experimentally confirmed non-interactions.
+- **`BioPlex 3.0 HCT116` (`phase2_protein_baselines.json`, `64,613` pairs, `42,055` novel neither 293T nor STRING):** `STRING-only=0.5936` → **`BioPlex 293T-only=0.6952`** (`+0.1016`) → `Multi-assay=0.7550` all / `0.6875` novel.
+- **`HuRI` (`interactome-atlas.org`):** `not_run_ssl_hostname_mismatch` (remote TLS certificate mismatch in both Colab and local environments).
+
+## 2. Genome & Evolution — Remediated ClinVar & Residue-Specific `ESM-2 650M` LLR
+- **Full strictly reviewed GRCh38 ClinVar (`phase3_genome_clinvar.json`, `n=9,052` ≥1-star non-conflicting SNVs, 60 genes):** `full=0.8900` (`1-star=0.8658`, `2-star=0.8909`), hard missense-only Grantham=`0.6579`.
+- **Hard missense biophysical deltas (`v36_deep_science_suite.json`, `n=2,602`):** `Grantham=0.6578` → `Grantham+biophysical=0.7030` (`protein-mean ESM-2 PCA-16=0.7000`).
+- **Residue-specific `ESM-2 650M` masked-marginal LLR (`v3.7.0`, `n=600` exact UniProt-verified missense SNVs, `22` genes):** Zero-shot LLR **`0.9152`** (PR `0.9680`, ECE `0.1415`); 5-fold gene-disjoint Grantham `0.6682` | Biophys `0.6952` | **Biophys + LLR `0.9050`**.
+
+## 3. Cellular, Multi-Omics, Spatial & Design Engines
+- **Cellular (`iAB_RBC_283`):** ATP/Glc under physiological media = **`2.0`** (starvation=`-0.0`, low=`1.0`); MAPK Neural-ODE fit RMSE=`0.053`, future extrap RMSE=`0.02071`.
+- **Multi-Omics (`TCGA-BRCA / LUAD`):** Post-z-norm cohort probe ROC-AUC=`0.1911`; matched vs shuffled mRNA–RPPA Pearson `r` = **`0.3217` vs `-0.0005`**.
+- **Spatial (`10x Visium` mouse brain):** BH-FDR spatial autocorrelation `15/15` HVGs significant at `q<=0.05` (niche labels are unsupervised PCA+KMeans transcriptional clusters, not pathologist annotations).
+- **Design (`ESMFold` 60-AA KRAS N-terminal fragment confidence check, NOT full-length design validation):** `design_4=73.38`, `design_1=73.31`, `wt_kras_60=73.21`, `design_2=71.95`, `design_3=71.3` vs `random_ctrl=42.18`.
+
+## 4. Cross-Scale Integration: Within-Cohort Replication vs True Zero-Shot Transfer
+
+### 4.1 Independent Within-Cohort Replications (`v36_deep_science_suite.json`, separate fits per cohort)
+- **`TCGA-BRCA` (within-cohort):** `cna=0.0563` · `mrna=0.1734` · `naive_concat=0.1517` · **`elasticnet_concat=0.1973`** (`+0.0239` vs mRNA).
+- **`TCGA-LUAD` (within-cohort):** `cna=0.0273` · `mrna=0.1418` · `naive_concat=0.1268` · **`elasticnet_concat=0.1477`** (`+0.0059` vs mRNA).
+
+### 4.2 True Bidirectional Cross-Cohort Transfer (`v3.7.0`, ZERO target retraining)
+| Regime | `cna_only` R² | `mrna_only` R² | `naive_concat_ridge` R² | `elasticnet_concat` R² |
+|---|---:|---:|---:|---:|
+| Zero-shot `BRCA → LUAD` | `-0.0055` | `0.0655` | `0.0601` | **`0.1214`** |
+| Zero-shot `LUAD → BRCA` | `-0.0044` | `0.0472` | `0.0424` | **`0.0887`** |
+| Pooled → `BRCA` held-out | `0.0467` | `0.1782` | `0.1529` | **`0.1952`** |
+| Pooled → `LUAD` held-out | `0.0249` | `0.1541` | `0.1401` | **`0.1757`** |
+
+## 5. Multi-Assay Knowledge Graph `v2.1` & Experimental Organism ODE
+- **KG `v2.1.0`:** `19,555` nodes, `367,012` edges across `STRING v12` + `BioPlex 3.0 HEK293T` + `BioPlex 3.0 HCT116` using real `pInt`/`pW` probabilities; `1206` contradictions detected and **`28675` multi-source pairs resolved** with immutable `evidence_history`.
+- **Experimental Bergman Minimal ODE (`clinical_use_permitted=False`):** Healthy 75g OGTT calibration RMSE=`20.15 mg/dL`; held-out IGT validation RMSE=`51.55 mg/dL` (vs single-exp baseline `49.48 mg/dL`); Jacobian condition number=`2885.1`.
+
+## 6. Explicit Limitations & Permanently External Exclusions
+- Strictly *in silico* hypotheses — no wet-lab validation, therapeutic claims, or clinical adjudication.
+- Unobserved AP-MS/STRING pairs are not experimentally confirmed non-interactions.
+- End-to-end 600-step `ESM-2 650M` fp16 LoRA (`0.7233`) remains labeled `reported_external_colab_run` (template notebook uses 180-step defaults).
+- `ESM-3`, `AlphaFold 3`, and `RFdiffusion` remain gated/licensed external models; `HuRI` TLS hostname mismatch prevents automated fetch; official upstream raw-weight CLI runs of `D-SCRIPT`/`Topsy-Turvy`/`PIPR`, pathologist-annotated `DLPFC` histology slides, and live API-keyed LLM runtime evaluations remain outside local offline execution.

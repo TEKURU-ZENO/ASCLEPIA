@@ -1,0 +1,433 @@
+{
+  "benchmark_id": "v37_validation_closure_suite",
+  "provenance": {
+    "git_commit": "7256cbae43771301303b8eec10a1d460176f713a",
+    "git_dirty": false,
+    "run_grade": "release_clean",
+    "script_path": "scripts/run_v37_validation_closure.py",
+    "script_sha256": "83a1fe6b839b0369c3177f2081bdee886b61c4c1cd8d2fae15d5a011b490b78f",
+    "requirements_lock_sha256": "924605885d365459b2c07b3849f7f6f663af073aa6f13bceaac351980fe1f80d",
+    "captured_at": "2026-12-29T14:24:26.413846+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "in_silico_only": true,
+  "experimentally_validated": false,
+  "p1_ppi_remediated_stats": {
+    "note": "Embedding-space architectural reproductions (not official upstream raw-weight CLIs). 3 independent seeds [42,7,123], B=5,000 protein-cluster-aware bootstrap, Holm-Bonferroni corrected.",
+    "per_seed_roc_auc": {
+      "inductive_head": [
+        0.8702,
+        0.872,
+        0.8796
+      ],
+      "topsy_turvy_style": [
+        0.8609,
+        0.8678,
+        0.8753
+      ],
+      "dppi_style": [
+        0.8661,
+        0.8667,
+        0.873
+      ],
+      "dscript_style": [
+        0.8479,
+        0.8409,
+        0.8518
+      ],
+      "pipr_style": [
+        0.8381,
+        0.8479,
+        0.8491
+      ],
+      "cosine": [
+        0.5845,
+        0.5753,
+        0.57
+      ]
+    },
+    "paired_cluster_bootstrap_5000": {
+      "inductive_vs_topsy_turvy_style": {
+        "delta_roc_auc_3seed_pooled": 0.0064,
+        "ci95_cluster_bootstrap": [
+          0.0035,
+          0.0095
+        ],
+        "n_bootstrap": 5000,
+        "resampling": "50_protein_bucket_cluster_bootstrap",
+        "p_raw_exact_bound": 0.0004,
+        "p_holm_bonferroni": 0.002
+      },
+      "inductive_vs_dppi_style": {
+        "delta_roc_auc_3seed_pooled": 0.0053,
+        "ci95_cluster_bootstrap": [
+          0.0027,
+          0.0082
+        ],
+        "n_bootstrap": 5000,
+        "resampling": "50_protein_bucket_cluster_bootstrap",
+        "p_raw_exact_bound": 0.0004,
+        "p_holm_bonferroni": 0.002
+      },
+      "inductive_vs_dscript_style": {
+        "delta_roc_auc_3seed_pooled": 0.0269,
+        "ci95_cluster_bootstrap": [
+          0.0224,
+          0.0321
+        ],
+        "n_bootstrap": 5000,
+        "resampling": "50_protein_bucket_cluster_bootstrap",
+        "p_raw_exact_bound": 0.0004,
+        "p_holm_bonferroni": 0.002
+      },
+      "inductive_vs_pipr_style": {
+        "delta_roc_auc_3seed_pooled": 0.0301,
+        "ci95_cluster_bootstrap": [
+          0.0263,
+          0.0337
+        ],
+        "n_bootstrap": 5000,
+        "resampling": "50_protein_bucket_cluster_bootstrap",
+        "p_raw_exact_bound": 0.0004,
+        "p_holm_bonferroni": 0.002
+      },
+      "inductive_vs_cosine": {
+        "delta_roc_auc_3seed_pooled": 0.2972,
+        "ci95_cluster_bootstrap": [
+          0.2843,
+          0.3101
+        ],
+        "n_bootstrap": 5000,
+        "resampling": "50_protein_bucket_cluster_bootstrap",
+        "p_raw_exact_bound": 0.0004,
+        "p_holm_bonferroni": 0.002
+      }
+    },
+    "query_level_partner_ranking": {
+      "protocol": "query_level_fixed_100_neg_candidate_pool_seed42",
+      "n_valid_queries": 500,
+      "total_proteins_in_ppi3": 5000,
+      "n_neg_candidates_per_query": 100,
+      "mrr": 0.5663,
+      "hit_at_1": 0.442,
+      "hit_at_5": 0.718,
+      "hit_at_10": 0.8
+    }
+  },
+  "p2_bidirectional_transfer": {
+    "n_shared_features": {
+      "cna": 118,
+      "mrna": 118,
+      "rppa_proteins": 49
+    },
+    "zero_shot_brca_to_luad": {
+      "cna_only": {
+        "mean_r2": -0.0055,
+        "median_r2": -0.0132,
+        "ci95_across_proteins": [
+          -0.022,
+          0.0136
+        ]
+      },
+      "mrna_only": {
+        "mean_r2": 0.0655,
+        "median_r2": 0.0345,
+        "ci95_across_proteins": [
+          0.0148,
+          0.1149
+        ]
+      },
+      "naive_concat_ridge": {
+        "mean_r2": 0.0601,
+        "median_r2": 0.0303,
+        "ci95_across_proteins": [
+          0.0231,
+          0.1011
+        ]
+      },
+      "elasticnet_concat": {
+        "mean_r2": 0.1214,
+        "median_r2": 0.0831,
+        "ci95_across_proteins": [
+          0.0687,
+          0.1752
+        ]
+      }
+    },
+    "zero_shot_luad_to_brca": {
+      "cna_only": {
+        "mean_r2": -0.0044,
+        "median_r2": -0.0128,
+        "ci95_across_proteins": [
+          -0.0199,
+          0.0135
+        ]
+      },
+      "mrna_only": {
+        "mean_r2": 0.0472,
+        "median_r2": 0.0323,
+        "ci95_across_proteins": [
+          -0.0023,
+          0.1033
+        ]
+      },
+      "naive_concat_ridge": {
+        "mean_r2": 0.0424,
+        "median_r2": 0.0123,
+        "ci95_across_proteins": [
+          0.0052,
+          0.0877
+        ]
+      },
+      "elasticnet_concat": {
+        "mean_r2": 0.0887,
+        "median_r2": 0.0388,
+        "ci95_across_proteins": [
+          0.0308,
+          0.1535
+        ]
+      }
+    },
+    "pooled_to_brca_heldout": {
+      "cna_only": {
+        "mean_r2": 0.0467,
+        "median_r2": 0.03,
+        "ci95_across_proteins": [
+          0.027,
+          0.0679
+        ]
+      },
+      "mrna_only": {
+        "mean_r2": 0.1782,
+        "median_r2": 0.1565,
+        "ci95_across_proteins": [
+          0.1287,
+          0.2277
+        ]
+      },
+      "naive_concat_ridge": {
+        "mean_r2": 0.1529,
+        "median_r2": 0.139,
+        "ci95_across_proteins": [
+          0.1108,
+          0.1941
+        ]
+      },
+      "elasticnet_concat": {
+        "mean_r2": 0.1952,
+        "median_r2": 0.151,
+        "ci95_across_proteins": [
+          0.1455,
+          0.2447
+        ]
+      }
+    },
+    "pooled_to_luad_heldout": {
+      "cna_only": {
+        "mean_r2": 0.0249,
+        "median_r2": 0.0075,
+        "ci95_across_proteins": [
+          0.005,
+          0.0459
+        ]
+      },
+      "mrna_only": {
+        "mean_r2": 0.1541,
+        "median_r2": 0.107,
+        "ci95_across_proteins": [
+          0.098,
+          0.2111
+        ]
+      },
+      "naive_concat_ridge": {
+        "mean_r2": 0.1401,
+        "median_r2": 0.1087,
+        "ci95_across_proteins": [
+          0.1008,
+          0.1834
+        ]
+      },
+      "elasticnet_concat": {
+        "mean_r2": 0.1757,
+        "median_r2": 0.1129,
+        "ci95_across_proteins": [
+          0.1238,
+          0.2322
+        ]
+      }
+    }
+  },
+  "p3_kg_v21_multi_assay": {
+    "kg_version": "2.1.0",
+    "summary": {
+      "n_nodes": 19555,
+      "n_edges": 367012,
+      "nodes_by_type": {
+        "Pathway": 4,
+        "Tissue": 3,
+        "CellType": 3,
+        "Gene": 16,
+        "Protein": 19245,
+        "Drug": 5,
+        "Metabolite": 147,
+        "Reaction": 121,
+        "Disease": 3,
+        "Transcript": 8
+      }
+    },
+    "edges_by_source_db": {
+      "curated_reference": 20,
+      "UniProt": 16,
+      "OpenTargets_curated": 8,
+      "Ensembl": 8,
+      "Reactome_curated": 16,
+      "STRING_fixture": 24,
+      "STRING": 197480,
+      "BioPlex_293T": 104525,
+      "BioPlex_HCT116": 64613,
+      "asclepia_human_core": 1,
+      "ChEMBL_curated": 5,
+      "BiGG": 296
+    },
+    "n_contradictions_detected": 1206,
+    "n_multi_source_pairs_resolved": 28675,
+    "priority_order": [
+      "experimental",
+      "curated_stoichiometry",
+      "curated_database",
+      "functional_association",
+      "computational_prediction",
+      "synthetic"
+    ],
+    "sample_resolved_edge": {
+      "source": "PROTEIN:P04637",
+      "target": "PROTEIN:Q00987",
+      "relation": "INTERACTS_WITH",
+      "winning_source": "BioPlex_HCT116",
+      "winning_evidence_type": "experimental",
+      "winning_confidence": 1.0,
+      "n_records_merged": 4,
+      "evidence_history": [
+        {
+          "source_db": "BioPlex_HCT116",
+          "evidence_type": "experimental",
+          "confidence": 1.0,
+          "tissue_context": "HCT116",
+          "is_synthetic": false
+        },
+        {
+          "source_db": "STRING",
+          "evidence_type": "experimental",
+          "confidence": 0.999,
+          "tissue_context": null,
+          "is_synthetic": false
+        },
+        {
+          "source_db": "BioPlex_293T",
+          "evidence_type": "experimental",
+          "confidence": 0.9805,
+          "tissue_context": "HEK293T",
+          "is_synthetic": false
+        },
+        {
+          "source_db": "STRING_fixture",
+          "evidence_type": "curated_database",
+          "confidence": 0.99,
+          "tissue_context": null,
+          "is_synthetic": false
+        }
+      ]
+    }
+  },
+  "p4_residue_specific_esm2_llr": {
+    "n_verified_missense": 600,
+    "n_genes": 22,
+    "zero_shot_esm2_650m_llr": {
+      "roc_auc": 0.9152,
+      "roc_auc_ci95": [
+        0.8889,
+        0.9372
+      ],
+      "pr_auc": 0.968,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0113,
+      "brier_score": 0.1391,
+      "ece": 0.1415
+    },
+    "grantham_only_5fold": {
+      "roc_auc": 0.6682,
+      "roc_auc_ci95": [
+        0.6178,
+        0.7219
+      ],
+      "pr_auc": 0.8425,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0113,
+      "brier_score": 0.1815,
+      "ece": 0.0402
+    },
+    "biophysical_deltas_5fold": {
+      "roc_auc": 0.6952,
+      "roc_auc_ci95": [
+        0.6475,
+        0.7462
+      ],
+      "pr_auc": 0.8341,
+      "precision_at_5": 0.8,
+      "recall_at_5": 0.0091,
+      "brier_score": 0.1754,
+      "ece": 0.0532
+    },
+    "combined_phys_plus_esm2_llr_5fold": {
+      "roc_auc": 0.905,
+      "roc_auc_ci95": [
+        0.8734,
+        0.9287
+      ],
+      "pr_auc": 0.9635,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0113,
+      "brier_score": 0.1057,
+      "ece": 0.0287
+    },
+    "tier_zero_shot_llr": {
+      "1_star": {
+        "n": 143,
+        "roc_auc": 0.9286,
+        "roc_auc_ci95": [
+          0.8689,
+          0.9723
+        ],
+        "pr_auc": 0.9763,
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.0446,
+        "brier_score": 0.1119,
+        "ece": 0.1307
+      },
+      "2_star": {
+        "n": 457,
+        "roc_auc": 0.9106,
+        "roc_auc_ci95": [
+          0.8869,
+          0.9347
+        ],
+        "pr_auc": 0.9664,
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.0152,
+        "brier_score": 0.1476,
+        "ece": 0.1451
+      }
+    }
+  },
+  "p5_organism_validation": {
+    "reference_citation": "Textbook/ADA 75g OGTT healthy vs Impaired Glucose Tolerance (IGT) profiles (phenomenological reference, NOT clinical cohort)",
+    "calibration_healthy_rmse_mg_dl": 20.15,
+    "heldout_igt_validation_rmse_mg_dl": 51.55,
+    "simple_exp_baseline_igt_rmse_mg_dl": 49.48,
+    "jacobian_condition_number": 2885.1,
+    "extension_experimental": true,
+    "clinical_use_permitted": false
+  },
+  "runtime_seconds": 86.5
+}

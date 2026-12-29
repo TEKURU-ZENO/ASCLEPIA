@@ -5,10 +5,11 @@
     "checkpoint_path": null,
     "engine": "integration_engine",
     "extra": {},
-    "intended_use": "Cross-scale computational hypothesis exploration.",
+    "intended_use": "Historical synthetic demonstration of cross-scale DAG contracts (replaced on real data by asclepia_elasticnet_cross_scale_v37).",
     "license": "Apache-2.0",
     "limitations": [
-      "Organism-scale physiological modeling is explicitly unsupported."
+      "SYNTHETIC DEMO ONLY (R2=0.7777 is from synthetic scenario data, not real patient cohorts).",
+      "Organism-scale physiological ODE remains experimental with clinical_use_permitted=false."
     ],
     "metrics": {
       "best_single_scale_r2": 0.4324,
@@ -16,10 +17,10 @@
       "integration_gain_r2": 0.3453
     },
     "model_id": "asclepia_cross_scale_integrator_v0.9",
-    "name": "Cross-Scale Evidence-Aware Integrator",
+    "name": "[SYNTHETIC DEMO] Cross-Scale Evidence-Aware Integrator",
     "registered_at": "2026-12-28T05:27:47.914339+00:00",
-    "split_strategy": "scenario_validation",
-    "status": "current_verified",
+    "split_strategy": "synthetic_scenario_validation",
+    "status": "synthetic_demo",
     "training_dataset_ids": [
       "asclepia_ref_proteins_v0.2",
       "asclepia_ref_cds_v0.3"
@@ -32,10 +33,10 @@
     "checkpoint_path": null,
     "engine": "multiomics_engine",
     "extra": {},
-    "intended_use": "Cross-modal representation learning research.",
+    "intended_use": "Synthetic unit/demo baseline (replaced on real cohorts by multiomics_tcga_brca_gpu_v2).",
     "license": "Apache-2.0",
     "limitations": [
-      "Evaluated on synthetic matched 4-omics cohort; validate on TCGA/ROSMAP before biological claims."
+      "SYNTHETIC DEMO ONLY: evaluated on synthetic matched 4-omics cohort."
     ],
     "metrics": {
       "poe_vae_ari": 0.4145,
@@ -44,10 +45,10 @@
       "retrieval_recall_at_5": 0.8667
     },
     "model_id": "asclepia_poe_vae_infonce_v0.5",
-    "name": "Multi-Omics PoE-VAE + InfoNCE",
+    "name": "[SYNTHETIC DEMO] Multi-Omics PoE-VAE + InfoNCE",
     "registered_at": "2026-12-28T05:27:47.912998+00:00",
-    "split_strategy": "heldout_cohort_25pct",
-    "status": "current_verified",
+    "split_strategy": "synthetic_heldout_cohort_25pct",
+    "status": "synthetic_demo",
     "training_dataset_ids": [
       "asclepia_synthetic_multiomics_v0.5"
     ],
@@ -59,10 +60,10 @@
     "checkpoint_path": null,
     "engine": "protein_engine",
     "extra": {},
-    "intended_use": "Research benchmark for leak-free PPI link prediction.",
+    "intended_use": "16-protein unit/regression fixture baseline (replaced by ppi_inductive_head_esm2_650m_ppi4).",
     "license": "Apache-2.0",
     "limitations": [
-      "Trained on 16-protein minimal fixture; requires full STRING/UniProt benchmarking."
+      "FIXTURE BASELINE ONLY: trained on 16-protein minimal fixture; not a biological benchmark."
     ],
     "metrics": {
       "baseline_cosine_roc_auc": 0.5926,
@@ -70,10 +71,10 @@
       "roc_auc": 0.2099
     },
     "model_id": "asclepia_ppi_graphsage_v0.2",
-    "name": "GraphSAGE PPI Link Predictor",
+    "name": "[FIXTURE] GraphSAGE PPI Link Predictor",
     "registered_at": "2026-12-28T05:27:47.911805+00:00",
-    "split_strategy": "node_disjoint",
-    "status": "current_verified",
+    "split_strategy": "node_disjoint_16prot_fixture",
+    "status": "fixture_baseline",
     "training_dataset_ids": [
       "asclepia_ref_proteins_v0.2"
     ],
@@ -85,20 +86,20 @@
     "checkpoint_path": null,
     "engine": "tissue_engine",
     "extra": {},
-    "intended_use": "Spatial transcriptomics domain classification benchmark.",
+    "intended_use": "Synthetic spatial unit/demo baseline (replaced on real 10x Visium by spatial_residual_sage_visium_v2).",
     "license": "Apache-2.0",
     "limitations": [
-      "Isotropic 2-hop GCN can oversmooth thin boundary niches; validate on real 10x Visium data."
+      "SYNTHETIC DEMO ONLY: evaluated on synthetic spatial tissue spots."
     ],
     "metrics": {
       "gcn_test_accuracy": 0.9,
       "mlp_baseline_accuracy": 1.0
     },
     "model_id": "asclepia_spatial_gcn_v0.6",
-    "name": "Spatial Domain GCN",
+    "name": "[SYNTHETIC DEMO] Spatial Domain GCN",
     "registered_at": "2026-12-28T05:27:47.913735+00:00",
-    "split_strategy": "heldout_spot_30pct",
-    "status": "current_verified",
+    "split_strategy": "synthetic_heldout_spot_30pct",
+    "status": "synthetic_demo",
     "training_dataset_ids": [
       "asclepia_synthetic_visium_v0.6"
     ],
@@ -242,9 +243,11 @@
     "checkpoint_sha256": "e5d079a81345ed5ff30faf28fc5ad21a3bdef52b33560eb0e00d87f0af2f3f6b",
     "engine": "protein_engine",
     "extra": {},
-    "intended_use": "",
+    "intended_use": "Historical transductive baseline on 80-protein subset (NOT cold-start inductive).",
     "license": "Apache-2.0",
-    "limitations": [],
+    "limitations": [
+      "Transductive edge split on 80-protein subset; use ppi_inductive_head_esm2_650m_ppi4 for cold-start claims."
+    ],
     "metrics": {
       "best_val_roc_auc": 0.9264,
       "test_brier": 0.1165,
@@ -253,10 +256,10 @@
       "test_roc_auc": 0.9162
     },
     "model_id": "ppi_graphsage_esm2_650m",
-    "name": "GraphSAGE PPI (ESM-2 650M, 1,280-d)",
+    "name": "GraphSAGE PPI (ESM-2 650M, 1,280-d, transductive)",
     "registered_at": "2026-12-28T09:26:57.665415+00:00",
     "split_strategy": "transductive_70_10_20",
-    "status": "current_verified",
+    "status": "transductive_baseline",
     "training_dataset_ids": [
       "uniprot_human_expanded",
       "string_human_expanded_700"
@@ -270,10 +273,10 @@
     "checkpoint_sha256": "4071ae4b20208244ebbafe2135dc4a27e463ae75b20b46aab7da266ae49ef690",
     "engine": "protein_engine",
     "extra": {},
-    "intended_use": "",
+    "intended_use": "Historical 150M transductive baseline (superseded by 650M PPI-4).",
     "license": "Apache-2.0",
     "limitations": [
-      "Inductive cold-start performance remains modest even with ESM-2; scale to larger interactomes."
+      "Superseded historical 150M transductive baseline on 80-protein subset."
     ],
     "metrics": {
       "best_val_roc_auc": 0.9327,
@@ -283,10 +286,10 @@
       "test_roc_auc": 0.9228
     },
     "model_id": "ppi_graphsage_esm2_t30_150M_640d",
-    "name": "GraphSAGE PPI (esm2_t30_150M_640d)",
+    "name": "[SUPERSEDED] GraphSAGE PPI (esm2_t30_150M_640d)",
     "registered_at": "2026-12-28T09:08:10.407169+00:00",
     "split_strategy": "transductive_70_10_20_and_inductive_3seed",
-    "status": "current_verified",
+    "status": "superseded_historical",
     "training_dataset_ids": [
       "uniprot_human_expanded",
       "string_human_expanded_700"
@@ -410,5 +413,79 @@
       "10x_visium_mouse_brain_ant_v1"
     ],
     "version": "2.0.0"
+  },
+  "asclepia_elasticnet_cross_scale_v37": {
+    "architecture": "StandardScaler + Sparse L1/L2 ElasticNet (alpha=0.1, l1_ratio=0.5) on CNA+mRNA",
+    "category": "integration",
+    "checkpoint_path": null,
+    "checkpoint_sha256": null,
+    "engine": "integration_engine",
+    "extra": {
+      "artifact": "research/results/manifests/v37_validation_closure_suite.json",
+      "in_silico_only": true,
+      "experimentally_validated": false
+    },
+    "intended_use": "Real-data cross-cohort CNA+mRNA to RPPA protein abundance prediction research.",
+    "license": "Apache-2.0",
+    "limitations": [
+      "Validated on TCGA-BRCA (n=458) and TCGA-LUAD (n=307) 49-protein RPPA panels only; not clinically validated.",
+      "Linear sparse fusion; no nonlinear pathway graph conditioning."
+    ],
+    "metrics": {
+      "zero_shot_brca_to_luad_r2": 0.1214,
+      "zero_shot_brca_to_luad_mrna_only_r2": 0.0655,
+      "zero_shot_luad_to_brca_r2": 0.0887,
+      "zero_shot_luad_to_brca_mrna_only_r2": 0.0472,
+      "pooled_to_brca_heldout_r2": 0.1952,
+      "pooled_to_luad_heldout_r2": 0.1757
+    },
+    "model_id": "asclepia_elasticnet_cross_scale_v37",
+    "name": "Sparse ElasticNet Cross-Scale Fusion (TCGA-BRCA <-> LUAD)",
+    "registered_at": "2026-12-29T14:26:00+00:00",
+    "split_strategy": "zero_shot_bidirectional_cohort_transfer_and_pooled_75_25",
+    "status": "current_verified",
+    "training_dataset_ids": [
+      "tcga_brca_expanded_multiomics",
+      "tcga_luad_expanded_multiomics"
+    ],
+    "version": "3.7.0"
+  },
+  "clinvar_missense_esm2_650m_llr_v37": {
+    "architecture": "Residue-specific ESM-2 650M masked-marginal LLR (251-AA local window) + optional biophysical logistic calibrator",
+    "base_model_id": "facebook/esm2_t33_650M_UR50D",
+    "category": "task_specific",
+    "checkpoint_path": null,
+    "checkpoint_sha256": null,
+    "engine": "genome_engine",
+    "extra": {
+      "artifact": "research/results/manifests/v37_validation_closure_suite.json",
+      "in_silico_only": true,
+      "experimentally_validated": false
+    },
+    "intended_use": "In-silico missense variant effect research benchmark on exact UniProt-verified coordinates.",
+    "license": "Apache-2.0",
+    "limitations": [
+      "Evaluated on 600 exact UniProt-verified ClinVar missense SNVs across 22 genes; clinical pathogenicity != biochemical stability.",
+      "Zero-shot LLR requires post-hoc calibration (ECE 0.1415 -> 0.0287 with gene-disjoint logistic calibration)."
+    ],
+    "metrics": {
+      "zero_shot_roc_auc": 0.9152,
+      "zero_shot_pr_auc": 0.968,
+      "zero_shot_ece": 0.1415,
+      "combined_5fold_gene_disjoint_roc_auc": 0.905,
+      "combined_5fold_gene_disjoint_ece": 0.0287,
+      "grantham_only_roc_auc": 0.6682,
+      "biophysical_deltas_roc_auc": 0.6952
+    },
+    "model_id": "clinvar_missense_esm2_650m_llr_v37",
+    "name": "Residue-Specific ESM-2 650M Masked-Marginal LLR (ClinVar Missense)",
+    "registered_at": "2026-12-29T14:26:00+00:00",
+    "split_strategy": "zero_shot_and_5fold_gene_disjoint",
+    "status": "current_verified",
+    "training_dataset_ids": [
+      "clinvar_grch38_large_balanced",
+      "uniprot_human_ppi4_19243"
+    ],
+    "version": "3.7.0"
   }
 }
