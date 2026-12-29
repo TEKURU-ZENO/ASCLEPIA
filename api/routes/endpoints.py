@@ -105,6 +105,11 @@ def simulation_ogtt(body: EngineRequest) -> dict[str, Any]:
     return _exec("integration_engine", body.model_copy(update={"task": "organism_ogtt"}), "organism_ogtt")
 
 
+@router.post("/simulation/flagship/variant-to-cell")
+def simulation_flagship_variant_to_cell(body: EngineRequest) -> dict[str, Any]:
+    return _exec("integration_engine", body.model_copy(update={"task": "flagship_variant_to_cell"}), "flagship_variant_to_cell")
+
+
 @router.post("/agents/query")
 def agents_query(body: AgentQueryRequest) -> dict[str, Any]:
     svc = get_service()

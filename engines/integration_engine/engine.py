@@ -66,7 +66,7 @@ class IntegrationEngine(BaseBiologicalEngine):
     name = "integration_engine"
     version = "0.9.0"
     scale = BiologicalScale.SYSTEM
-    supported_tasks = ("mutation_to_phenotype", "drug_simulation", "simulate", "organism_extension", "organism_ogtt", "elasticnet_fusion")
+    supported_tasks = ("mutation_to_phenotype", "drug_simulation", "simulate", "organism_extension", "organism_ogtt", "elasticnet_fusion", "flagship_variant_to_cell")
 
     def __init__(
         self,
@@ -145,6 +145,39 @@ class IntegrationEngine(BaseBiologicalEngine):
                     )
                 ],
                 provenance=self.make_provenance(request, model_id="asclepia_elasticnet_cross_scale_v37"),
+                in_silico_only=True,
+                experimentally_validated=False,
+            )
+        if task == "flagship_variant_to_cell":
+            from pipelines.flagship_variant_to_cell import run_flagship_variant_to_cell
+
+            p = request.payload
+            dag = run_flagship_variant_to_cell(
+                gene=str(p.get("gene", "KRAS")),
+                cds_pos=int(p.get("cds_pos", 35)),
+                ref=str(p.get("ref", "G")),
+                alt=str(p.get("alt", "A")),
+                seed=request.seed,
+                use_llr=bool(p.get("use_llr", False)),
+                kg=self.kg,
+                genome_engine=self.genome_engine,
+                protein_engine=self.protein_engine,
+                cellular_engine=self.cellular_engine,
+            )
+            return EngineOutput(
+                engine_name=self.name,
+                engine_version=self.version,
+                scale=BiologicalScale.SYSTEM,
+                task=task,
+                results=dag.model_dump(),
+                evidence=[
+                    EvidenceRecord(
+                        source="pipelines.flagship_variant_to_cell",
+                        evidence_level=EvidenceLevel.MODEL_PREDICTION,
+                        description=f"Flagship 1 executed {dag.supported_hop_count} supported hops; stopped at {dag.stopped_at_transition}.",
+                    )
+                ],
+                provenance=self.make_provenance(request, model_id="flagship_1_variant_to_cell_v310"),
                 in_silico_only=True,
                 experimentally_validated=False,
             )

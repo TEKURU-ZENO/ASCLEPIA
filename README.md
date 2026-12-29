@@ -160,3 +160,8 @@ Executed cleanly from committed revisions `af98b6c` & `fbe5664` (`run_grade=rele
 - **Safe Non-Pickle KG Snapshot & Categorized Setup**: Replaced gzip pickle with safe JSONL.gz tables (`nodes.jsonl.gz` + `edges.jsonl.gz` + `manifest.json`) and added `--readiness-report` (`required` / `optional` / `external`).
 - **4-State OGTT Route**: Wired `organism_ogtt` in `IntegrationEngine` and `POST /api/simulation/ogtt` returning `ogtt_four_state_gut_absorption_ode_v0.2` (`clinical_use_permitted=False`).
 - **Release Consistency Gate**: Regenerated `manuscript_draft.md` promoting `v3.9.0`/`v3.8.0` canonical results to title/header/abstract and added `scripts/check_release_consistency.py` to CI.
+
+### `v3.10.0` — Biological Transition Framework, KG `v3.0` Queries & Flagship 1 (`Variant → Cell`)
+- **Formal `BiologicalTransition` Contract (`core/schemas/transitions.py`)**: Enforces typed statuses (`SUPPORTED`, `SUPPORTED_WITH_ASSUMPTIONS`, `INSUFFICIENT_EVIDENCE`, `UNAVAILABLE`, `REJECTED`) and `CausalEvidenceTier`; **forbids numeric effects on non-supported transitions**.
+- **KG `v3.0` Assay Separation (`knowledge_graph/graph.py`)**: Added `query_physical_interactions()` vs `query_functional_associations()` and `validate_evidence_records()` so STRING functional associations never masquerade as direct physical interactions.
+- **Flagship 1 Pipeline (`pipelines/flagship_variant_to_cell.py` + `POST /api/simulation/flagship/variant-to-cell`)**: Executes `KRAS p.G12D` across genome → transcript → protein → sequence/LLR → crystal PDB (`KRAS_4OBE`) → assay-stratified KG → MAPK ODE, then honestly stops at `cell_to_tissue=INSUFFICIENT_EVIDENCE` and `tissue_to_organism=UNAVAILABLE`.

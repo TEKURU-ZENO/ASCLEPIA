@@ -147,6 +147,44 @@ class BiologicalKnowledgeGraph:
             out.append({"node_id": src, "direction": "in", **data, "node": dict(self.graph.nodes[src])})
         return out
 
+    def query_physical_interactions(self, protein_node_id: str, *, min_confidence: float = 0.0) -> list[dict[str, Any]]:
+        """Return ONLY direct experimental/physical interactions (excludes functional STRING associations)."""
+        out = []
+        for nb in self.neighbors(protein_node_id, relation=RelationType.INTERACTS_WITH):
+            if nb.get("evidence_type") == "experimental" and float(nb.get("confidence", 0.0)) >= min_confidence:
+                out.append(nb)
+        return sorted(out, key=lambda d: -float(d.get("confidence", 0.0)))
+
+    def query_functional_associations(self, protein_node_id: str, *, min_confidence: float = 0.0) -> list[dict[str, Any]]:
+        """Return functional-association edges separately so they never masquerade as physical interactions."""
+        out = []
+        for nb in self.neighbors(protein_node_id, relation=RelationType.INTERACTS_WITH):
+            if nb.get("evidence_type") != "experimental" and float(nb.get("confidence", 0.0)) >= min_confidence:
+                out.append(nb)
+        return sorted(out, key=lambda d: -float(d.get("confidence", 0.0)))
+
+    def validate_evidence_records(self) -> dict[str, Any]:
+        """Audit edge provenance completeness across the KG (v3.0 evidence contract)."""
+        required = ("relation", "source", "evidence_type", "confidence")
+        n_total = self.graph.number_of_edges()
+        n_missing = 0
+        n_experimental = 0
+        n_functional = 0
+        for _, _, d in self.graph.edges(data=True):
+            if any(d.get(k) in (None, "") for k in required):
+                n_missing += 1
+            if d.get("evidence_type") == "experimental":
+                n_experimental += 1
+            elif d.get("evidence_type") == "functional_association":
+                n_functional += 1
+        return {
+            "n_edges": n_total,
+            "n_missing_required_fields": n_missing,
+            "completeness_fraction": round(1.0 - (n_missing / max(n_total, 1)), 5),
+            "n_experimental_edges": n_experimental,
+            "n_functional_association_edges": n_functional,
+        }
+
     def subgraph(self, center_id: str, *, depth: int = 1) -> dict[str, Any]:
         if not self.graph.has_node(center_id):
             return {"nodes": [], "edges": []}
