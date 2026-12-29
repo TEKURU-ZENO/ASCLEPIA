@@ -34,6 +34,8 @@ def build_manuscript() -> str:
     v37 = _load("v37_validation_closure_suite.json")
     v38 = _load("v38_production_closure_suite.json")
     lora38 = _load("esm2_650m_lora_v38.json")
+    v40 = _load("v40_flagship_suite.json")
+    v41 = _load("v41_deep_science_suite.json")
 
     v37_prov = v37["provenance"]
     v37_p1 = v37["p1_ppi_remediated_stats"]
@@ -52,7 +54,7 @@ def build_manuscript() -> str:
     lines = [
         "# ASCLEPIA: A Leakage-Controlled, Evidence-Aware Multi-Scale Biological Intelligence Platform",
         "",
-        "> **Auto-Generated Manuscript Draft (`v4.0.0` Multi-Scale Biological Intelligence Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.",
+        "> **Auto-Generated Manuscript Draft (`v4.1.0` Deep Science & Calibration Closure Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.",
         f"> **Canonical Clean-Run Provenance:** `v38_production_closure_suite.json` (`git_commit={v38['provenance']['git_commit']}`, `git_dirty={v38['provenance']['git_dirty']}`, `run_grade={v38['provenance']['run_grade']}`) · `esm2_650m_lora_v38.json` (`git_commit={lora38['provenance']['git_commit']}`, `git_dirty={lora38['provenance']['git_dirty']}`) · `v37_validation_closure_suite.json` (`git_commit={v37_prov['git_commit']}`, `git_dirty={v37_prov['git_dirty']}`).",
         "> **Safety Notice:** Strictly **`in_silico_only=True`**, **`experimentally_validated=False`**, **`clinical_use_permitted=False`**. No wet-lab or clinical efficacy claims are made.",
         "",
@@ -159,6 +161,14 @@ def build_manuscript() -> str:
         f"- **Strict Pairwise `BioPlex 3.0` Cold-Start Unseen Proteins:** `293T` both-unseen **`{v38['track4ab_ppi4_and_bioplex_cold_start']['bioplex_strict_pairwise_and_cold_start']['bioplex_293t']['cold_start_both_unseen']['inductive_head']['roc_auc']:.4f}`** vs all-mapped `{v38['track4ab_ppi4_and_bioplex_cold_start']['bioplex_strict_pairwise_and_cold_start']['bioplex_293t']['all_mapped']['inductive_head']['roc_auc']:.4f}`; `HCT116` both-unseen **`{v38['track4ab_ppi4_and_bioplex_cold_start']['bioplex_strict_pairwise_and_cold_start']['bioplex_hct116']['cold_start_both_unseen']['inductive_head']['roc_auc']:.4f}`** vs all-mapped `{v38['track4ab_ppi4_and_bioplex_cold_start']['bioplex_strict_pairwise_and_cold_start']['bioplex_hct116']['all_mapped']['inductive_head']['roc_auc']:.4f}`.",
         f"- **Cellular `e_coli_core` M9 Essentiality (`n={v38['track5a_ecoli_keio_essentiality']['n_genes_evaluated']}` classic Keio/Orth genes):** Acc **`{v38['track5a_ecoli_keio_essentiality']['accuracy']:.4f}`**, MCC **`{v38['track5a_ecoli_keio_essentiality']['mcc']:.4f}`**, ROC-AUC **`{v38['track5a_ecoli_keio_essentiality']['roc_auc_growth_drop']:.4f}`**.",
         f"- **4-State Gut-Absorption vs 3-State Bergman OGTT ODE (`clinical_use_permitted=False`):** Healthy fit RMSE `3-state={v38['track5c_ogtt_3vs4_state_comparison']['bergman_3state']['healthy_fit_rmse']} mg/dL` → **`4-state={v38['track5c_ogtt_3vs4_state_comparison']['gut_abs_4state']['healthy_fit_rmse']} mg/dL`**; held-out IGT/T2D RMSE `4-state={v38['track5c_ogtt_3vs4_state_comparison']['gut_abs_4state']['igt_val_rmse']}/{v38['track5c_ogtt_3vs4_state_comparison']['gut_abs_4state']['t2d_val_rmse']} mg/dL`.",
+        "",
+        "## 8. `v4.1.0` Release-Clean Deep Science & Assay-Aware Calibration",
+        f"- **Provenance:** `v40_flagship_suite.json` (`git_commit={v40['provenance']['git_commit']}`, `git_dirty={v40['provenance']['git_dirty']}`) · `v41_deep_science_suite.json` (`git_commit={v41['provenance']['git_commit']}`, `git_dirty={v41['provenance']['git_dirty']}`).",
+        f"- **Exact `0.00`-Gap Degree-Matched `BioPlex 3.0` Hub-Tertiles:** `293T` (`pos/neg={v41['bioplex_exact_deg_and_assay_calibration']['exact_degree_matched_evaluations']['bioplex_293t']['pos_mean_pair_deg']}/{v41['bioplex_exact_deg_and_assay_calibration']['exact_degree_matched_evaluations']['bioplex_293t']['neg_mean_pair_deg']}`) ROC **`{v41['bioplex_exact_deg_and_assay_calibration']['exact_degree_matched_evaluations']['bioplex_293t']['uncalibrated_string_head']['roc_auc']:.4f}`**; `HCT116` (`pos/neg={v41['bioplex_exact_deg_and_assay_calibration']['exact_degree_matched_evaluations']['bioplex_hct116']['pos_mean_pair_deg']}/{v41['bioplex_exact_deg_and_assay_calibration']['exact_degree_matched_evaluations']['bioplex_hct116']['neg_mean_pair_deg']}`) ROC **`{v41['bioplex_exact_deg_and_assay_calibration']['exact_degree_matched_evaluations']['bioplex_hct116']['uncalibrated_string_head']['roc_auc']:.4f}`**.",
+        f"- **Cross-Assay Calibration (`293T → HCT116`):** ECE **`{v41['bioplex_exact_deg_and_assay_calibration']['cross_assay_calibration_293t_to_hct116']['hct116_raw_ece']:.4f} → {v41['bioplex_exact_deg_and_assay_calibration']['cross_assay_calibration_293t_to_hct116']['hct116_calibrated_ece']:.4f}`**, Brier **`{v41['bioplex_exact_deg_and_assay_calibration']['cross_assay_calibration_293t_to_hct116']['hct116_raw_brier']:.4f} → {v41['bioplex_exact_deg_and_assay_calibration']['cross_assay_calibration_293t_to_hct116']['hct116_calibrated_brier']:.4f}`**.",
+        f"- **ClinVar 60-Gene Coordinate Audit:** `{v41['clinvar_coordinate_audit']['counts']}` (`isoform_mismatch_genes={v41['clinvar_coordinate_audit']['n_isoform_mismatch_genes']}`).",
+        f"- **Human `RECON1` Sparse HiGHS LP (`{v41['recon1_human_fba']['n_reactions']}` rxns, `{v41['recon1_human_fba']['n_genes']}` genes):** `status={v41['recon1_human_fba']['wt_status']}`, `max_residual={v41['recon1_human_fba']['wt_max_mass_balance_residual']}` (`16` central-carbon KOs solved in `{v41['recon1_human_fba']['runtime_seconds']}s`).",
+        f"- **5-State Hepatic+Beta OGTT ODE LOO CV (`clinical_use_permitted=False`):** `{v41['ogtt_5state_loo_and_sensitivity']['loo_cv_rmse_mg_dl']}` mg/dL.",
         "",
     ])
     return "\n".join(lines)

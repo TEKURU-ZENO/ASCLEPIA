@@ -1,0 +1,263 @@
+{
+  "benchmark_id": "v41_deep_science_suite",
+  "provenance": {
+    "git_commit": "4dbb11baab6c0aad29f1f10132626943a716024d",
+    "git_dirty": false,
+    "run_grade": "release_clean",
+    "script_path": "scripts/run_v41_deep_science.py",
+    "script_sha256": "a79123d17e5d862157f8514e45f50830478be451ff8297e353de3ae4f99da6d6",
+    "requirements_lock_sha256": "924605885d365459b2c07b3849f7f6f663af073aa6f13bceaac351980fe1f80d",
+    "captured_at": "2026-12-29T16:44:56.249154+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "in_silico_only": true,
+  "experimentally_validated": false,
+  "clinical_use_permitted": false,
+  "recon1_human_fba": {
+    "model_id": "bigg_RECON1",
+    "n_reactions": 3741,
+    "n_metabolites": 2766,
+    "n_genes": 1905,
+    "objective_reaction": [
+      "S6T14g"
+    ],
+    "wt_status": "optimal",
+    "wt_objective_value": 0.0,
+    "wt_max_mass_balance_residual": 5.66e-09,
+    "knockouts": {
+      "HK1": {
+        "n_bigg_gene_ids": 5,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "HK2": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "G6PD": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "PKM": {
+        "n_bigg_gene_ids": 3,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "LDHA": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "PFKM": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "CS": {
+        "n_bigg_gene_ids": 2,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "IDH1": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "PDHA1": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "GLS": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "SDHA": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "GAPDH": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "PGK1": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "GPI": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "ENO1": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      },
+      "TPI1": {
+        "n_bigg_gene_ids": 1,
+        "n_rxns_blocked": 0,
+        "status": "optimal",
+        "rel_biomass": 0.0
+      }
+    },
+    "runtime_seconds": 1.6
+  },
+  "bioplex_exact_deg_and_assay_calibration": {
+    "checkpoint_verified_sha256": "69cdc4dd94537bc44390b993c6f9e486e95278cbac4554040b7b21d828d2f888",
+    "exact_degree_matched_evaluations": {
+      "bioplex_293t": {
+        "n_pos_sampled": 20000,
+        "pos_mean_pair_deg": 94.03,
+        "neg_mean_pair_deg": 94.03,
+        "degree_gap": 0.0,
+        "uncalibrated_string_head": {
+          "roc_auc": 0.6207,
+          "roc_auc_ci95": [
+            0.6151,
+            0.6262
+          ],
+          "pr_auc": 0.6456,
+          "precision_at_5": 0.4,
+          "recall_at_5": 0.0001,
+          "brier_score": 0.3197,
+          "ece": 0.27
+        },
+        "tertiles": {
+          "low_degree": {
+            "n_pos": 6727,
+            "roc_auc": 0.6388
+          },
+          "mid_degree": {
+            "n_pos": 6686,
+            "roc_auc": 0.602
+          },
+          "high_degree": {
+            "n_pos": 6587,
+            "roc_auc": 0.6215
+          }
+        }
+      },
+      "bioplex_hct116": {
+        "n_pos_sampled": 20000,
+        "pos_mean_pair_deg": 97.92,
+        "neg_mean_pair_deg": 97.92,
+        "degree_gap": 0.0,
+        "uncalibrated_string_head": {
+          "roc_auc": 0.6384,
+          "roc_auc_ci95": [
+            0.6329,
+            0.6441
+          ],
+          "pr_auc": 0.6617,
+          "precision_at_5": 0.8,
+          "recall_at_5": 0.0002,
+          "brier_score": 0.3097,
+          "ece": 0.2598
+        },
+        "tertiles": {
+          "low_degree": {
+            "n_pos": 6694,
+            "roc_auc": 0.6566
+          },
+          "mid_degree": {
+            "n_pos": 6743,
+            "roc_auc": 0.6156
+          },
+          "high_degree": {
+            "n_pos": 6563,
+            "roc_auc": 0.6463
+          }
+        }
+      }
+    },
+    "cross_assay_calibration_293t_to_hct116": {
+      "calibrator_params": {
+        "coef": 0.167,
+        "intercept": 0.234,
+        "n_samples": 40000.0,
+        "positive_rate": 0.5
+      },
+      "hct116_raw_ece": 0.2598,
+      "hct116_calibrated_ece": 0.0292,
+      "hct116_raw_brier": 0.3097,
+      "hct116_calibrated_brier": 0.2325,
+      "hct116_roc_auc": 0.6384
+    }
+  },
+  "clinvar_coordinate_audit": {
+    "counts": {
+      "gene_missing_in_uniprot_ppi4": 1781,
+      "exact_canonical_wt_match": 821
+    },
+    "n_matched_genes": 22,
+    "n_missing_genes": 38,
+    "n_isoform_mismatch_genes": 0,
+    "sample_missing_genes": [
+      "ABCA4",
+      "ABCC8",
+      "AGL",
+      "ANKRD11",
+      "APC",
+      "ATM",
+      "BRCA1",
+      "CACNA1A",
+      "CEP290",
+      "CHD7"
+    ],
+    "sample_isoform_mismatch_genes": []
+  },
+  "ogtt_5state_loo_and_sensitivity": {
+    "loo_cv_rmse_mg_dl": {
+      "healthy": 2.89,
+      "igt": 18.77,
+      "t2d": 54.91
+    },
+    "local_sensitivity_plus10pct": {
+      "oral_glucose_dose_mg_dl": {
+        "delta_peak_mg_dl_per_10pct": 3.87,
+        "delta_2h_mg_dl_per_10pct": -0.93
+      },
+      "k_abs_min": {
+        "delta_peak_mg_dl_per_10pct": 2.25,
+        "delta_2h_mg_dl_per_10pct": -1.02
+      },
+      "beta_cell_function": {
+        "delta_peak_mg_dl_per_10pct": -0.68,
+        "delta_2h_mg_dl_per_10pct": -0.69
+      },
+      "hepatic_egp_excess": {
+        "delta_peak_mg_dl_per_10pct": 0.7,
+        "delta_2h_mg_dl_per_10pct": 0.9
+      },
+      "p1_gb_effectiveness": {
+        "delta_peak_mg_dl_per_10pct": -1.24,
+        "delta_2h_mg_dl_per_10pct": 1.28
+      }
+    },
+    "clinical_use_permitted": false
+  },
+  "runtime_seconds": 33.6
+}

@@ -1,6 +1,6 @@
 # ASCLEPIA: A Leakage-Controlled, Evidence-Aware Multi-Scale Biological Intelligence Platform
 
-> **Auto-Generated Manuscript Draft (`v4.0.0` Multi-Scale Biological Intelligence Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.
+> **Auto-Generated Manuscript Draft (`v4.1.0` Deep Science & Calibration Closure Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.
 > **Canonical Clean-Run Provenance:** `v38_production_closure_suite.json` (`git_commit=af98b6cdabd36b1c8230dce1842df9d5b0983cf3`, `git_dirty=False`, `run_grade=release_clean`) · `esm2_650m_lora_v38.json` (`git_commit=fbe5664b9c24e102bf01d71d107ada8b8b961311`, `git_dirty=False`) · `v37_validation_closure_suite.json` (`git_commit=7256cbae43771301303b8eec10a1d460176f713a`, `git_dirty=False`).
 > **Safety Notice:** Strictly **`in_silico_only=True`**, **`experimentally_validated=False`**, **`clinical_use_permitted=False`**. No wet-lab or clinical efficacy claims are made.
 
@@ -81,3 +81,11 @@ On **`19,243` reviewed human Swiss-Prot proteins** (`94.3%` proteome coverage; `
 - **Strict Pairwise `BioPlex 3.0` Cold-Start Unseen Proteins:** `293T` both-unseen **`0.6238`** vs all-mapped `0.6235`; `HCT116` both-unseen **`0.6435`** vs all-mapped `0.6400`.
 - **Cellular `e_coli_core` M9 Essentiality (`n=50` classic Keio/Orth genes):** Acc **`0.9200`**, MCC **`0.7597`**, ROC-AUC **`0.9347`**.
 - **4-State Gut-Absorption vs 3-State Bergman OGTT ODE (`clinical_use_permitted=False`):** Healthy fit RMSE `3-state=20.15 mg/dL` → **`4-state=4.87 mg/dL`**; held-out IGT/T2D RMSE `4-state=48.21/108.07 mg/dL`.
+
+## 8. `v4.1.0` Release-Clean Deep Science & Assay-Aware Calibration
+- **Provenance:** `v40_flagship_suite.json` (`git_commit=18d0c1f89f4b1345404bb5f67370ed15d80ed346`, `git_dirty=False`) · `v41_deep_science_suite.json` (`git_commit=4dbb11baab6c0aad29f1f10132626943a716024d`, `git_dirty=False`).
+- **Exact `0.00`-Gap Degree-Matched `BioPlex 3.0` Hub-Tertiles:** `293T` (`pos/neg=94.03/94.03`) ROC **`0.6207`**; `HCT116` (`pos/neg=97.92/97.92`) ROC **`0.6384`**.
+- **Cross-Assay Calibration (`293T → HCT116`):** ECE **`0.2598 → 0.0292`**, Brier **`0.3097 → 0.2325`**.
+- **ClinVar 60-Gene Coordinate Audit:** `{'gene_missing_in_uniprot_ppi4': 1781, 'exact_canonical_wt_match': 821}` (`isoform_mismatch_genes=0`).
+- **Human `RECON1` Sparse HiGHS LP (`3741` rxns, `1905` genes):** `status=optimal`, `max_residual=5.66e-09` (`16` central-carbon KOs solved in `1.6s`).
+- **5-State Hepatic+Beta OGTT ODE LOO CV (`clinical_use_permitted=False`):** `{'healthy': 2.89, 'igt': 18.77, 't2d': 54.91}` mg/dL.

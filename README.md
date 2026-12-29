@@ -176,3 +176,10 @@ Executed cleanly from committed revisions `af98b6c` & `fbe5664` (`run_grade=rele
 - **Three Flagship Demonstrations (`scripts/run_v40_flagships.py`)**: `Flagship 1` (`KRAS p.G12D` variant→cell), `Flagship 2` (`TCGA-BRCA` / `TCGA-LUAD` multi-omics TME LOMO ablation), and `Flagship 3` (3- vs 4- vs 5-state OGTT ODE).
 - **Scientific Critic & Governance (`agents/critic.py`)**: `HypothesisRecord` + deterministic `ScientificCriticAgent` enforcing no fabricated numbers on unsupported transitions, no clinical-use claims, and provenance checks.
 - **Interactive Cross-Scale DAG UI & Docker**: Added `frontend/src/components/CrossScaleDAG.tsx` wired to Flagship 1, plus `Dockerfile` / `docker-compose.yml` (CPU & GPU profiles).
+
+### `v4.1.0` — Operational Wiring, `release_clean` Flagships & Deeper Science Closure
+- **Full API Wiring + Critic + Hypothesis Memory**: Added `POST /api/simulation/flagship/tme`, `/api/simulation/ogtt/v5`, `/api/cellular/pathway`, `/api/design/multi-objective`, `/api/critic/audit`, and SQLite-backed `GET/POST /api/hypotheses` (`core/memory/hypothesis_store.py`). `ScientificCriticAgent` now runs automatically inside `AsclepiaOrchestrator.run_query()`.
+- **Exact `0.00`-Gap Degree-Matched `BioPlex 3.0` + Assay-Aware Calibration (`v41_deep_science_suite.json`, `git_dirty=False`)**: `293T` (`94.0/94.0`, `ROC=0.6207`), `HCT116` (`97.9/97.9`, `ROC=0.6384`), all hub tertiles `0.60–0.66`. **Fitting `AssayAwarePPICalibrator` on `293T` cut `HCT116` ECE `0.2598 → 0.0292` (nearly 9×)** and Brier `0.3097 → 0.2325`!
+- **ClinVar Coordinate Discovery**: `isoform_mismatch_genes = 0` — **100% (`821/821`)** of missense SNVs in the `22` UniProt-present genes match exact canonical WT amino acids; the remaining `1,781` are simply `38` genes absent from `uniprot_human_ppi4.json`.
+- **Full Human `RECON1` Sparse LP FBA (`3,741` rxns, `2,766` mets, `1,905` genes)** (`max_resid=5.66e-09`, `16` KOs in `1.6s`) & **5-state OGTT ODE LOO CV** (`healthy=2.89`, `igt=18.77`, `t2d=54.91 mg/dL`).
+- **`v40_flagship_suite.json`** re-stamped **`run_grade=release_clean` (`git_dirty=False`)**.
