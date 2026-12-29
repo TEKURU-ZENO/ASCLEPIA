@@ -110,3 +110,12 @@ Vectorized strict endpoint-matched + training-degree-matched negatives, 3 seeds 
 | **PPI-4 (`node_disjoint`)** | **19,243** | **197,480** | **`0.9223 ± 0.0013`** | **`0.9303`** | **`0.0382`** | `0.5948` | [ppi4_report.md](research/benchmarks/ppi/ppi4_report.md) |
 | **PPI-4 (`cluster_disjoint`, 16,258 clusters)** | **19,243** | **197,480** | **`0.9168 ± 0.0043`** | **`0.9247`** | **`0.0376`** | `0.5969` | [ppi4_report.md](research/benchmarks/ppi/ppi4_report.md) |
 | **PPI-4 Physical (`escore ≥ 0.4`)** | **19,243** | **76,169** | **`0.9371 ± 0.0011`** | **`0.9464`** | **`0.0464`** | — | [ppi4_report.md](research/benchmarks/ppi/ppi4_report.md) |
+
+### `v3.4.0-maxroi` — `ESM-2 3B vs 650M`, External `BioPlex 3.0`, End-to-End LoRA, 60-Gene ClinVar & `ESMFold`
+| Experiment | Key Verified Result | Report |
+|---|---|---|
+| **`ESM-2 3B` vs `650M`** (`2,998` exact shared proteins) | `node_disjoint`: `0.8623 → 0.8641` (`+0.0018`); `cluster_disjoint`: `0.8622 → 0.8629` (`+0.0007`); `physical`: `0.8510 → 0.8503` (`-0.0007`) — frozen backbone plateaus! | [max_roi_report.md](research/benchmarks/v34/max_roi_report.md) |
+| **External `BioPlex 3.0` AP-MS** (`104,525` pairs, zero-shot) | All BioPlex: **`0.6301`** (cos `0.5335`); **Novel non-STRING (`89,642` pairs)**: **`0.5943`** (cos `0.5203`) — exposes real cross-assay shift vs STRING! | [max_roi_report.md](research/benchmarks/v34/max_roi_report.md) |
+| **End-to-End `ESM-2 650M` LoRA** (unseen–unseen) | ROC-AUC **`0.7233`**, PR-AUC **`0.7210`**, `2.98 GB` VRAM, `0` fallbacks. | [max_roi_report.md](research/benchmarks/v34/max_roi_report.md) |
+| **ClinVar GRCh38 (`60` genes, `9,052` ≥1-star SNVs)** | 5-fold gene-disjoint GroupKFold: ROC-AUC **`0.8900`** (`0.8842–0.8958`), PR-AUC **`0.8884`**, ECE **`0.0155`**. | [max_roi_report.md](research/benchmarks/v34/max_roi_report.md) |
+| **`ESMFold` 3D pLDDT (Engine 06)** | `design_4=73.38`, `design_1=73.31`, `wt_kras_60=73.21` vs `random_ctrl=42.18` (**`+31.2` pLDDT**). | [max_roi_report.md](research/benchmarks/v34/max_roi_report.md) |

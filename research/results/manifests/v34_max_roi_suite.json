@@ -1,0 +1,203 @@
+{
+  "benchmark_id": "v34_max_roi_suite",
+  "generated_at": "2026-12-29T11:43:17.410205+00:00",
+  "git_commit": "cf72b931f9696b16caa76cfa0f35603297185429",
+  "in_silico_only": true,
+  "experimentally_validated": false,
+  "esm2_3b_vs_650m": {
+    "n_shared_proteins": 2998,
+    "n_functional_edges": 8904,
+    "n_physical_edges_escore04": 3041,
+    "n_homology_clusters": 2867,
+    "comparisons": {
+      "functional_node_disjoint": {
+        "esm2_650M_1280d": {
+          "roc_auc_mean": 0.8623,
+          "roc_auc_std": 0.0085,
+          "pr_auc_mean": 0.8635,
+          "calibrated_ece_mean": 0.0447,
+          "raw_ece_mean": 0.1328
+        },
+        "esm2_3B_2560d": {
+          "roc_auc_mean": 0.8641,
+          "roc_auc_std": 0.0036,
+          "pr_auc_mean": 0.8642,
+          "calibrated_ece_mean": 0.0494,
+          "raw_ece_mean": 0.1431
+        },
+        "delta_3B_minus_650M_roc_auc": 0.0018
+      },
+      "functional_cluster_disjoint": {
+        "esm2_650M_1280d": {
+          "roc_auc_mean": 0.8622,
+          "roc_auc_std": 0.0023,
+          "pr_auc_mean": 0.8653,
+          "calibrated_ece_mean": 0.051,
+          "raw_ece_mean": 0.122
+        },
+        "esm2_3B_2560d": {
+          "roc_auc_mean": 0.8629,
+          "roc_auc_std": 0.0078,
+          "pr_auc_mean": 0.8646,
+          "calibrated_ece_mean": 0.0427,
+          "raw_ece_mean": 0.1435
+        },
+        "delta_3B_minus_650M_roc_auc": 0.0007
+      },
+      "physical_escore04_node_disjoint": {
+        "esm2_650M_1280d": {
+          "roc_auc_mean": 0.851,
+          "roc_auc_std": 0.0069,
+          "pr_auc_mean": 0.8453,
+          "calibrated_ece_mean": 0.0759,
+          "raw_ece_mean": 0.1471
+        },
+        "esm2_3B_2560d": {
+          "roc_auc_mean": 0.8503,
+          "roc_auc_std": 0.0071,
+          "pr_auc_mean": 0.8459,
+          "calibrated_ece_mean": 0.0702,
+          "raw_ece_mean": 0.1504
+        },
+        "delta_3B_minus_650M_roc_auc": -0.0007
+      }
+    }
+  },
+  "huri_external_validation": {
+    "status": "completed",
+    "source": "BioPlex 3.0 293T AP-MS (Huttlin et al., Cell 2021, Harvard Medical School, direct physical)",
+    "n_external_mapped_to_ppi4": 104525,
+    "n_novel_not_in_string700": 89642,
+    "eval_all_external": {
+      "n_pos": 104525,
+      "n_neg": 104525,
+      "negative_control": "degree_matched_same_BioPlex_protein_pool",
+      "inductive_head": {
+        "roc_auc": 0.6301,
+        "roc_auc_ci95": [
+          0.6277,
+          0.6322
+        ],
+        "pr_auc": 0.6704,
+        "precision_at_5": 1.0,
+        "recall_at_5": 0.0,
+        "brier_score": 0.3252,
+        "ece": 0.2836
+      },
+      "cosine_roc_auc": 0.5335
+    },
+    "eval_novel_zero_string_overlap": {
+      "n_pos": 89642,
+      "n_neg": 89642,
+      "negative_control": "degree_matched_same_BioPlex_protein_pool",
+      "inductive_head": {
+        "roc_auc": 0.5943,
+        "roc_auc_ci95": [
+          0.5918,
+          0.5966
+        ],
+        "pr_auc": 0.6094,
+        "precision_at_5": 0.6,
+        "recall_at_5": 0.0,
+        "brier_score": 0.3591,
+        "ece": 0.3228
+      },
+      "cosine_roc_auc": 0.5203
+    }
+  },
+  "esm2_650m_end_to_end_lora_colab": {
+    "model": "ESM-2 650M fp16 LoRA (end-to-end)",
+    "attn_implementation": "sdpa",
+    "gradient_checkpointing": true,
+    "seed": 42,
+    "n_proteins": 1000,
+    "seq_truncation_aa": 1022,
+    "split": "node-disjoint (both endpoints held out)",
+    "negative_sampling": "degree-matched, 8 quantile bins",
+    "uniform_fallbacks": {
+      "train": 0,
+      "test": 0
+    },
+    "n_train_pos": 1168,
+    "n_train_neg": 1168,
+    "n_test_pos": 134,
+    "n_test_neg": 134,
+    "steps": 600,
+    "batch_pairs_final": 4,
+    "samples_seen": 2400,
+    "epochs": 1.03,
+    "loss_start": 0.6836,
+    "loss_end": 0.5743,
+    "peak_vram_gb": 2.98,
+    "roc_auc": 0.7233,
+    "pr_auc": 0.721,
+    "in_silico_only": true,
+    "experimentally_validated": false
+  },
+  "clinvar_60gene_large": {
+    "n_total_records": 9600,
+    "n_strictly_reviewed": 9052,
+    "n_evaluated": 9052,
+    "n_genes": 60,
+    "n_parsed_missense_grantham": 2602,
+    "review_status_counts": {
+      "no assertion criteria provided": 548,
+      "criteria provided, multiple submitters, no conflicts": 7269,
+      "criteria provided, single submitter": 1783
+    },
+    "grantham_consequence_5fold_gene_disjoint": {
+      "roc_auc": 0.89,
+      "roc_auc_ci95": [
+        0.8842,
+        0.8958
+      ],
+      "pr_auc": 0.8884,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0012,
+      "brier_score": 0.1282,
+      "ece": 0.0155
+    }
+  },
+  "esmfold_design_plddt": {
+    "model": "facebook/esmfold_v1",
+    "candidates": [
+      {
+        "name": "wt_kras_60",
+        "length": 60,
+        "mean_plddt": 73.21,
+        "sequence": "MTEYKLVVVGAGGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETCLLDILDTAG"
+      },
+      {
+        "name": "design_1",
+        "length": 60,
+        "mean_plddt": 73.31,
+        "sequence": "MTEYKLVVVGAGGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVVDGETCLLDILDTAG"
+      },
+      {
+        "name": "design_2",
+        "length": 60,
+        "mean_plddt": 71.95,
+        "sequence": "MTEYKLVVIGAGGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETCLLDILDTGG"
+      },
+      {
+        "name": "design_3",
+        "length": 60,
+        "mean_plddt": 71.3,
+        "sequence": "MTEYKLVVVGAGGVGKSALTVQLIQNHFVDEYDPTTEDSYRKQVVIDGETCLLDVLDTAG"
+      },
+      {
+        "name": "design_4",
+        "length": 60,
+        "mean_plddt": 73.38,
+        "sequence": "MAEYKLVVVGAGGVGKSALTIQLIQNHFVDEYDPTIEDSYKKQVVIDGETCLLDILDTAG"
+      },
+      {
+        "name": "random_ctrl",
+        "length": 60,
+        "mean_plddt": 42.18,
+        "sequence": "ACDEFGHIKLMNPQRSTVWYACDEFGHIKLMNPQRSTVWYACDEFGHIKLMNPQRSTVWY"
+      }
+    ]
+  },
+  "runtime_seconds": 57.6
+}
