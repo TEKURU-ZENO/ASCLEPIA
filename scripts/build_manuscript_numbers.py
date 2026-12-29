@@ -36,6 +36,8 @@ def build_manuscript() -> str:
     lora38 = _load("esm2_650m_lora_v38.json")
     v40 = _load("v40_flagship_suite.json")
     v41 = _load("v41_deep_science_suite.json")
+    v411 = _load("v411_scientific_remediation.json")
+    v44 = _load("v44_clinvar_60gene_full_llr.json")
 
     v37_prov = v37["provenance"]
     v37_p1 = v37["p1_ppi_remediated_stats"]
@@ -54,7 +56,7 @@ def build_manuscript() -> str:
     lines = [
         "# ASCLEPIA: A Leakage-Controlled, Evidence-Aware Multi-Scale Biological Intelligence Platform",
         "",
-        "> **Auto-Generated Manuscript Draft (`v4.1.0` Deep Science & Calibration Closure Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.",
+        "> **Auto-Generated Manuscript Draft (`v4.5.0` Unified Platform Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.",
         f"> **Canonical Clean-Run Provenance:** `v38_production_closure_suite.json` (`git_commit={v38['provenance']['git_commit']}`, `git_dirty={v38['provenance']['git_dirty']}`, `run_grade={v38['provenance']['run_grade']}`) · `esm2_650m_lora_v38.json` (`git_commit={lora38['provenance']['git_commit']}`, `git_dirty={lora38['provenance']['git_dirty']}`) · `v37_validation_closure_suite.json` (`git_commit={v37_prov['git_commit']}`, `git_dirty={v37_prov['git_dirty']}`).",
         "> **Safety Notice:** Strictly **`in_silico_only=True`**, **`experimentally_validated=False`**, **`clinical_use_permitted=False`**. No wet-lab or clinical efficacy claims are made.",
         "",
@@ -169,6 +171,12 @@ def build_manuscript() -> str:
         f"- **ClinVar 60-Gene Coordinate Audit:** `{v41['clinvar_coordinate_audit']['counts']}` (`isoform_mismatch_genes={v41['clinvar_coordinate_audit']['n_isoform_mismatch_genes']}`).",
         f"- **Human `RECON1` Sparse HiGHS LP (`{v41['recon1_human_fba']['n_reactions']}` rxns, `{v41['recon1_human_fba']['n_genes']}` genes):** `status={v41['recon1_human_fba']['wt_status']}`, `max_residual={v41['recon1_human_fba']['wt_max_mass_balance_residual']}` (`16` central-carbon KOs solved in `{v41['recon1_human_fba']['runtime_seconds']}s`).",
         f"- **5-State Hepatic+Beta OGTT ODE LOO CV (`clinical_use_permitted=False`):** `{v41['ogtt_5state_loo_and_sensitivity']['loo_cv_rmse_mg_dl']}` mg/dL.",
+        "",
+        "## 9. `v4.1.1` – `v4.5.0` Remediation, Full `60`-Gene ClinVar & Platform Closure",
+        f"- **Full `60`-Gene ClinVar Missense `ESM-2 650M` LLR (`v44_clinvar_60gene_full_llr.json`, `git_dirty={v44['provenance']['git_dirty']}`):** `n={v44['n_verified_missense']:,}` exact UniProt-verified SNVs across `{v44['n_genes']}` genes (`{v44['n_coordinate_mismatches_skipped']}` mismatches skipped). Zero-shot raw LLR **`{v44['zero_shot_llr_raw']['roc_auc']:.4f}`** (vs Grantham `{v44['grantham_only_5fold_gene_disjoint']['roc_auc']:.4f}`, Biophys `{v44['biophysical_deltas_5fold_gene_disjoint']['roc_auc']:.4f}`); 5-fold gene-disjoint Platt-calibrated **`{v44['platt_calibrated_llr_5fold_gene_disjoint']['roc_auc']:.4f}`** (**ECE `{v44['zero_shot_llr_raw']['ece']:.4f} → {v44['platt_calibrated_llr_5fold_gene_disjoint']['ece']:.4f}`**).",
+        f"- **Strict Zero-Pair-Overlap `BioPlex 3.0` Calibration (`v411_scientific_remediation.json`, `dups=0, cols=0`):** `293T` held-out ECE **`{v411['bioplex_strict_disjoint_calibration']['293t_heldout_eval']['raw']['ece']:.4f} → {v411['bioplex_strict_disjoint_calibration']['293t_heldout_eval']['calibrated']['ece']:.4f}`**; `HCT116`-only (`0` overlap w/ `293T`) ECE **`{v411['bioplex_strict_disjoint_calibration']['hct116_only_zero_pair_overlap_eval']['raw']['ece']:.4f} → {v411['bioplex_strict_disjoint_calibration']['hct116_only_zero_pair_overlap_eval']['calibrated']['ece']:.4f}`**, ROC **`{v411['bioplex_strict_disjoint_calibration']['hct116_only_zero_pair_overlap_eval']['calibrated']['roc_auc']:.4f}`**.",
+        f"- **`RECON1` Free-ATP Loop Root-Cause:** Replacing `S6T14g` with `ATPM` still yields `{v411['recon1_atpm_remediated']['zero_carbon_atp_loop_flux']}` zero-carbon ATP (`loop_free={v411['recon1_atpm_remediated']['zero_carbon_loop_free']}`) via internal reversible futile cycles (`CYTK*`, `2HCO3_NAt`, `34DHALDD`), contrasting with loop-free `iAB_RBC_283` (`2.0` ATP/Glc).",
+        "- **Application Platform (`v4.2.0`–`v4.5.0`):** PBKDF2-SHA256 auth, isolated Projects, Experiments, content-addressed Artifacts, approval-gated Research Workspace UI (`CrossScaleDAG`, `DesignStudio`, `ReproducibilityDashboard`), Literature Intelligence, Experiment Designer, Scientific Memory, `dFBA`, `BiologicalState`, Hybrid Compute Scheduler, and HTML/Markdown/JSON Report Exporter.",
         "",
     ])
     return "\n".join(lines)

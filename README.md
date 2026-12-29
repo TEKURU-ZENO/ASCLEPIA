@@ -209,3 +209,7 @@ Executed cleanly from committed revisions `af98b6c` & `fbe5664` (`run_grade=rele
   - **5-fold gene-disjoint Platt-calibrated LLR: `0.8976`**, **ECE `0.1846 → 0.0247` (`7.5×` better calibration!)**
 - **Dynamic FBA (`engines/cellular_engine/dfba.py`) & Unified `BiologicalEntity`/`BiologicalState` (`core/schemas/biological_state.py`)**.
 - **UI Workspaces (`DesignStudio.tsx` Pareto table & `ReproducibilityDashboard.tsx`)** compiled cleanly (`pnpm run build`: `1.00s`, `0` errors).
+
+### `v4.5.0` — Hybrid Compute Scheduler & Reproducible Report Exporter
+- **Hybrid Compute Scheduler (`core/execution/scheduler.py` + `GET /api/v1/compute/status`)**: Auto-detects CPU / CUDA VRAM / optional `ASCLEPIA_CLOUD_GPU_URL` and routes tasks cleanly between `local_cpu`, `local_gpu`, and `cloud_gpu`.
+- **Report Exporter (`core/reports/exporter.py` + `GET /api/v1/experiments/{id}/report?fmt=html|md|json`)**: Generates self-contained dark scientific HTML, Markdown, and JSON experiment reports embedding SHA-256 provenance, `ScientificCriticAgent` audit badge, and `in_silico_only` safety footer.

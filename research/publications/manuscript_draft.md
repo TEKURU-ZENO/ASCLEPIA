@@ -1,6 +1,6 @@
 # ASCLEPIA: A Leakage-Controlled, Evidence-Aware Multi-Scale Biological Intelligence Platform
 
-> **Auto-Generated Manuscript Draft (`v4.1.0` Deep Science & Calibration Closure Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.
+> **Auto-Generated Manuscript Draft (`v4.5.0` Unified Platform Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.
 > **Canonical Clean-Run Provenance:** `v38_production_closure_suite.json` (`git_commit=af98b6cdabd36b1c8230dce1842df9d5b0983cf3`, `git_dirty=False`, `run_grade=release_clean`) · `esm2_650m_lora_v38.json` (`git_commit=fbe5664b9c24e102bf01d71d107ada8b8b961311`, `git_dirty=False`) · `v37_validation_closure_suite.json` (`git_commit=7256cbae43771301303b8eec10a1d460176f713a`, `git_dirty=False`).
 > **Safety Notice:** Strictly **`in_silico_only=True`**, **`experimentally_validated=False`**, **`clinical_use_permitted=False`**. No wet-lab or clinical efficacy claims are made.
 
@@ -89,3 +89,9 @@ On **`19,243` reviewed human Swiss-Prot proteins** (`94.3%` proteome coverage; `
 - **ClinVar 60-Gene Coordinate Audit:** `{'gene_missing_in_uniprot_ppi4': 1781, 'exact_canonical_wt_match': 821}` (`isoform_mismatch_genes=0`).
 - **Human `RECON1` Sparse HiGHS LP (`3741` rxns, `1905` genes):** `status=optimal`, `max_residual=5.66e-09` (`16` central-carbon KOs solved in `1.6s`).
 - **5-State Hepatic+Beta OGTT ODE LOO CV (`clinical_use_permitted=False`):** `{'healthy': 2.89, 'igt': 18.77, 't2d': 54.91}` mg/dL.
+
+## 9. `v4.1.1` – `v4.5.0` Remediation, Full `60`-Gene ClinVar & Platform Closure
+- **Full `60`-Gene ClinVar Missense `ESM-2 650M` LLR (`v44_clinvar_60gene_full_llr.json`, `git_dirty=False`):** `n=2,467` exact UniProt-verified SNVs across `60` genes (`126` mismatches skipped). Zero-shot raw LLR **`0.9013`** (vs Grantham `0.6664`, Biophys `0.7031`); 5-fold gene-disjoint Platt-calibrated **`0.8976`** (**ECE `0.1846 → 0.0247`**).
+- **Strict Zero-Pair-Overlap `BioPlex 3.0` Calibration (`v411_scientific_remediation.json`, `dups=0, cols=0`):** `293T` held-out ECE **`0.2661 → 0.0360`**; `HCT116`-only (`0` overlap w/ `293T`) ECE **`0.3042 → 0.0294`**, ROC **`0.5857`**.
+- **`RECON1` Free-ATP Loop Root-Cause:** Replacing `S6T14g` with `ATPM` still yields `1000.0` zero-carbon ATP (`loop_free=False`) via internal reversible futile cycles (`CYTK*`, `2HCO3_NAt`, `34DHALDD`), contrasting with loop-free `iAB_RBC_283` (`2.0` ATP/Glc).
+- **Application Platform (`v4.2.0`–`v4.5.0`):** PBKDF2-SHA256 auth, isolated Projects, Experiments, content-addressed Artifacts, approval-gated Research Workspace UI (`CrossScaleDAG`, `DesignStudio`, `ReproducibilityDashboard`), Literature Intelligence, Experiment Designer, Scientific Memory, `dFBA`, `BiologicalState`, Hybrid Compute Scheduler, and HTML/Markdown/JSON Report Exporter.

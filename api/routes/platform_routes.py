@@ -306,3 +306,26 @@ def memory_record_claim(payload: dict[str, Any]) -> dict[str, Any]:
         polarity=str(payload.get("polarity", "positive")),
         provenance=dict(payload.get("provenance", {})),
     )
+
+
+@router.get("/compute/status")
+def compute_status(task_kind: str = "general", required_vram_gb: float = 0.0) -> dict[str, Any]:
+    from core.execution.scheduler import route_task
+
+    return route_task(task_kind, required_vram_gb=required_vram_gb)
+
+
+@router.get("/experiments/{experiment_id}/report")
+def export_experiment_report(experiment_id: str, fmt: str = "md", authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    from core.reports.exporter import export_experiment_html, export_experiment_markdown
+
+    owner = _current_owner(authorization)
+    exp = get_platform_store().get_experiment(experiment_id, owner)
+    if not exp:
+        raise HTTPException(status_code=404, detail={"error": f"Experiment '{experiment_id}' not found."})
+    f = fmt.lower()
+    if f == "html":
+        return {"format": "html", "content": export_experiment_html(exp)}
+    if f == "json":
+        return {"format": "json", "content": exp}
+    return {"format": "md", "content": export_experiment_markdown(exp)}
