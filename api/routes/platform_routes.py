@@ -253,3 +253,56 @@ def research_execute(body: ResearchExecuteBody, authorization: str | None = Head
         }
     )
     return {"plan": plan, "experiment": exp, "critic": critique}
+
+
+@router.post("/literature/search")
+def literature_search(payload: dict[str, Any]) -> dict[str, Any]:
+    from agents.literature import LiteratureIntelligenceClient
+
+    return LiteratureIntelligenceClient().search(
+        str(payload.get("query", "")),
+        source=str(payload.get("source", "openalex")),
+        limit=int(payload.get("limit", 5)),
+        allow_network=bool(payload.get("allow_network", False)),
+    )
+
+
+@router.post("/experiments/design")
+def experiments_design(payload: dict[str, Any]) -> dict[str, Any]:
+    from agents.experiment_designer import design_computational_experiment
+
+    return design_computational_experiment(
+        objective=str(payload.get("objective", "Evaluate biological hypothesis")),
+        task_type=str(payload.get("task_type", "variant_effect")),
+        expected_effect_size_d=float(payload.get("expected_effect_size_d", 0.5)),
+        alpha=float(payload.get("alpha", 0.05)),
+        power=float(payload.get("power", 0.80)),
+        seed=int(payload.get("seed", 42)),
+    )
+
+
+@router.get("/memory/summary")
+def memory_summary() -> dict[str, Any]:
+    from core.memory.scientific_memory import ScientificMemory
+
+    svc = get_service()
+    exp_dir = svc.config.resolve_path(svc.config.paths.experiments_dir)
+    return ScientificMemory(exp_dir / "scientific_memory.sqlite").summary()
+
+
+@router.post("/memory/claims")
+def memory_record_claim(payload: dict[str, Any]) -> dict[str, Any]:
+    from core.memory.scientific_memory import ScientificMemory
+
+    if "claim_id" not in payload or "entity" not in payload or "statement" not in payload:
+        raise HTTPException(status_code=422, detail={"error": "claim_id, entity, and statement are required."})
+    svc = get_service()
+    exp_dir = svc.config.resolve_path(svc.config.paths.experiments_dir)
+    return ScientificMemory(exp_dir / "scientific_memory.sqlite").record(
+        claim_id=str(payload["claim_id"]),
+        entity=str(payload["entity"]),
+        statement=str(payload["statement"]),
+        memory_type=str(payload.get("memory_type", "semantic")),
+        polarity=str(payload.get("polarity", "positive")),
+        provenance=dict(payload.get("provenance", {})),
+    )
