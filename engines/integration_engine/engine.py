@@ -66,7 +66,7 @@ class IntegrationEngine(BaseBiologicalEngine):
     name = "integration_engine"
     version = "0.9.0"
     scale = BiologicalScale.SYSTEM
-    supported_tasks = ("mutation_to_phenotype", "drug_simulation", "simulate", "organism_extension", "elasticnet_fusion")
+    supported_tasks = ("mutation_to_phenotype", "drug_simulation", "simulate", "organism_extension", "organism_ogtt", "elasticnet_fusion")
 
     def __init__(
         self,
@@ -145,6 +145,32 @@ class IntegrationEngine(BaseBiologicalEngine):
                     )
                 ],
                 provenance=self.make_provenance(request, model_id="asclepia_elasticnet_cross_scale_v37"),
+                in_silico_only=True,
+                experimentally_validated=False,
+            )
+        if task == "organism_ogtt":
+            from engines.organism_engine.physiology import simulate_ogtt_four_state
+
+            res = simulate_ogtt_four_state(
+                oral_glucose_dose_mg_dl=float(request.payload.get("oral_glucose_dose_mg_dl", 120.0)),
+                k_abs_min=float(request.payload.get("k_abs_min", 0.035)),
+                cytokine_level=float(request.payload.get("cytokine_level", 0.0)),
+            )
+            return EngineOutput(
+                engine_name=self.name,
+                engine_version=self.version,
+                scale=BiologicalScale.ORGANISM,
+                task=task,
+                results=res,
+                evidence=[
+                    EvidenceRecord(
+                        source="organism_engine.ogtt_four_state_ode",
+                        evidence_level=EvidenceLevel.HYPOTHESIS,
+                        description=f"4-state gut-absorption OGTT ODE peak glucose={res['summary']['peak_glucose_mg_dl']} mg/dL.",
+                    )
+                ],
+                provenance=self.make_provenance(request, model_id=res["model"]),
+                warnings=res["warnings"],
                 in_silico_only=True,
                 experimentally_validated=False,
             )

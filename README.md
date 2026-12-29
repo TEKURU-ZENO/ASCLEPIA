@@ -153,3 +153,10 @@ Executed cleanly from committed revisions `af98b6c` & `fbe5664` (`run_grade=rele
 - **Strict Pairwise `BioPlex 3.0` + Cold-Start Unseen Proteins**: `cold_start_both_unseen` (`293T=0.6238`, `HCT116=0.6435`) matches `all_mapped` (`0.6235` / `0.6400`), proving the external drop is **assay shift**, not seen-protein memorization.
 - **Full-Length Crystal PDB Audit, `e_coli_core` Essentiality & 4-State OGTT ODE**: `KRAS_4OBE` (`339` res), `TP53_1TUP` (`585`), `BRAF_4MNF` (`514`), `EGFR_1M17` (`312`); `e_coli_core` M9 essentiality (`n=50`): **`Acc=0.9200`**, **`MCC=0.7597`**, **`ROC-AUC=0.9347`**; 4-state gut-absorption ODE cuts Healthy OGTT RMSE `20.15 → 4.87 mg/dL` (IGT `48.21`, T2D `108.07` — `clinical_use_permitted=False`).
 - **React Console Build**: `pnpm run build` passed in `1.09s` with `0` errors.
+
+### `v3.9.0` — Runtime & Release Integrity Closure
+- **Lazy/optional `torch_geometric`**: Unrelated engines import cleanly even if PyG / `torch.jit.script` is incompatible; split **`requirements-cpu.lock`** (Linux Python 3.12 CI) and **`requirements-cuda.lock`**, plus an import-only smoke test for `torch` + all 7 engines in `.github/workflows/ci.yml`.
+- **Strict Registry-Backed PPI Checkpoint Loading**: `CalibratedPPIPredictor` resolves `ppi_inductive_head_esm2_650m_ppi4` directly from `ModelRegistry`, verifies `checkpoint_sha256` at load time, loads weights with `strict=True`, and prefers safe `.safetensors` siblings (`scripts/export_safetensors.py`).
+- **Safe Non-Pickle KG Snapshot & Categorized Setup**: Replaced gzip pickle with safe JSONL.gz tables (`nodes.jsonl.gz` + `edges.jsonl.gz` + `manifest.json`) and added `--readiness-report` (`required` / `optional` / `external`).
+- **4-State OGTT Route**: Wired `organism_ogtt` in `IntegrationEngine` and `POST /api/simulation/ogtt` returning `ogtt_four_state_gut_absorption_ode_v0.2` (`clinical_use_permitted=False`).
+- **Release Consistency Gate**: Regenerated `manuscript_draft.md` promoting `v3.9.0`/`v3.8.0` canonical results to title/header/abstract and added `scripts/check_release_consistency.py` to CI.

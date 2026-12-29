@@ -23,16 +23,41 @@ import numpy as np
 import torch
 import torch.nn as nn
 from sklearn.metrics import average_precision_score, roc_auc_score
-from torch_geometric.data import Data
 
 from models.protein.ppi_gnn import GATPPI, GraphSAGEPPI, InductivePPIHead
+
+
+class _SimpleGraphData:
+    """Lightweight fallback graph container when torch_geometric cannot be imported."""
+
+    def __init__(self, x: torch.Tensor, edge_index: torch.Tensor, edge_attr: torch.Tensor | None = None) -> None:
+        self.x = x
+        self.edge_index = edge_index
+        self.edge_attr = edge_attr
+
+    @property
+    def num_nodes(self) -> int:
+        return int(self.x.size(0))
+
+    @property
+    def num_edges(self) -> int:
+        return int(self.edge_index.size(1))
+
+
+def _make_graph_data(x: torch.Tensor, edge_index: torch.Tensor, edge_attr: torch.Tensor | None = None) -> Any:
+    try:
+        from torch_geometric.data import Data
+
+        return Data(x=x, edge_index=edge_index, edge_attr=edge_attr)
+    except Exception:
+        return _SimpleGraphData(x=x, edge_index=edge_index, edge_attr=edge_attr)
 
 
 def build_ppi_graph(
     protein_ids: list[str],
     embeddings: np.ndarray,
     interactions: list[tuple[str, str, float]],
-) -> tuple[Data, nx.Graph, dict[str, int]]:
+) -> tuple[Any, nx.Graph, dict[str, int]]:
     """Build PyTorch Geometric and NetworkX PPI graphs from sequences & interactions."""
     id_to_idx = {pid: i for i, pid in enumerate(protein_ids)}
     g = nx.Graph()
@@ -56,7 +81,7 @@ def build_ppi_graph(
     )
     edge_attr = torch.tensor(weights, dtype=torch.float32)
     x = torch.tensor(embeddings, dtype=torch.float32)
-    data = Data(x=x, edge_index=edge_index, edge_attr=edge_attr)
+    data = _make_graph_data(x=x, edge_index=edge_index, edge_attr=edge_attr)
     return data, g, id_to_idx
 
 

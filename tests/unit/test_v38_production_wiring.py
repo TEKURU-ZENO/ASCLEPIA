@@ -80,7 +80,7 @@ def test_kg_snapshot_roundtrip(tmp_path) -> None:
     kg.add_node(KGNode(node_id="PROTEIN:A", entity_type=EntityType.PROTEIN, name="A"))
     kg.add_node(KGNode(node_id="PROTEIN:B", entity_type=EntityType.PROTEIN, name="B"))
     kg.add_edge(KGEdge(source_id="PROTEIN:A", target_id="PROTEIN:B", relation=RelationType.INTERACTS_WITH, confidence=0.9, source="BioPlex", source_db="BioPlex", evidence_type="experimental"))
-    snap = save_kg_snapshot(kg, tmp_path / "kg_snap.pkl.gz")
+    snap = save_kg_snapshot(kg, tmp_path / "kg_snap")
     loaded = load_kg_snapshot(snap)
     assert loaded is not None
     assert loaded.summary()["n_nodes"] == 2

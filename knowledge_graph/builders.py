@@ -144,30 +144,54 @@ def build_full_scale_knowledge_graph(
     return kg
 
 
-SNAPSHOT_PATH = Path(__file__).resolve().parents[1] / "data" / "cache" / "kg_v21_snapshot.pkl.gz"
+SNAPSHOT_DIR = Path(__file__).resolve().parents[1] / "data" / "cache" / "kg_v21_snapshot"
 
 
-def save_kg_snapshot(kg: BiologicalKnowledgeGraph, path: Path = SNAPSHOT_PATH) -> Path:
-    """Persist a built multi-assay KG as a gzip-compressed pickle for sub-second startup."""
+def save_kg_snapshot(kg: BiologicalKnowledgeGraph, path: Path = SNAPSHOT_DIR) -> Path:
+    """Persist a built multi-assay KG as safe, schema-validated gzip JSONL tables (zero pickle!)."""
     import gzip
-    import pickle
 
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(path, "wb", compresslevel=3) as fh:
-        pickle.dump(kg, fh, protocol=pickle.HIGHEST_PROTOCOL)
-    return path
+    out_dir = Path(path)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    nodes_p = out_dir / "nodes.jsonl.gz"
+    edges_p = out_dir / "edges.jsonl.gz"
+    meta_p = out_dir / "manifest.json"
+    with gzip.open(nodes_p, "wt", encoding="utf-8", compresslevel=3) as nf:
+        for nid, data in kg.graph.nodes(data=True):
+            nf.write(json.dumps({"_id": nid, "attrs": dict(data)}) + "\n")
+    with gzip.open(edges_p, "wt", encoding="utf-8", compresslevel=3) as ef:
+        for u, v, key, data in kg.graph.edges(keys=True, data=True):
+            ef.write(json.dumps({"_u": u, "_v": v, "_key": key, "attrs": dict(data)}) + "\n")
+    meta_p.write_text(
+        json.dumps({"format": "asclepia_kg_jsonl_gz_v1", "safe_deserialization": True, **kg.summary()}, indent=2),
+        encoding="utf-8",
+    )
+    return out_dir
 
 
-def load_kg_snapshot(path: Path = SNAPSHOT_PATH) -> BiologicalKnowledgeGraph | None:
+def load_kg_snapshot(path: Path = SNAPSHOT_DIR) -> BiologicalKnowledgeGraph | None:
+    """Load a safe JSONL.gz KG snapshot without arbitrary code execution (zero pickle)."""
     import gzip
-    import pickle
 
     p = Path(path)
-    if not p.exists():
+    nodes_p = p / "nodes.jsonl.gz"
+    edges_p = p / "edges.jsonl.gz"
+    if not nodes_p.exists() or not edges_p.exists():
         return None
-    with gzip.open(p, "rb") as fh:
-        return pickle.load(fh)
+    kg = BiologicalKnowledgeGraph()
+    with gzip.open(nodes_p, "rt", encoding="utf-8") as nf:
+        for line in nf:
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            kg.graph.add_node(obj["_id"], **obj.get("attrs", {}))
+    with gzip.open(edges_p, "rt", encoding="utf-8") as ef:
+        for line in ef:
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            kg.graph.add_edge(obj["_u"], obj["_v"], key=obj["_key"], **obj.get("attrs", {}))
+    return kg
 
 
 def build_multi_assay_kg_v2(

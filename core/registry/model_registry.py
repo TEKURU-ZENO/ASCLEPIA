@@ -26,6 +26,9 @@ class ModelCard(BaseModel):
     intended_use: str = ""
     license: str = "Apache-2.0"
     checkpoint_path: str | None = None
+    checkpoint_sha256: str | None = None
+    base_model_id: str | None = None
+    status: str = "current_verified"
     registered_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     extra: dict[str, Any] = Field(default_factory=dict)
 

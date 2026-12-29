@@ -52,8 +52,8 @@ def build_manuscript() -> str:
     lines = [
         "# ASCLEPIA: A Leakage-Controlled, Evidence-Aware Multi-Scale Biological Intelligence Platform",
         "",
-        "> **Auto-Generated Manuscript Draft (`v3.7.0-validated`)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.",
-        f"> **Canonical Clean-Run Provenance:** `git_commit={v37_prov['git_commit']}`, `git_dirty={v37_prov['git_dirty']}`, `run_grade={v37_prov['run_grade']}`.",
+        "> **Auto-Generated Manuscript Draft (`v3.9.0` Runtime Integrity Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.",
+        f"> **Canonical Clean-Run Provenance:** `v38_production_closure_suite.json` (`git_commit={v38['provenance']['git_commit']}`, `git_dirty={v38['provenance']['git_dirty']}`, `run_grade={v38['provenance']['run_grade']}`) · `esm2_650m_lora_v38.json` (`git_commit={lora38['provenance']['git_commit']}`, `git_dirty={lora38['provenance']['git_dirty']}`) · `v37_validation_closure_suite.json` (`git_commit={v37_prov['git_commit']}`, `git_dirty={v37_prov['git_dirty']}`).",
         "> **Safety Notice:** Strictly **`in_silico_only=True`**, **`experimentally_validated=False`**, **`clinical_use_permitted=False`**. No wet-lab or clinical efficacy claims are made.",
         "",
         "## Abstract",
@@ -67,13 +67,14 @@ def build_manuscript() -> str:
         ),
         "",
         (
-            f"On **`{ppi4['n_proteins']:,}` reviewed human Swiss-Prot proteins** (`{ppi4['proteome_fraction_approx']*100:.1f}%` proteome coverage; "
-            f"`{ppi4['n_functional_edges']:,}` STRING v12 functional edges, `{ppi4['n_physical_edges_escore04']:,}` physical `escore>=0.4` edges), "
-            "strict endpoint-matched, training-degree-matched, 3-seed evaluation achieves "
-            f"**`{ppi4['functional_results_3seed_degree_matched']['node_disjoint']['inductive_head_roc_auc_mean']:.4f} ± {ppi4['functional_results_3seed_degree_matched']['node_disjoint']['inductive_head_roc_auc_std']:.4f}`** (node-disjoint), "
-            f"**`{ppi4['functional_results_3seed_degree_matched']['cluster_disjoint']['inductive_head_roc_auc_mean']:.4f} ± {ppi4['functional_results_3seed_degree_matched']['cluster_disjoint']['inductive_head_roc_auc_std']:.4f}`** (cluster-disjoint, `{ppi4['n_homology_clusters']:,}` clusters), "
-            f"and **`{ppi4['physical_escore_04_results_3seed']['inductive_head_roc_auc_mean']:.4f} ± {ppi4['physical_escore_04_results_3seed']['inductive_head_roc_auc_std']:.4f}`** (physical), "
-            f"with temperature-calibrated ECE `{ppi4['functional_results_3seed_degree_matched']['cluster_disjoint']['calibrated_ece_mean']:.4f}–{ppi4['physical_escore_04_results_3seed']['calibrated_ece_mean']:.4f}`. "
+            f"On **`{v38['track4ab_ppi4_and_bioplex_cold_start']['ppi4_clean_commit']['n_proteins']:,}` reviewed human Swiss-Prot proteins** (`{ppi4['proteome_fraction_approx']*100:.1f}%` proteome coverage; "
+            f"`{v38['track4ab_ppi4_and_bioplex_cold_start']['ppi4_clean_commit']['n_functional_edges']:,}` STRING v12 functional edges, `{v38['track4ab_ppi4_and_bioplex_cold_start']['ppi4_clean_commit']['n_physical_edges_escore04']:,}` physical `escore>=0.4` edges), "
+            "clean-commit 3-seed degree-matched evaluation achieves "
+            f"**`{v38['track4ab_ppi4_and_bioplex_cold_start']['ppi4_clean_commit']['node_disjoint']['roc_auc_mean']:.4f} ± {v38['track4ab_ppi4_and_bioplex_cold_start']['ppi4_clean_commit']['node_disjoint']['roc_auc_std']:.4f}`** (node-disjoint), "
+            f"**`{v38['track4ab_ppi4_and_bioplex_cold_start']['ppi4_clean_commit']['cluster_disjoint']['roc_auc_mean']:.4f} ± {v38['track4ab_ppi4_and_bioplex_cold_start']['ppi4_clean_commit']['cluster_disjoint']['roc_auc_std']:.4f}`** (cluster-disjoint), "
+            f"and **`{v38['track4ab_ppi4_and_bioplex_cold_start']['ppi4_clean_commit']['physical_escore04']['roc_auc_mean']:.4f} ± {v38['track4ab_ppi4_and_bioplex_cold_start']['ppi4_clean_commit']['physical_escore04']['roc_auc_std']:.4f}`** (physical), "
+            f"with ECE `{v38['track4ab_ppi4_and_bioplex_cold_start']['ppi4_clean_commit']['node_disjoint']['calibrated_ece_mean']:.4f}–{v38['track4ab_ppi4_and_bioplex_cold_start']['ppi4_clean_commit']['physical_escore04']['calibrated_ece_mean']:.4f}`. "
+            f"On `{v38['track2_full_clinvar_missense_llr']['n_verified_missense']}` exact UniProt-verified ClinVar missense SNVs (`{v38['track2_full_clinvar_missense_llr']['n_genes']}` genes), residue-specific `ESM-2 650M` masked-marginal LLR achieves **`{v38['track2_full_clinvar_missense_llr']['zero_shot_llr_raw']['roc_auc']:.4f}`** zero-shot (`{v38['track2_full_clinvar_missense_llr']['platt_calibrated_llr_5fold_gene_disjoint']['roc_auc']:.4f}` Platt-calibrated, ECE `{v38['track2_full_clinvar_missense_llr']['platt_calibrated_llr_5fold_gene_disjoint']['ece']:.4f}`). "
             f"Scaling the frozen backbone `4.6x` (`ESM-2 650M -> 3B` on `{v34['esm2_3b_vs_650m']['n_shared_proteins']:,}` shared proteins) plateaus "
             f"(`Δ={cmp_3b['functional_node_disjoint']['delta_3B_minus_650M_roc_auc']:+.4f}` node / `{cmp_3b['functional_cluster_disjoint']['delta_3B_minus_650M_roc_auc']:+.4f}` cluster / `{cmp_3b['physical_escore04_node_disjoint']['delta_3B_minus_650M_roc_auc']:+.4f}` physical)."
         ),

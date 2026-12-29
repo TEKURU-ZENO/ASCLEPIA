@@ -9,6 +9,8 @@ on:
 jobs:
   validate-and-test:
     runs-on: ubuntu-latest
+    env:
+      HF_HUB_OFFLINE: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -16,14 +18,33 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install pinned Python dependencies (CPU torch + requirements.lock)
+      - name: Install CPU-safe dependencies (requirements-cpu.lock)
         run: |
           python -m pip install --upgrade pip
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          grep -v '^torch==' requirements.lock | xargs -r pip install
+          pip install "torch>=2.3,<2.9" --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-cpu.lock
 
-      - name: Validate manifests, schemas & benchmark ledger
-        run: python scripts/validate_artifacts.py
+      - name: Import-only smoke test (torch + all 7 engines)
+        run: |
+          python -c "
+          import torch
+          from engines.genome_engine import GenomeEvolutionEngine
+          from engines.protein_engine import ProteinIntelligenceEngine
+          from engines.cellular_engine import CellularSimulationEngine
+          from engines.multiomics_engine import MultiOmicsEngine
+          from engines.tissue_engine import SpatialTissueEngine
+          from engines.design_engine import BiologicalDesignEngine
+          from engines.integration_engine import IntegrationEngine
+          for cls in (GenomeEvolutionEngine, ProteinIntelligenceEngine, CellularSimulationEngine, MultiOmicsEngine, SpatialTissueEngine, BiologicalDesignEngine, IntegrationEngine):
+              eng = cls()
+              assert eng.name
+          print('[OK] torch', torch.__version__, '+ all 7 engines initialized cleanly')
+          "
+
+      - name: Validate manifests, schemas & release consistency
+        run: |
+          python scripts/validate_artifacts.py
+          python scripts/check_release_consistency.py
 
       - name: Run unit, leakage, reproducibility, integration & scientific tests
         run: python -m pytest tests/unit/ tests/leakage/ tests/reproducibility/ tests/integration/ tests/scientific_validation/ -q

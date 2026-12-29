@@ -100,6 +100,11 @@ def simulation_run(body: EngineRequest) -> dict[str, Any]:
     return _exec("integration_engine", body.model_copy(update={"task": task}), "mutation_to_phenotype")
 
 
+@router.post("/simulation/ogtt")
+def simulation_ogtt(body: EngineRequest) -> dict[str, Any]:
+    return _exec("integration_engine", body.model_copy(update={"task": "organism_ogtt"}), "organism_ogtt")
+
+
 @router.post("/agents/query")
 def agents_query(body: AgentQueryRequest) -> dict[str, Any]:
     svc = get_service()

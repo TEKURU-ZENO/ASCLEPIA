@@ -30,9 +30,27 @@ def main() -> None:
     parser.add_argument("--verify", action="store_true", help="Fail on missing required datasets or SHA-256 mismatches")
     parser.add_argument("--allow-missing", action="store_true", help="Do not fail on missing files (check mismatches only)")
     parser.add_argument("--fetch-public", action="store_true", help="Run public dataset acquisition scripts")
-    parser.add_argument("--build-kg-snapshot", action="store_true", help="Build fast gzip KG v2.1 snapshot in data/cache/")
+    parser.add_argument("--build-kg-snapshot", action="store_true", help="Build safe JSONL.gz KG v2.1 snapshot in data/cache/")
+    parser.add_argument("--readiness-report", type=str, default="", help="Write machine-readable required/optional/external readiness JSON")
     parser.add_argument("--list", action="store_true", help="List all registered datasets and availability")
     args = parser.parse_args()
+
+    if args.readiness_report:
+        reg = json.loads(REG_PATH.read_text(encoding="utf-8"))
+        entries = {}
+        counts = {"required": {"present": 0, "missing": 0}, "optional": {"present": 0, "missing": 0}, "external": {"present": 0, "missing": 0}}
+        for did, meta in sorted(reg.items()):
+            rp = meta.get("path") or ""
+            present = bool(rp and (ROOT / rp).exists())
+            tier = "required" if (meta.get("is_fixture") or "ppi" in did or "clinvar" in did) else ("external" if "bioplex" in did or "huri" in did else "optional")
+            counts[tier]["present" if present else "missing"] += 1
+            entries[did] = {"tier": tier, "present": present, "path": rp, "checksum_sha256": meta.get("checksum_sha256"), "is_synthetic": meta.get("is_synthetic")}
+        out_rp = Path(args.readiness_report)
+        out_rp.parent.mkdir(parents=True, exist_ok=True)
+        out_rp.write_text(json.dumps({"counts": counts, "datasets": entries}, indent=2), encoding="utf-8")
+        print(f"[OK] Wrote readiness report to {out_rp}: {counts}")
+        if not args.verify and not args.fetch_public and not args.list and not args.build_kg_snapshot:
+            return
 
     if args.build_kg_snapshot:
         sys.path.insert(0, str(ROOT))

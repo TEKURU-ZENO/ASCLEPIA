@@ -5,7 +5,17 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch_geometric.nn import GATConv, SAGEConv
+
+
+def _require_pyg():
+    try:
+        from torch_geometric.nn import GATConv, SAGEConv
+    except Exception as exc:
+        raise ImportError(
+            "torch_geometric is required for GraphSAGEPPI/GATPPI but could not be imported "
+            f"in this environment: {type(exc).__name__}: {exc}"
+        ) from exc
+    return SAGEConv, GATConv
 
 
 class GraphSAGEPPI(nn.Module):
@@ -13,6 +23,7 @@ class GraphSAGEPPI(nn.Module):
 
     def __init__(self, in_dim: int, hidden_dim: int = 64, dropout: float = 0.2) -> None:
         super().__init__()
+        SAGEConv, _ = _require_pyg()
         self.conv1 = SAGEConv(in_dim, hidden_dim)
         self.conv2 = SAGEConv(hidden_dim, hidden_dim)
         self.dropout = dropout
@@ -48,6 +59,7 @@ class GATPPI(nn.Module):
 
     def __init__(self, in_dim: int, hidden_dim: int = 64, heads: int = 4, dropout: float = 0.2) -> None:
         super().__init__()
+        _, GATConv = _require_pyg()
         per_head = max(hidden_dim // heads, 8)
         self.conv1 = GATConv(in_dim, per_head, heads=heads, dropout=dropout)
         self.conv2 = GATConv(per_head * heads, hidden_dim, heads=1, concat=False, dropout=dropout)

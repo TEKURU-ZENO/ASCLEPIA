@@ -1,13 +1,13 @@
 # ASCLEPIA: A Leakage-Controlled, Evidence-Aware Multi-Scale Biological Intelligence Platform
 
-> **Auto-Generated Manuscript Draft (`v3.7.0-validated`)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.
-> **Canonical Clean-Run Provenance:** `git_commit=7256cbae43771301303b8eec10a1d460176f713a`, `git_dirty=False`, `run_grade=release_clean`.
+> **Auto-Generated Manuscript Draft (`v3.9.0` Runtime Integrity Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.
+> **Canonical Clean-Run Provenance:** `v38_production_closure_suite.json` (`git_commit=af98b6cdabd36b1c8230dce1842df9d5b0983cf3`, `git_dirty=False`, `run_grade=release_clean`) · `esm2_650m_lora_v38.json` (`git_commit=fbe5664b9c24e102bf01d71d107ada8b8b961311`, `git_dirty=False`) · `v37_validation_closure_suite.json` (`git_commit=7256cbae43771301303b8eec10a1d460176f713a`, `git_dirty=False`).
 > **Safety Notice:** Strictly **`in_silico_only=True`**, **`experimentally_validated=False`**, **`clinical_use_permitted=False`**. No wet-lab or clinical efficacy claims are made.
 
 ## Abstract
 Multi-scale biological modeling frequently suffers from silent evaluation leakage, uncalibrated probabilities, synthetic-target inflation, and unacknowledged cross-assay shift. We present **ASCLEPIA** (*Adaptive System for Cellular & Life-scale Engineering and Intelligent Analysis*), an open-source, seven-engine platform spanning genomics, proteomics, cellular metabolism/dynamics, multi-omics fusion, spatial transcriptomics, computational protein design, and evidence-gated cross-scale integration over a provenance-tracked multi-assay knowledge graph (`v2.1.0`: `19,555` nodes, `367,012` edges).
 
-On **`19,243` reviewed human Swiss-Prot proteins** (`94.3%` proteome coverage; `197,480` STRING v12 functional edges, `76,169` physical `escore>=0.4` edges), strict endpoint-matched, training-degree-matched, 3-seed evaluation achieves **`0.9223 ± 0.0013`** (node-disjoint), **`0.9168 ± 0.0043`** (cluster-disjoint, `16,258` clusters), and **`0.9371 ± 0.0011`** (physical), with temperature-calibrated ECE `0.0376–0.0464`. Scaling the frozen backbone `4.6x` (`ESM-2 650M -> 3B` on `2,998` shared proteins) plateaus (`Δ=+0.0018` node / `+0.0007` cluster / `-0.0007` physical).
+On **`19,243` reviewed human Swiss-Prot proteins** (`94.3%` proteome coverage; `197,480` STRING v12 functional edges, `76,169` physical `escore>=0.4` edges), clean-commit 3-seed degree-matched evaluation achieves **`0.9215 ± 0.0012`** (node-disjoint), **`0.9152 ± 0.0046`** (cluster-disjoint), and **`0.9342 ± 0.0021`** (physical), with ECE `0.0335–0.0435`. On `817` exact UniProt-verified ClinVar missense SNVs (`22` genes), residue-specific `ESM-2 650M` masked-marginal LLR achieves **`0.9095`** zero-shot (`0.9077` Platt-calibrated, ECE `0.0380`). Scaling the frozen backbone `4.6x` (`ESM-2 650M -> 3B` on `2,998` shared proteins) plateaus (`Δ=+0.0018` node / `+0.0007` cluster / `-0.0007` physical).
 
 ## 1. Protein Intelligence & Leakage-Controlled PPI Scaling
 

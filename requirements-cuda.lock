@@ -1,0 +1,18 @@
+# Exact local CUDA environment lock (Windows / Python 3.14 / RTX 5050 cu130).
+biopython==1.89
+fastapi==0.136.3
+httpx==0.28.1
+langchain-core==1.2.23
+langgraph==1.1.4
+networkx==3.6.1
+numpy==2.4.2
+pandas==2.3.3
+pydantic==2.12.5
+pytest==9.0.2
+pyyaml==6.0.5
+safetensors>=0.4
+scikit-learn==1.8.0
+scipy==1.17.1
+torch-geometric==2.7.0
+torch==2.14.1+cu130
+transformers==5.4.0
