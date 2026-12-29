@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { apiGet, apiPost } from "./api";
 import { CrossScaleDAG } from "./components/CrossScaleDAG";
+import { ResearchWorkspace } from "./components/ResearchWorkspace";
 
 type TabId =
   | "overview"
+  | "workspace"
   | "genome"
   | "protein"
   | "cellular"
@@ -17,6 +19,7 @@ type TabId =
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "overview", label: "System Overview" },
+  { id: "workspace", label: "Research Workspace" },
   { id: "genome", label: "01 Genome Explorer" },
   { id: "protein", label: "02 Protein & PPI Graph" },
   { id: "cellular", label: "03 Cellular Simulator" },
@@ -159,6 +162,8 @@ export default function App() {
             </div>
           </>
         )}
+
+        {tab === "workspace" && <ResearchWorkspace />}
 
         {tab === "genome" && (
           <div className="card">

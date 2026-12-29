@@ -190,3 +190,8 @@ Executed cleanly from committed revisions `af98b6c` & `fbe5664` (`run_grade=rele
   - `293T` held-out (`n=10,000`): **ECE `0.2661 → 0.0360`** (`deg_gap=0.88`).
   - `HCT116`-only (`0` pair overlap w/ `293T`): **ECE `0.3042 → 0.0294`** (over `10×` drop!), **`ROC=0.5857`** (`deg_gap=1.07`) — transparently separating disjoint novel-pair generalization from overlapping-pair performance.
 - **OGTT Claims Re-Scoped**: Explicitly separates calibration fit (`4-state` Healthy `4.87`), regime-specific expressiveness (`5-state` `1.09 / 14.85 / 43.01`), within-regime LOO interpolation (`2.89 / 18.77 / 54.91`), and unvalidated clinical subject-level generalization.
+
+### `v4.2.0` — Application Foundation & Unified Research Workspace
+- **Relational Application Store (`core/platform/store.py`)**: SQLite-backed (PostgreSQL-ready) schema for **PBKDF2-SHA256 salted auth & bearer sessions**, **owner-isolated Projects CRUD**, **Experiments**, and **immutable content-addressed Artifacts** with runtime SHA-256 verification.
+- **Platform & Research API (`/api/v1/*`, `api/routes/platform_routes.py`)**: Auth (`register/login/me`), Projects, Experiments, Artifacts, **Research Plan Preview (`POST /api/v1/research/plan`)**, and **Approval-Gated Execution (`POST /api/v1/research/execute`)** running real engines + `ScientificCriticAgent` + persisting Experiment, Artifact & Hypothesis records.
+- **Unified Research Workspace UI (`frontend/src/components/ResearchWorkspace.tsx`)**: Project Explorer, natural-language research question input, plan preview with explicit approval checkbox, interactive `CrossScaleDAG`, `ScientificCriticAgent` findings badge, project experiment history, and one-click JSON report export.

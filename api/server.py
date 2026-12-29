@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.routes.endpoints import router
+from api.routes.platform_routes import router as platform_router
 
 app = FastAPI(
     title="ASCLEPIA Research API",
@@ -39,6 +40,7 @@ async def optional_api_key_auth(request: Request, call_next):
 
 
 app.include_router(router)
+app.include_router(platform_router)
 
 
 @app.get("/")
