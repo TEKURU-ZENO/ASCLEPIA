@@ -3,34 +3,26 @@ services:
     build: .
     ports:
       - "8000:8000"
-    env_file:
-      - path: .env
-        required: false
     environment:
-      - ASCLEPIA_ENV=production
-      - ASCLEPIA_DATA_DIR=/app/data
-      - NEO4J_URI=${NEO4J_URI:-}
-      - REDIS_URL=${REDIS_URL:-}
+      - ASCLEPIA_KG_MODE=reference
+      - HF_HUB_OFFLINE=1
     volumes:
-      - ./data:/app/data
-      - ./experiments/results:/app/experiments/results
+      - ./data:/app/data:ro
+      - ./training/checkpoints:/app/training/checkpoints:ro
+    profiles: ["cpu", "default"]
 
-  neo4j:
-    image: neo4j:5-community
-    profiles: ["full"]
+  asclepia-api-gpu:
+    build: .
     ports:
-      - "7474:7474"
-      - "7687:7687"
+      - "8000:8000"
     environment:
-      - NEO4J_AUTH=neo4j/asclepia_dev
-    volumes:
-      - neo4j_data:/data
-
-  redis:
-    image: redis:7-alpine
-    profiles: ["full"]
-    ports:
-      - "6379:6379"
-
-volumes:
-  neo4j_data:
+      - ASCLEPIA_KG_MODE=full
+      - HF_HUB_OFFLINE=1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    profiles: ["gpu"]

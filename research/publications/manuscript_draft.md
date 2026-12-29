@@ -1,6 +1,6 @@
 # ASCLEPIA: A Leakage-Controlled, Evidence-Aware Multi-Scale Biological Intelligence Platform
 
-> **Auto-Generated Manuscript Draft (`v3.9.0` Runtime Integrity Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.
+> **Auto-Generated Manuscript Draft (`v4.0.0` Multi-Scale Biological Intelligence Release)**: Every numerical claim below is programmatically extracted from canonical JSON manifests via `scripts/build_manuscript_numbers.py`. No numbers are hand-transcribed.
 > **Canonical Clean-Run Provenance:** `v38_production_closure_suite.json` (`git_commit=af98b6cdabd36b1c8230dce1842df9d5b0983cf3`, `git_dirty=False`, `run_grade=release_clean`) · `esm2_650m_lora_v38.json` (`git_commit=fbe5664b9c24e102bf01d71d107ada8b8b961311`, `git_dirty=False`) · `v37_validation_closure_suite.json` (`git_commit=7256cbae43771301303b8eec10a1d460176f713a`, `git_dirty=False`).
 > **Safety Notice:** Strictly **`in_silico_only=True`**, **`experimentally_validated=False`**, **`clinical_use_permitted=False`**. No wet-lab or clinical efficacy claims are made.
 

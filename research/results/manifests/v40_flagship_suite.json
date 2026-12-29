@@ -1,0 +1,490 @@
+{
+  "benchmark_id": "v40_flagship_suite",
+  "provenance": {
+    "git_commit": "50f3ff3d0a4cfb54bae842209f108cc279e8bdd6",
+    "git_dirty": true,
+    "run_grade": "draft_dirty",
+    "script_path": "scripts/run_v40_flagships.py",
+    "script_sha256": "b20fedd7f0d1d6fc38563e16736de01404709e47773b16c7c92978a9b21d153c",
+    "requirements_lock_sha256": "924605885d365459b2c07b3849f7f6f663af073aa6f13bceaac351980fe1f80d",
+    "captured_at": "2026-12-29T16:26:14.098239+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "in_silico_only": true,
+  "experimentally_validated": false,
+  "clinical_use_permitted": false,
+  "flagship_1_kras_g12d": {
+    "workflow_id": "flagship_1_variant_to_cell_v310",
+    "query_entity": "KRAS:c.35G>A (p.G12D)",
+    "transitions": [
+      {
+        "transition_id": "genome_to_transcript",
+        "from_scale": "genome",
+        "to_scale": "transcript",
+        "input_entity": "KRAS:c.35G>A",
+        "output_entity": "KRAS:p.G12D",
+        "status": "SUPPORTED",
+        "causal_tier": "mechanistic_simulation",
+        "model_or_source": "genome_engine.cds_annotation",
+        "numeric_effect": 0.4361395348837209,
+        "uncertainty_std": 0.05,
+        "assumptions": [],
+        "failure_reason": null,
+        "evidence_summary": "Codon translation maps KRAS c.35G>A -> p.G12D (missense_variant).",
+        "details": {
+          "consequence": "missense_variant",
+          "grantham_distance": 93.77
+        }
+      },
+      {
+        "transition_id": "transcript_to_protein",
+        "from_scale": "transcript",
+        "to_scale": "protein",
+        "input_entity": "KRAS:p.G12D",
+        "output_entity": "PROTEIN:P01116",
+        "status": "SUPPORTED",
+        "causal_tier": "mechanistic_simulation",
+        "model_or_source": "canonical_cds_translation",
+        "numeric_effect": 1.0,
+        "uncertainty_std": 0.02,
+        "assumptions": [],
+        "failure_reason": null,
+        "evidence_summary": "Mapped to P01116 residue 12/189.",
+        "details": {}
+      },
+      {
+        "transition_id": "protein_to_sequence_effect",
+        "from_scale": "protein",
+        "to_scale": "molecular_effect",
+        "input_entity": "PROTEIN:P01116:p.G12D",
+        "output_entity": "EFFECT:KRAS:p.G12D",
+        "status": "SUPPORTED_WITH_ASSUMPTIONS",
+        "causal_tier": "predictive_association",
+        "model_or_source": "protein_engine.biophysical_ddg_proxy",
+        "numeric_effect": 0.9847,
+        "uncertainty_std": 0.12,
+        "assumptions": [
+          "Sequence constraint / biophysical proxy is distinct from direct experimental ddG or clinical pathogenicity."
+        ],
+        "failure_reason": null,
+        "evidence_summary": "ddG_proxy=2.954 kcal/mol, normalized_effect=0.9847.",
+        "details": {
+          "protein_id": "UNKNOWN",
+          "ref_aa": "G",
+          "alt_aa": "D",
+          "position": 12,
+          "delta_hydropathy": 3.1,
+          "delta_charge": 1.0,
+          "delta_mass_da": 58.04,
+          "ddg_proxy_kcal_mol": 2.954,
+          "effect_class": "strongly_perturbing",
+          "confidence": 0.55,
+          "embedding_cosine_shift": 0.000136,
+          "encoder": "asclepia_biophysical_spectral_d128"
+        }
+      },
+      {
+        "transition_id": "protein_to_structure",
+        "from_scale": "protein",
+        "to_scale": "structure",
+        "input_entity": "PROTEIN:P01116",
+        "output_entity": "PDB:KRAS_4OBE",
+        "status": "SUPPORTED_WITH_ASSUMPTIONS",
+        "causal_tier": "correlation",
+        "model_or_source": "Bio.PDB:KRAS_4OBE.pdb",
+        "numeric_effect": 0.5252,
+        "uncertainty_std": 0.08,
+        "assumptions": [
+          "WT crystal structure context only; mutant side-chain repacking not executed locally."
+        ],
+        "failure_reason": null,
+        "evidence_summary": "WT KRAS_4OBE.pdb: 339 residues, 1313 C-alpha contacts.",
+        "details": {
+          "n_residues": 339,
+          "n_chains": 2,
+          "chain_ids": [
+            "A",
+            "B"
+          ],
+          "resolution_angstrom": 1.24,
+          "missing_residue_gaps": 0,
+          "high_bfactor_fraction": 0.0059,
+          "quality_flags": [],
+          "quality_pass": true,
+          "source_provenance": "RCSB_PDB:4OBE",
+          "radius_of_gyration": 20.775,
+          "n_contacts": 1313,
+          "contact_density": 3.873,
+          "mean_bfactor": 13.864,
+          "candidate_buried_or_pocket_residues": [
+            {
+              "chain": "B",
+              "resseq": 150,
+              "resname": "GLN",
+              "contact_count": 16
+            },
+            {
+              "chain": "B",
+              "resseq": 81,
+              "resname": "VAL",
+              "contact_count": 16
+            },
+            {
+              "chain": "A",
+              "resseq": 82,
+              "resname": "PHE",
+              "contact_count": 16
+            },
+            {
+              "chain": "A",
+              "resseq": 81,
+              "resname": "VAL",
+              "contact_count": 16
+            },
+            {
+              "chain": "B",
+              "resseq": 82,
+              "resname": "PHE",
+              "contact_count": 15
+            }
+          ]
+        }
+      },
+      {
+        "transition_id": "protein_to_interaction",
+        "from_scale": "protein",
+        "to_scale": "interactome",
+        "input_entity": "PROTEIN:P01116",
+        "output_entity": "PARTNERS:KRAS",
+        "status": "SUPPORTED_WITH_ASSUMPTIONS",
+        "causal_tier": "correlation",
+        "model_or_source": "knowledge_graph_v2.1_assay_stratified",
+        "numeric_effect": 0.99,
+        "uncertainty_std": 0.18,
+        "assumptions": [
+          "Only functional associations found; no experimental physical interaction edges."
+        ],
+        "failure_reason": null,
+        "evidence_summary": "Found 0 physical experimental edges and 4 functional associations.",
+        "details": {
+          "n_physical_edges": 0,
+          "n_functional_edges": 4,
+          "top_physical": [],
+          "top_functional": [
+            {
+              "node_id": "PROTEIN:P15056",
+              "direction": "out",
+              "relation": "INTERACTS_WITH",
+              "confidence": 0.99,
+              "source": "STRING_fixture",
+              "source_db": "STRING_fixture",
+              "source_version": null,
+              "evidence_type": "curated_database",
+              "organism": "Homo sapiens",
+              "tissue_context": null,
+              "condition": null,
+              "publication": null,
+              "retrieved_at": null,
+              "is_synthetic": false,
+              "node": {
+                "entity_type": "Protein",
+                "name": "BRAF (P15056)",
+                "uniprot": "P15056"
+              }
+            },
+            {
+              "node_id": "PROTEIN:P62993",
+              "direction": "in",
+              "relation": "INTERACTS_WITH",
+              "confidence": 0.91,
+              "source": "STRING_fixture",
+              "source_db": "STRING_fixture",
+              "source_version": null,
+              "evidence_type": "curated_database",
+              "organism": "Homo sapiens",
+              "tissue_context": null,
+              "condition": null,
+              "publication": null,
+              "retrieved_at": null,
+              "is_synthetic": false,
+              "node": {
+                "entity_type": "Protein",
+                "name": "GRB2 (P62993)",
+                "uniprot": "P62993"
+              }
+            },
+            {
+              "node_id": "PROTEIN:P42336",
+              "direction": "out",
+              "relation": "INTERACTS_WITH",
+              "confidence": 0.89,
+              "source": "STRING_fixture",
+              "source_db": "STRING_fixture",
+              "source_version": null,
+              "evidence_type": "curated_database",
+              "organism": "Homo sapiens",
+              "tissue_context": null,
+              "condition": null,
+              "publication": null,
+              "retrieved_at": null,
+              "is_synthetic": false,
+              "node": {
+                "entity_type": "Protein",
+                "name": "PIK3CA (P42336)",
+                "uniprot": "P42336"
+              }
+            },
+            {
+              "node_id": "PROTEIN:P00533",
+              "direction": "in",
+              "relation": "INTERACTS_WITH",
+              "confidence": 0.84,
+              "source": "STRING_fixture",
+              "source_db": "STRING_fixture",
+              "source_version": null,
+              "evidence_type": "curated_database",
+              "organism": "Homo sapiens",
+              "tissue_context": null,
+              "condition": null,
+              "publication": null,
+              "retrieved_at": null,
+              "is_synthetic": false,
+              "node": {
+                "entity_type": "Protein",
+                "name": "EGFR (P00533)",
+                "uniprot": "P00533"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "transition_id": "pathway_to_cell",
+        "from_scale": "pathway",
+        "to_scale": "cell",
+        "input_entity": "PATHWAY:MAPK:KRAS",
+        "output_entity": "CELL:ERK_ACTIVITY",
+        "status": "SUPPORTED_WITH_ASSUMPTIONS",
+        "causal_tier": "mechanistic_simulation",
+        "model_or_source": "cellular_engine.mapk_ode",
+        "numeric_effect": 0.4895,
+        "uncertainty_std": 0.15,
+        "assumptions": [
+          "Qualitative MAPK Hill-kinetic ODE; assumes mutation scales effective RAS signaling activity."
+        ],
+        "failure_reason": null,
+        "evidence_summary": "Simulated MAPK/ERK steady state=0.4895 (delta=+0.0009 vs WT).",
+        "details": {
+          "steady_state": {
+            "RAS_active": 0.74786,
+            "RAF_active": 0.58816,
+            "MEK_active": 0.54832,
+            "ERK_active": 0.48951,
+            "p53_active": 0.41152
+          },
+          "erk_activity_delta": 0.00086
+        }
+      },
+      {
+        "transition_id": "cell_to_tissue",
+        "from_scale": "cell",
+        "to_scale": "tissue",
+        "input_entity": "CELL:ERK_ACTIVITY",
+        "output_entity": null,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "causal_tier": "correlation",
+        "model_or_source": "spatial_tissue_gate",
+        "numeric_effect": null,
+        "uncertainty_std": null,
+        "assumptions": [],
+        "failure_reason": "No matched pathologist-annotated spatial cohort linking single-variant ERK shift to niche architecture.",
+        "evidence_summary": "Chain stopped honestly: INSUFFICIENT_EVIDENCE (numeric_effect=None).",
+        "details": {}
+      },
+      {
+        "transition_id": "tissue_to_organism",
+        "from_scale": "tissue",
+        "to_scale": "organism",
+        "input_entity": "TISSUE:NONE",
+        "output_entity": null,
+        "status": "UNAVAILABLE",
+        "causal_tier": "correlation",
+        "model_or_source": "organism_gate",
+        "numeric_effect": null,
+        "uncertainty_std": null,
+        "assumptions": [],
+        "failure_reason": "Validated whole-body oncology/physiological phenotype simulator unavailable.",
+        "evidence_summary": "Chain stopped honestly: UNAVAILABLE (numeric_effect=None).",
+        "details": {}
+      }
+    ],
+    "stopped_at_transition": "cell_to_tissue",
+    "supported_hop_count": 6,
+    "propagated_uncertainty": {
+      "mean": 0.0946,
+      "std": 0.0365,
+      "ci95": [
+        0.0307,
+        0.1799
+      ],
+      "n_samples": 400
+    },
+    "in_silico_only": true,
+    "experimentally_validated": false,
+    "clinical_use_permitted": false
+  },
+  "flagship_2_brca_tme": {
+    "workflow_id": "flagship_2_multiomics_tme_v40",
+    "cohort": "tcga_brca",
+    "n_samples_train": 344,
+    "n_samples_test": 114,
+    "n_rppa_proteins": 49,
+    "lomo_fusion": {
+      "modalities": [
+        "cna",
+        "mrna"
+      ],
+      "full_fusion_mean_r2": 0.1971,
+      "unimodal_mean_r2": {
+        "cna": 0.0617,
+        "mrna": 0.2064
+      },
+      "lomo_delta_r2": {
+        "cna": -0.0093,
+        "mrna": 0.1353
+      },
+      "cross_modal_disagreement_std": 0.1419,
+      "helpful_modalities": [
+        "mrna"
+      ],
+      "in_silico_only": true,
+      "experimentally_validated": false
+    },
+    "limitations": [
+      "Bulk TCGA cohort; spatial pathologist-annotated TME niches require external histology slides."
+    ],
+    "in_silico_only": true,
+    "experimentally_validated": false,
+    "clinical_use_permitted": false
+  },
+  "flagship_2_luad_tme": {
+    "workflow_id": "flagship_2_multiomics_tme_v40",
+    "cohort": "tcga_luad",
+    "n_samples_train": 231,
+    "n_samples_test": 76,
+    "n_rppa_proteins": 49,
+    "lomo_fusion": {
+      "modalities": [
+        "cna",
+        "mrna"
+      ],
+      "full_fusion_mean_r2": 0.1574,
+      "unimodal_mean_r2": {
+        "cna": 0.0131,
+        "mrna": 0.1823
+      },
+      "lomo_delta_r2": {
+        "cna": -0.0249,
+        "mrna": 0.1443
+      },
+      "cross_modal_disagreement_std": 0.1939,
+      "helpful_modalities": [
+        "mrna"
+      ],
+      "in_silico_only": true,
+      "experimentally_validated": false
+    },
+    "limitations": [
+      "Bulk TCGA cohort; spatial pathologist-annotated TME niches require external histology slides."
+    ],
+    "in_silico_only": true,
+    "experimentally_validated": false,
+    "clinical_use_permitted": false
+  },
+  "flagship_3_ogtt": {
+    "workflow_id": "flagship_3_ogtt_five_state_v40",
+    "reference": "ADA 75g OGTT threshold-anchored textbook profiles (NOT individual clinical patients)",
+    "bergman_3state_rmse": {
+      "healthy": 32.38,
+      "igt": 69.34,
+      "t2d": 121.18
+    },
+    "gut_abs_4state_rmse": {
+      "healthy": 28.08,
+      "igt": 69.48,
+      "t2d": 124.36
+    },
+    "hepatic_beta_5state_rmse": {
+      "healthy": 1.09,
+      "igt": 14.85,
+      "t2d": 43.01
+    },
+    "hepatic_beta_5state_params_dose_bcf_egp": {
+      "healthy": [
+        134.6,
+        0.071,
+        -0.061
+      ],
+      "igt": [
+        131.9,
+        0.05,
+        0.946
+      ],
+      "t2d": [
+        176.0,
+        0.05,
+        0.733
+      ]
+    },
+    "note": "5-state fits regime-specific parameters (demonstrating expressiveness of fasting EGP + beta-cell terms, NOT out-of-sample clinical prediction).",
+    "in_silico_only": true,
+    "experimentally_validated": false,
+    "clinical_use_permitted": false
+  },
+  "recon1_summary": {
+    "present": true,
+    "n_reactions": 3741,
+    "n_metabolites": 2766,
+    "n_genes": 1905
+  },
+  "pathway_templates_v4": {
+    "pi3k_akt": {
+      "PI3K": 0.5783,
+      "PIP3": 0.384,
+      "AKT_active": 0.6212
+    },
+    "p53_mdm2_p21": {
+      "p53": 0.6167,
+      "MDM2": 0.6132,
+      "p21": 0.7171
+    },
+    "g1_s_cycle": {
+      "CyclinD_CDK4": 0.5821,
+      "E2F": 0.7007
+    }
+  },
+  "critic_audits": {
+    "flagship_1": {
+      "passed": true,
+      "findings": [],
+      "checked_at": "2026-12-29T16:26:20.367119+00:00"
+    },
+    "flagship_2_brca": {
+      "passed": true,
+      "findings": [],
+      "checked_at": "2026-12-29T16:26:20.367213+00:00"
+    },
+    "flagship_2_luad": {
+      "passed": true,
+      "findings": [],
+      "checked_at": "2026-12-29T16:26:20.367234+00:00"
+    },
+    "flagship_3": {
+      "passed": true,
+      "findings": [],
+      "checked_at": "2026-12-29T16:26:20.367249+00:00"
+    }
+  },
+  "runtime_seconds": 6.2
+}

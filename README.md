@@ -165,3 +165,14 @@ Executed cleanly from committed revisions `af98b6c` & `fbe5664` (`run_grade=rele
 - **Formal `BiologicalTransition` Contract (`core/schemas/transitions.py`)**: Enforces typed statuses (`SUPPORTED`, `SUPPORTED_WITH_ASSUMPTIONS`, `INSUFFICIENT_EVIDENCE`, `UNAVAILABLE`, `REJECTED`) and `CausalEvidenceTier`; **forbids numeric effects on non-supported transitions**.
 - **KG `v3.0` Assay Separation (`knowledge_graph/graph.py`)**: Added `query_physical_interactions()` vs `query_functional_associations()` and `validate_evidence_records()` so STRING functional associations never masquerade as direct physical interactions.
 - **Flagship 1 Pipeline (`pipelines/flagship_variant_to_cell.py` + `POST /api/simulation/flagship/variant-to-cell`)**: Executes `KRAS p.G12D` across genome → transcript → protein → sequence/LLR → crystal PDB (`KRAS_4OBE`) → assay-stratified KG → MAPK ODE, then honestly stops at `cell_to_tissue=INSUFFICIENT_EVIDENCE` and `tissue_to_organism=UNAVAILABLE`.
+
+### `v4.0.0` — Multi-Scale Biological Intelligence Platform
+- **Engine 2.0 Extensions**:
+  - `AssayAwarePPICalibrator` (`engines/protein_engine/assay_aware.py`) separating STRING vs BioPlex AP-MS observation calibration.
+  - Extended mechanistic ODE templates (`PI3K-AKT`, `p53-MDM2-p21`, `G1/S` cell cycle) in `engines/cellular_engine/pathways_v4.py` + `bigg_RECON1.json` dimension audit.
+  - Generalized LOMO multi-modal fusion + cross-modal disagreement (`engines/multiomics_engine/fusion_v4.py`).
+  - Multi-objective Design Evaluator preserving individual sequence/biophysical/novelty/aggregation/ESMFold metrics (`engines/design_engine/evaluators_v4.py`).
+  - 5-state hepatic EGP + beta-cell OGTT ODE (`simulate_ogtt_five_state_hepatic`).
+- **Three Flagship Demonstrations (`scripts/run_v40_flagships.py`)**: `Flagship 1` (`KRAS p.G12D` variant→cell), `Flagship 2` (`TCGA-BRCA` / `TCGA-LUAD` multi-omics TME LOMO ablation), and `Flagship 3` (3- vs 4- vs 5-state OGTT ODE).
+- **Scientific Critic & Governance (`agents/critic.py`)**: `HypothesisRecord` + deterministic `ScientificCriticAgent` enforcing no fabricated numbers on unsupported transitions, no clinical-use claims, and provenance checks.
+- **Interactive Cross-Scale DAG UI & Docker**: Added `frontend/src/components/CrossScaleDAG.tsx` wired to Flagship 1, plus `Dockerfile` / `docker-compose.yml` (CPU & GPU profiles).

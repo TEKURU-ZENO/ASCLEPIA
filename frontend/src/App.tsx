@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { apiGet, apiPost } from "./api";
+import { CrossScaleDAG } from "./components/CrossScaleDAG";
 
 type TabId =
   | "overview"
@@ -335,7 +336,16 @@ export default function App() {
               <button className="primary" disabled={loading} onClick={() => runAction(() => apiPost("/api/simulation/run", { task: "mutation_to_phenotype", payload: { gene } }))}>
                 Run Cross-Scale Simulation
               </button>
+              <button disabled={loading} onClick={() => runAction(() => apiPost("/api/simulation/flagship/variant-to-cell", { task: "flagship_variant_to_cell", payload: { gene } }))}>
+                Run Flagship 1 (Evidence DAG)
+              </button>
             </div>
+            {result?.results?.workflow_id === "flagship_1_variant_to_cell_v310" && (
+              <CrossScaleDAG
+                queryEntity={result.results.query_entity}
+                transitions={result.results.transitions}
+              />
+            )}
             {result?.results?.transitions && (
               <div style={{ marginBottom: 12 }}>
                 {result.results.transitions.map((t: any, i: number) => (

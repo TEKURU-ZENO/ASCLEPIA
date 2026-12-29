@@ -128,3 +128,65 @@ def simulate_ogtt_four_state(
             "Experimental 4-state oral-absorption ODE; not validated on individual clinical patients."
         ],
     }
+
+
+def simulate_ogtt_five_state_hepatic(
+    *,
+    t_end_min: float = 180.0,
+    n_points: int = 181,
+    oral_glucose_dose_mg_dl: float = 120.0,
+    k_abs_min: float = 0.035,
+    p1_gb_effectiveness: float = 0.025,
+    p2_ins_decay: float = 0.025,
+    p3_ins_sensitivity: float = 1.6e-5,
+    insulin_gain: float = 0.22,
+    insulin_clearance_min: float = 0.12,
+    fasting_glucose_mg_dl: float = 90.0,
+    beta_cell_function: float = 1.0,
+    hepatic_egp_excess: float = 0.0,
+) -> dict[str, Any]:
+    """5-state OGTT ODE adding fasting hepatic glucose production (EGP) & beta-cell function.
+
+    States: Q_gut, G (plasma glucose), X (remote insulin action), I (insulin), H (hepatic EGP excess).
+    Explicitly separates insulin resistance, beta-cell secretion capacity, and fasting EGP.
+    Experimental research model only — clinical_use_permitted=False.
+    """
+    G_b = float(fasting_glucose_mg_dl)
+    I_b = 10.0
+    bcf = float(np.clip(beta_cell_function, 0.05, 1.5))
+
+    def rhs(_t: float, y: np.ndarray) -> np.ndarray:
+        Q_gut, G, X, I_, H = y
+        ra = k_abs_min * max(0.0, Q_gut)
+        dQ = -ra
+        dH = -0.02 * (H - hepatic_egp_excess)
+        dG = ra + max(0.0, H) - (p1_gb_effectiveness + X) * G + p1_gb_effectiveness * G_b
+        dX = -p2_ins_decay * X + p3_ins_sensitivity * max(0.0, I_ - I_b)
+        dI = -insulin_clearance_min * (I_ - I_b) + (insulin_gain * bcf) * max(0.0, G - G_b)
+        return np.array([dQ, dG, dX, dI, dH], dtype=np.float64)
+
+    t_eval = np.linspace(0.0, t_end_min, n_points)
+    y0 = np.array([oral_glucose_dose_mg_dl, G_b, 0.0, I_b, hepatic_egp_excess], dtype=np.float64)
+    sol = solve_ivp(rhs, (0.0, t_end_min), y0, t_eval=t_eval, method="RK45", rtol=1e-6, atol=1e-8)
+    Q_tr, G_tr, X_tr, I_tr, H_tr = sol.y
+    return {
+        "model": "ogtt_five_state_hepatic_beta_ode_v0.3",
+        "extension_experimental": True,
+        "in_silico_only": True,
+        "experimentally_validated": False,
+        "clinical_use_permitted": False,
+        "time_min": [round(float(t), 2) for t in t_eval],
+        "glucose_mg_dl": [round(float(v), 3) for v in G_tr],
+        "insulin_mu_l": [round(float(v), 3) for v in I_tr],
+        "hepatic_egp_excess": [round(float(v), 3) for v in H_tr],
+        "summary": {
+            "fasting_glucose_mg_dl": round(G_b, 2),
+            "peak_glucose_mg_dl": round(float(G_tr.max()), 2),
+            "two_hour_glucose_mg_dl": round(float(np.interp(120.0, t_eval, G_tr)), 2),
+            "final_glucose_mg_dl": round(float(G_tr[-1]), 2),
+            "excess_glucose_auc_mg_min_dl": round(float(np.trapezoid(np.maximum(0.0, G_tr - G_b), t_eval)), 1),
+        },
+        "warnings": [
+            "Experimental 5-state physiological ODE with fasting EGP & beta-cell terms; not approved for clinical use."
+        ],
+    }
