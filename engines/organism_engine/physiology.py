@@ -1,0 +1,71 @@
+"""Phase 13: Organism-level physiological extension (experimental, reference ODE only).
+
+Implements a classic two-compartment Bergman minimal glucose-insulin ODE coupled with
+a phenomenological inflammatory cytokine term (IL-6-like insulin resistance modulation).
+Explicitly flagged ``extension_experimental=True, experimentally_validated=False`` —
+NOT a clinical or patient-specific predictor.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import numpy as np
+from scipy.integrate import solve_ivp
+
+
+def simulate_glucose_insulin_inflammation(
+    *,
+    t_end_min: float = 180.0,
+    n_points: int = 60,
+    glucose_bolus_mg_dl: float = 140.0,
+    cytokine_level: float = 0.0,
+    p1_gb_effectiveness: float = 0.028,
+    p2_ins_decay: float = 0.025,
+    p3_ins_sensitivity: float = 1.3e-5,
+    insulin_clearance_min: float = 0.25,
+) -> dict[str, Any]:
+    """Simulate plasma glucose G (mg/dL), remote insulin action X (1/min), and insulin I (mU/L)."""
+    G_b = 90.0
+    I_b = 10.0
+    # Inflammatory cytokine reduces insulin sensitivity (phenomenological coupling in [0, 1])
+    cyt = float(np.clip(cytokine_level, 0.0, 1.0))
+    eff_p3 = p3_ins_sensitivity * (1.0 - 0.55 * cyt)
+
+    def rhs(_t: float, y: np.ndarray) -> np.ndarray:
+        G, X, I_ = y
+        dG = -(p1_gb_effectiveness + X) * G + p1_gb_effectiveness * G_b
+        dX = -p2_ins_decay * X + eff_p3 * max(0.0, I_ - I_b)
+        dI = -insulin_clearance_min * (I_ - I_b) + 0.05 * max(0.0, G - G_b)
+        return np.array([dG, dX, dI], dtype=np.float64)
+
+    t_eval = np.linspace(0.0, t_end_min, n_points)
+    y0 = np.array([G_b + glucose_bolus_mg_dl, 0.0, I_b + 35.0], dtype=np.float64)
+    sol = solve_ivp(rhs, (0.0, t_end_min), y0, t_eval=t_eval, method="RK45", rtol=1e-6, atol=1e-8)
+
+    G_tr, X_tr, I_tr = sol.y
+    auc_excess = float(np.trapezoid(np.maximum(0.0, G_tr - G_b), t_eval))
+    return {
+        "model": "bergman_minimal_glucose_insulin_cytokine_v0.1",
+        "extension_experimental": True,
+        "in_silico_only": True,
+        "experimentally_validated": False,
+        "clinical_use_permitted": False,
+        "parameters": {
+            "glucose_bolus_mg_dl": glucose_bolus_mg_dl,
+            "cytokine_level": cyt,
+            "effective_insulin_sensitivity_p3": eff_p3,
+        },
+        "time_min": [round(float(t), 2) for t in t_eval],
+        "glucose_mg_dl": [round(float(v), 3) for v in G_tr],
+        "insulin_mu_l": [round(float(v), 3) for v in I_tr],
+        "remote_insulin_action_x": [round(float(v), 6) for v in X_tr],
+        "summary": {
+            "peak_glucose_mg_dl": round(float(G_tr.max()), 2),
+            "final_glucose_mg_dl": round(float(G_tr[-1]), 2),
+            "excess_glucose_auc_mg_min_dl": round(auc_excess, 1),
+        },
+        "warnings": [
+            "Reference physiological ODE extension only; not calibrated to clinical patient cohorts."
+        ],
+    }

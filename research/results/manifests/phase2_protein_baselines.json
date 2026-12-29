@@ -1,0 +1,224 @@
+{
+  "benchmark_id": "phase2_protein_baselines_and_bioplex_hct116",
+  "provenance": {
+    "git_commit": "dac744eca28a27474d0f726350728258cdf71b3f",
+    "git_dirty": true,
+    "script_path": "scripts/run_phase2_protein_baselines.py",
+    "script_sha256": "d315aec9e6fc6bd4e472bef58342b86512c252b60097786da20abbad9dd8c668",
+    "captured_at": "2026-12-29T12:16:52.581429+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "in_silico_only": true,
+  "experimentally_validated": false,
+  "ppi3_published_baselines": {
+    "n_proteins": 5000,
+    "n_edges": 26350,
+    "neural_baselines": {
+      "cosine": {
+        "roc_auc_mean": 0.5766,
+        "roc_auc_std": 0.006,
+        "pr_auc_mean": 0.617,
+        "ece_mean": 0.435,
+        "mean_runtime_s": 1.24
+      },
+      "dppi_style": {
+        "roc_auc_mean": 0.8611,
+        "roc_auc_std": 0.0037,
+        "pr_auc_mean": 0.8629,
+        "ece_mean": 0.0377,
+        "mean_runtime_s": 2.46
+      },
+      "pipr_style": {
+        "roc_auc_mean": 0.8408,
+        "roc_auc_std": 0.0018,
+        "pr_auc_mean": 0.8389,
+        "ece_mean": 0.0629,
+        "mean_runtime_s": 4.2
+      },
+      "dscript_style": {
+        "roc_auc_mean": 0.8441,
+        "roc_auc_std": 0.0062,
+        "pr_auc_mean": 0.8411,
+        "ece_mean": 0.0599,
+        "mean_runtime_s": 2.6
+      },
+      "topsy_turvy_style": {
+        "roc_auc_mean": 0.8626,
+        "roc_auc_std": 0.0058,
+        "pr_auc_mean": 0.866,
+        "ece_mean": 0.0522,
+        "mean_runtime_s": 2.63
+      },
+      "inductive_head": {
+        "roc_auc_mean": 0.871,
+        "roc_auc_std": 0.0049,
+        "pr_auc_mean": 0.8751,
+        "ece_mean": 0.0473,
+        "mean_runtime_s": 2.3
+      }
+    },
+    "network_only_heuristics": {
+      "common_neighbors": {
+        "roc_auc_mean": 0.5,
+        "roc_auc_std": 0.0
+      },
+      "jaccard": {
+        "roc_auc_mean": 0.5,
+        "roc_auc_std": 0.0
+      },
+      "adamic_adar": {
+        "roc_auc_mean": 0.5,
+        "roc_auc_std": 0.0
+      },
+      "resource_allocation": {
+        "roc_auc_mean": 0.5,
+        "roc_auc_std": 0.0
+      }
+    }
+  },
+  "bioplex_hct116_transfer_and_multiassay": {
+    "counts": {
+      "hct116_all": 64613,
+      "hct116_specific_not_293t": 44639,
+      "hct116_novel": 42055
+    },
+    "degree_diagnostics": {
+      "hct116_all": {
+        "pos_mean_pair_deg": 97.84,
+        "neg_mean_pair_deg": 94.64,
+        "pos_median_pair_deg": 75.0,
+        "neg_median_pair_deg": 69.0
+      },
+      "hct116_specific": {
+        "pos_mean_pair_deg": 88.04,
+        "neg_mean_pair_deg": 85.21,
+        "pos_median_pair_deg": 71.0,
+        "neg_median_pair_deg": 62.0
+      },
+      "hct116_novel": {
+        "pos_mean_pair_deg": 86.68,
+        "neg_mean_pair_deg": 83.74,
+        "pos_median_pair_deg": 70.0,
+        "neg_median_pair_deg": 62.0
+      }
+    },
+    "transfer_results": {
+      "string_only": {
+        "hct116_all": {
+          "roc_auc": 0.6521,
+          "roc_auc_ci95": [
+            0.6487,
+            0.6555
+          ],
+          "pr_auc": 0.6906,
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.0001,
+          "brier_score": 0.3101,
+          "ece": 0.2679
+        },
+        "hct116_specific_not_293t": {
+          "roc_auc": 0.6108,
+          "roc_auc_ci95": [
+            0.608,
+            0.6134
+          ],
+          "pr_auc": 0.6355,
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.0001,
+          "brier_score": 0.3458,
+          "ece": 0.3086
+        },
+        "hct116_novel_neither_293t_nor_string": {
+          "roc_auc": 0.5936,
+          "roc_auc_ci95": [
+            0.5892,
+            0.5982
+          ],
+          "pr_auc": 0.6021,
+          "precision_at_5": 0.8,
+          "recall_at_5": 0.0001,
+          "brier_score": 0.3602,
+          "ece": 0.3248
+        }
+      },
+      "bioplex_293t_only": {
+        "hct116_all": {
+          "roc_auc": 0.7494,
+          "roc_auc_ci95": [
+            0.746,
+            0.752
+          ],
+          "pr_auc": 0.7551,
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.0001,
+          "brier_score": 0.2226,
+          "ece": 0.1274
+        },
+        "hct116_specific_not_293t": {
+          "roc_auc": 0.7107,
+          "roc_auc_ci95": [
+            0.7085,
+            0.7133
+          ],
+          "pr_auc": 0.7126,
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.0001,
+          "brier_score": 0.2395,
+          "ece": 0.1397
+        },
+        "hct116_novel_neither_293t_nor_string": {
+          "roc_auc": 0.6952,
+          "roc_auc_ci95": [
+            0.6922,
+            0.6978
+          ],
+          "pr_auc": 0.6942,
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.0001,
+          "brier_score": 0.2472,
+          "ece": 0.1488
+        }
+      },
+      "multi_assay_string_plus_293t": {
+        "hct116_all": {
+          "roc_auc": 0.755,
+          "roc_auc_ci95": [
+            0.7524,
+            0.7574
+          ],
+          "pr_auc": 0.771,
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.0001,
+          "brier_score": 0.2172,
+          "ece": 0.1179
+        },
+        "hct116_specific_not_293t": {
+          "roc_auc": 0.7048,
+          "roc_auc_ci95": [
+            0.7022,
+            0.7078
+          ],
+          "pr_auc": 0.7137,
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.0001,
+          "brier_score": 0.2397,
+          "ece": 0.1361
+        },
+        "hct116_novel_neither_293t_nor_string": {
+          "roc_auc": 0.6875,
+          "roc_auc_ci95": [
+            0.6839,
+            0.6908
+          ],
+          "pr_auc": 0.6879,
+          "precision_at_5": 1.0,
+          "recall_at_5": 0.0001,
+          "brier_score": 0.247,
+          "ece": 0.1418
+        }
+      }
+    }
+  },
+  "runtime_seconds": 110.8
+}

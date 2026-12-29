@@ -73,6 +73,7 @@ class GenomeEvolutionEngine(BaseBiologicalEngine):
     supported_tasks = (
         "embed",
         "annotate_variant",
+        "vep_annotate",
         "parse_vcf",
         "conservation",
         "phylogeny",
@@ -192,6 +193,21 @@ class GenomeEvolutionEngine(BaseBiologicalEngine):
                         f"Grantham={ann['grantham_distance']}, impact_prob={prob}."
                     ),
                     score=prob,
+                )
+            )
+
+        elif task == "vep_annotate":
+            from engines.genome_engine.vep import EnsemblVEPClient
+
+            hgvs = str(payload["hgvs"])
+            allow_net = bool(payload.get("allow_network", False))
+            vep = EnsemblVEPClient()
+            results = vep.annotate_hgvs(hgvs, allow_network=allow_net)
+            evidence.append(
+                EvidenceRecord(
+                    source=str(results.get("source", "ensembl_vep")),
+                    evidence_level=EvidenceLevel.DATABASE_CURATED if not results.get("offline_fallback") else EvidenceLevel.HYPOTHESIS,
+                    description=f"VEP annotation for {hgvs}: {results.get('most_severe_consequence')}.",
                 )
             )
 

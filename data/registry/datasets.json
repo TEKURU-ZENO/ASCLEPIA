@@ -179,6 +179,28 @@
     "source_version": "2026-12",
     "version": "2026-12"
   },
+  "bioplex3_hct116_external_ppi": {
+    "checksum_sha256": "63a5c25e387ec3ee1410d39448473feceb8e679b48eef2aa86821103cf8a8b48",
+    "dataset_id": "bioplex3_hct116_external_ppi",
+    "description": "64,613 direct experimental HCT116 AP-MS physical PPIs mapped to PPI-4 proteome",
+    "format": "json",
+    "is_fixture": false,
+    "is_synthetic": false,
+    "is_synthetic_or_fixture": false,
+    "license": "CC BY 4.0 / Academic",
+    "name": "bioplex3_hct116_external_ppi",
+    "organism": "Homo sapiens",
+    "path": "data/raw/real_world/bioplex3_hct116_external_ppi.json",
+    "preprocessing_version": "1.0.0",
+    "processed_sha256": "63a5c25e387ec3ee1410d39448473feceb8e679b48eef2aa86821103cf8a8b48",
+    "registered_at": "2026-12-29T12:17:24.314579+00:00",
+    "retrieved_at": "2026-12-29T12:17:24.314579+00:00",
+    "scale": "proteome",
+    "source": "BioPlex 3.0 (Harvard Medical School, HCT116 AP-MS)",
+    "source_uri": "https://bioplex.hms.harvard.edu/",
+    "source_version": "3.0",
+    "version": "2026-12"
+  },
   "clinvar_grch38_large_balanced_60g": {
     "checksum_sha256": "f79aa628336e943dbf550b10f10c2b5351b60f421a9d596bad9d156911d756f6",
     "dataset_id": "clinvar_grch38_large_balanced_60g",

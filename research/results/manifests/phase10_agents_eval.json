@@ -1,0 +1,101 @@
+{
+  "benchmark_id": "phase10_agents_eval_12q",
+  "provenance": {
+    "git_commit": "dac744eca28a27474d0f726350728258cdf71b3f",
+    "git_dirty": true,
+    "script_path": "scripts/run_phase10_agent_eval.py",
+    "script_sha256": "c9eaed9475606c28c74e97d32dcae2b10e1009fdf47d88700444e7de87732dab",
+    "captured_at": "2026-12-29T12:17:16.667086+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "n_passed": 12,
+  "n_total": 12,
+  "pass_rate": 1.0,
+  "cases": [
+    {
+      "query": "Analyze KRAS variant downstream effects",
+      "intent": "mutation_to_phenotype",
+      "status": "OK",
+      "receipt": "3b2b4a14590c",
+      "pass": true
+    },
+    {
+      "query": "Analyze TP53 mutation impact",
+      "intent": "mutation_to_phenotype",
+      "status": "OK",
+      "receipt": "d0359dca95c2",
+      "pass": true
+    },
+    {
+      "query": "Analyze BRAF variant in tissue",
+      "intent": "mutation_to_phenotype",
+      "status": "OK",
+      "receipt": "f61b6565f00d",
+      "pass": true
+    },
+    {
+      "query": "Simulate trametinib drug inhibition",
+      "intent": "drug_simulation",
+      "status": "OK",
+      "receipt": "43704aef0de1",
+      "pass": true
+    },
+    {
+      "query": "Simulate osimertinib treatment",
+      "intent": "drug_simulation",
+      "status": "OK",
+      "receipt": "9cabdcf58f97",
+      "pass": true
+    },
+    {
+      "query": "Design optimized candidate peptide sequence",
+      "intent": "biological_design",
+      "status": "OK",
+      "receipt": "e9073a6dd3cf",
+      "pass": true
+    },
+    {
+      "query": "Generate antibody candidate",
+      "intent": "biological_design",
+      "status": "OK",
+      "receipt": "e9073a6dd3cf",
+      "pass": true
+    },
+    {
+      "query": "Analyze spatial tissue niche communication",
+      "intent": "spatial_tissue",
+      "status": "OK",
+      "receipt": "b309e143ece7",
+      "pass": true
+    },
+    {
+      "query": "Run multi-omics fusion benchmark",
+      "intent": "multiomics_integration",
+      "status": "OK",
+      "receipt": "85a34c802ac5",
+      "pass": true
+    },
+    {
+      "query": "Run HK1 gene knockout FBA",
+      "intent": "cellular_perturbation",
+      "status": "OK",
+      "receipt": "e52980bcb182",
+      "pass": true
+    },
+    {
+      "query": "Analyze unknown gene mutation please",
+      "intent": "mutation_to_phenotype",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "receipt": "faf1576cc3e0",
+      "pass": true
+    },
+    {
+      "query": "Simulate hypothetical drug response",
+      "intent": "drug_simulation",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "receipt": "f416b27fb458",
+      "pass": true
+    }
+  ]
+}

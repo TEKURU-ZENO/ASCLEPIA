@@ -1,0 +1,112 @@
+{
+  "benchmark_id": "phase3_genome_clinvar_remediated",
+  "provenance": {
+    "git_commit": "dac744eca28a27474d0f726350728258cdf71b3f",
+    "git_dirty": true,
+    "script_path": "scripts/run_phase3_genome_complete.py",
+    "script_sha256": "f34d8ef93824e79ac3bb937894c46fa995264fb5c65cd8b9c92368dcf5fe96e8",
+    "captured_at": "2026-12-29T12:15:49.868734+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "dataset_sha256": "f79aa628336e943dbf550b10f10c2b5351b60f421a9d596bad9d156911d756f6",
+  "in_silico_only": true,
+  "experimentally_validated": false,
+  "deduplication": {
+    "raw_records": 9600,
+    "duplicates_removed": 0,
+    "reviewed_unique_evaluated": 9052
+  },
+  "consequence_counts": {
+    "missense": 2602,
+    "stop_gained": 1595,
+    "unparsed_or_noncoding": 2456,
+    "synonymous": 2399
+  },
+  "feature_ablations_5fold_gene_disjoint": {
+    "consequence_only_no_grantham": {
+      "roc_auc": 0.8726,
+      "roc_auc_ci95": [
+        0.8668,
+        0.8793
+      ],
+      "pr_auc": 0.8557,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0012,
+      "brier_score": 0.1337,
+      "ece": 0.0062
+    },
+    "grantham_only": {
+      "roc_auc": 0.88,
+      "roc_auc_ci95": [
+        0.8732,
+        0.8864
+      ],
+      "pr_auc": 0.88,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0012,
+      "brier_score": 0.136,
+      "ece": 0.0581
+    },
+    "full_grantham_consequence_missingness": {
+      "roc_auc": 0.89,
+      "roc_auc_ci95": [
+        0.8843,
+        0.8958
+      ],
+      "pr_auc": 0.8884,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0012,
+      "brier_score": 0.1284,
+      "ece": 0.0161
+    }
+  },
+  "review_tier_stratified": {
+    "1_star": {
+      "n_variants": 1783,
+      "n_genes": 60,
+      "roc_auc": 0.8658,
+      "roc_auc_ci95": [
+        0.8462,
+        0.8824
+      ],
+      "pr_auc": 0.903,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0047,
+      "brier_score": 0.1355,
+      "ece": 0.0152
+    },
+    "2_star": {
+      "n_variants": 7269,
+      "n_genes": 60,
+      "roc_auc": 0.8909,
+      "roc_auc_ci95": [
+        0.8847,
+        0.8969
+      ],
+      "pr_auc": 0.8822,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0015,
+      "brier_score": 0.1252,
+      "ece": 0.0113
+    }
+  },
+  "missense_only_grantham_hard_subset": {
+    "n_variants": 2602,
+    "roc_auc": 0.6579,
+    "roc_auc_ci95": [
+      0.6362,
+      0.6794
+    ],
+    "pr_auc": 0.7752,
+    "precision_at_5": 0.8,
+    "recall_at_5": 0.0023,
+    "brier_score": 0.2106,
+    "ece": 0.0408
+  },
+  "vep_cached_canonical_variants": 6,
+  "limitations": [
+    "ClinVar clinical classification is distinct from biochemical enzymatic/stability impact.",
+    "Genes were selected for balanced pathogenic/benign counts in the source cohort."
+  ]
+}

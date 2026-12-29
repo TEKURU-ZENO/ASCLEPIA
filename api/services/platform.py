@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,7 +24,9 @@ from engines.integration_engine import IntegrationEngine
 from engines.multiomics_engine import MultiOmicsEngine
 from engines.protein_engine import ProteinIntelligenceEngine
 from engines.tissue_engine import SpatialTissueEngine
+from api.services.job_store import SQLiteJobStore
 from knowledge_graph import build_reference_knowledge_graph
+from knowledge_graph.builders import build_full_scale_knowledge_graph
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -33,7 +36,8 @@ class AsclepiaService:
 
     def __init__(self, config: AsclepiaConfig | None = None) -> None:
         self.config = config or load_config("configs/default.yaml", base_dir=ROOT)
-        self.kg = build_reference_knowledge_graph()
+        self.kg_mode = os.getenv("ASCLEPIA_KG_MODE", "reference").lower()
+        self.kg = build_full_scale_knowledge_graph() if self.kg_mode == "full" else build_reference_knowledge_graph()
         self.genome_engine = GenomeEvolutionEngine(self.config.get_engine_config("genome"))
         self.protein_engine = ProteinIntelligenceEngine(self.config.get_engine_config("protein"))
         self.cellular_engine = CellularSimulationEngine(self.config.get_engine_config("cellular"))
@@ -66,6 +70,7 @@ class AsclepiaService:
         self.model_registry = ModelRegistry(self.config.resolve_path(self.config.paths.registry_dir) / "models.json")
         self.tracker = ExperimentTracker(self.config.resolve_path(self.config.paths.experiments_dir))
         self._cache: dict[str, dict[str, Any]] = {}
+        self.job_store = SQLiteJobStore(self.config.resolve_path(self.config.paths.experiments_dir) / "jobs.sqlite")
         self._jobs: dict[str, dict[str, Any]] = {}
         self._executor = ThreadPoolExecutor(max_workers=2)
 
@@ -83,7 +88,7 @@ class AsclepiaService:
 
     def submit_job(self, kind: str, fn, *args, **kwargs) -> dict[str, Any]:
         job_id = uuid4().hex[:12]
-        self._jobs[job_id] = {
+        job_record = {
             "job_id": job_id,
             "kind": kind,
             "status": "queued",
@@ -92,9 +97,12 @@ class AsclepiaService:
             "result": None,
             "error": None,
         }
+        self._jobs[job_id] = job_record
+        self.job_store.upsert(job_record)
 
         def _runner() -> None:
             self._jobs[job_id]["status"] = "running"
+            self.job_store.upsert(self._jobs[job_id])
             try:
                 res = fn(*args, **kwargs)
                 self._jobs[job_id]["result"] = res
@@ -104,12 +112,16 @@ class AsclepiaService:
                 self._jobs[job_id]["status"] = "failed"
             finally:
                 self._jobs[job_id]["finished_at"] = datetime.now(timezone.utc).isoformat()
+                self.job_store.upsert(self._jobs[job_id])
 
         self._executor.submit(_runner)
         return self._jobs[job_id]
 
     def get_job(self, job_id: str) -> dict[str, Any] | None:
-        return self._jobs.get(job_id)
+        return self._jobs.get(job_id) or self.job_store.get(job_id)
+
+    def cancel_job(self, job_id: str) -> bool:
+        return self.job_store.cancel(job_id)
 
 
 _service_instance: AsclepiaService | None = None

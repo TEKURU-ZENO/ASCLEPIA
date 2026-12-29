@@ -1,0 +1,104 @@
+{
+  "benchmark_id": "phases_4_5_6_9_suite",
+  "provenance": {
+    "git_commit": "dac744eca28a27474d0f726350728258cdf71b3f",
+    "git_dirty": true,
+    "script_path": "scripts/run_phases_4_to_9.py",
+    "script_sha256": "51494cd130fdf3e214fe537688f4ef63470016809ef15d8b39023ce9d50c0421",
+    "captured_at": "2026-12-29T12:16:07.245024+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "in_silico_only": true,
+  "experimentally_validated": false,
+  "phase4_cellular": {
+    "rbc_media_presets_atp_flux": {
+      "starvation": -0.0,
+      "low_glucose": 1.0,
+      "physiological": 2.0,
+      "high_glucose": 5.783728
+    },
+    "neural_ode_fit_rmse": 0.053,
+    "neural_ode_future_extrap_rmse": 0.02071
+  },
+  "phase5_multiomics": {
+    "n_shared_mrna_genes": 118,
+    "cohort_identity_probe_roc_auc_post_znorm": 0.1911,
+    "brca_matched_mrna_rppa_mean_pearson_r": 0.3217,
+    "brca_shuffled_mrna_rppa_mean_pearson_r": -0.0005
+  },
+  "phase6_spatial": {
+    "n_genes_tested": 15,
+    "n_significant_fdr_005": 15,
+    "top_genes": [
+      {
+        "morans_i": 0.9016,
+        "p_value": 0.02,
+        "n_permutations": 49,
+        "gene": "Ttr",
+        "fdr_q_bh": 0.02
+      },
+      {
+        "morans_i": 0.8836,
+        "p_value": 0.02,
+        "n_permutations": 49,
+        "gene": "Gpr88",
+        "fdr_q_bh": 0.02
+      },
+      {
+        "morans_i": 0.8592,
+        "p_value": 0.02,
+        "n_permutations": 49,
+        "gene": "Penk",
+        "fdr_q_bh": 0.02
+      },
+      {
+        "morans_i": 0.8572,
+        "p_value": 0.02,
+        "n_permutations": 49,
+        "gene": "Cck",
+        "fdr_q_bh": 0.02
+      },
+      {
+        "morans_i": 0.8566,
+        "p_value": 0.02,
+        "n_permutations": 49,
+        "gene": "Ppp1r1b",
+        "fdr_q_bh": 0.02
+      },
+      {
+        "morans_i": 0.8516,
+        "p_value": 0.02,
+        "n_permutations": 49,
+        "gene": "Slc17a7",
+        "fdr_q_bh": 0.02
+      }
+    ]
+  },
+  "phase9_integration": {
+    "cna_only": {
+      "mean_r2": 0.0563,
+      "std": 0.0045
+    },
+    "mrna_only": {
+      "mean_r2": 0.1734,
+      "std": 0.0176
+    },
+    "naive_concat_ridge": {
+      "mean_r2": 0.1517,
+      "std": 0.0116
+    },
+    "elasticnet_concat": {
+      "mean_r2": 0.1973,
+      "std": 0.0109
+    },
+    "gated_cv_fusion": {
+      "mean_r2": 0.172,
+      "std": 0.0148
+    },
+    "mlp_concat": {
+      "mean_r2": -0.1577,
+      "std": 0.0163
+    }
+  }
+}
