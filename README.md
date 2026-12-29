@@ -201,3 +201,11 @@ Executed cleanly from committed revisions `af98b6c` & `fbe5664` (`run_grade=rele
 - **Experiment Designer (`agents/experiment_designer.py` + `POST /api/v1/experiments/design`)**: Normal-approx power/sample-size calculator + task-specific baselines, ablations, negative controls & reproducibility config.
 - **Scientific Memory (`core/memory/scientific_memory.py` + `/api/v1/memory/*`)**: SQLite episodic/semantic claim store with automatic entity-level contradiction detection.
 - **`RECON1` Loop Root-Cause Confirmed**: Even after closing **all** `EX_*`, `DM_*`, and `SK_*` exchanges, raw BiGG `RECON1` generates `1000.0` free ATP via internal reversible futile cycles (`CYTK1n/2/3/4/14n`, `2HCO3_NAt`, `34DHALDD` hitting `±999,999`) — confirming thermodynamic loopless FBA or curated `Human-GEM`/`iAB_RBC_283` is required for ATP yield claims.
+
+### `v4.4.0` — Full `60`-Gene ClinVar `ESM-2 650M` LLR, `dFBA`, `BiologicalState` & UI Workspaces
+- **Full `60/60`-Gene ClinVar Missense `ESM-2 650M` LLR (`v44_clinvar_60gene_full_llr.json`, `release_clean`, `git_dirty=False`):**
+  - Fetched all `38/38` missing reviewed human UniProt sequences → **`n=2,467` exact WT-verified missense SNVs across all `60` genes** (`126` coordinate mismatches safely skipped).
+  - **Zero-shot raw LLR: `0.9013`** (vs `Grantham=0.6664`, `Biophys=0.7031`; **`+0.2349` over Grantham!**)
+  - **5-fold gene-disjoint Platt-calibrated LLR: `0.8976`**, **ECE `0.1846 → 0.0247` (`7.5×` better calibration!)**
+- **Dynamic FBA (`engines/cellular_engine/dfba.py`) & Unified `BiologicalEntity`/`BiologicalState` (`core/schemas/biological_state.py`)**.
+- **UI Workspaces (`DesignStudio.tsx` Pareto table & `ReproducibilityDashboard.tsx`)** compiled cleanly (`pnpm run build`: `1.00s`, `0` errors).

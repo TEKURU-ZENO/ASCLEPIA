@@ -1,0 +1,109 @@
+{
+  "benchmark_id": "v44_clinvar_60gene_full_llr",
+  "provenance": {
+    "git_commit": "c8c507b24fa705f2b93ecc17eca91a1494ad48f8",
+    "git_dirty": false,
+    "run_grade": "release_clean",
+    "script_path": "scripts/run_v44_clinvar_60gene_llr.py",
+    "script_sha256": "86e86c99832cc74b4466a93bdd7b5db75aa26b79a06539e42cac08093b3f134a",
+    "requirements_lock_sha256": "924605885d365459b2c07b3849f7f6f663af073aa6f13bceaac351980fe1f80d",
+    "captured_at": "2026-12-29T19:21:40.014952+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "n_verified_missense": 2467,
+  "n_genes": 60,
+  "n_coordinate_mismatches_skipped": 126,
+  "zero_shot_llr_raw": {
+    "roc_auc": 0.9013,
+    "roc_auc_ci95": [
+      0.8893,
+      0.9119
+    ],
+    "pr_auc": 0.9527,
+    "precision_at_5": 1.0,
+    "recall_at_5": 0.0031,
+    "brier_score": 0.1783,
+    "ece": 0.1846
+  },
+  "platt_calibrated_llr_5fold_gene_disjoint": {
+    "roc_auc": 0.8976,
+    "roc_auc_ci95": [
+      0.8854,
+      0.9084
+    ],
+    "pr_auc": 0.9511,
+    "precision_at_5": 1.0,
+    "recall_at_5": 0.0031,
+    "brier_score": 0.1186,
+    "ece": 0.0247
+  },
+  "grantham_only_5fold_gene_disjoint": {
+    "roc_auc": 0.6664,
+    "roc_auc_ci95": [
+      0.6428,
+      0.6904
+    ],
+    "pr_auc": 0.7857,
+    "precision_at_5": 1.0,
+    "recall_at_5": 0.0031,
+    "brier_score": 0.2068,
+    "ece": 0.0473
+  },
+  "biophysical_deltas_5fold_gene_disjoint": {
+    "roc_auc": 0.7031,
+    "roc_auc_ci95": [
+      0.6828,
+      0.7234
+    ],
+    "pr_auc": 0.809,
+    "precision_at_5": 1.0,
+    "recall_at_5": 0.0031,
+    "brier_score": 0.1986,
+    "ece": 0.0339
+  },
+  "combined_phys_plus_llr_5fold_gene_disjoint": {
+    "roc_auc": 0.8972,
+    "roc_auc_ci95": [
+      0.8853,
+      0.9079
+    ],
+    "pr_auc": 0.9509,
+    "precision_at_5": 1.0,
+    "recall_at_5": 0.0031,
+    "brier_score": 0.1194,
+    "ece": 0.0267
+  },
+  "tier_zero_shot_llr": {
+    "1_star": {
+      "n": 568,
+      "roc_auc": 0.9064,
+      "roc_auc_ci95": [
+        0.874,
+        0.9328
+      ],
+      "pr_auc": 0.9748,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0109,
+      "brier_score": 0.1079,
+      "ece": 0.0938
+    },
+    "2_star": {
+      "n": 1899,
+      "roc_auc": 0.8985,
+      "roc_auc_ci95": [
+        0.8854,
+        0.9134
+      ],
+      "pr_auc": 0.9442,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.0042,
+      "brier_score": 0.1994,
+      "ece": 0.2118
+    }
+  },
+  "runtime_seconds": 97.3,
+  "in_silico_only": true,
+  "experimentally_validated": false,
+  "clinical_use_permitted": false
+}
