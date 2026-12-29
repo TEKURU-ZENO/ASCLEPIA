@@ -199,7 +199,7 @@ export const ResearchWorkspace: React.FC = () => {
       {experiments.length > 0 && (
         <div style={{ marginTop: 18 }}>
           <h4>Project Experiment History ({experiments.length})</h4>
-          <table className="tbl">
+          <table className="data-table">
             <thead>
               <tr><th>ID</th><th>Title</th><th>Workflow</th><th>Status</th><th>Critic</th><th>SHA</th></tr>
             </thead>

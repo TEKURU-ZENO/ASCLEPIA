@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { apiGet, apiPost } from "./api";
 import { CrossScaleDAG } from "./components/CrossScaleDAG";
 import { ResearchWorkspace } from "./components/ResearchWorkspace";
+import { DesignStudio } from "./components/DesignStudio";
+import { ReproducibilityDashboard } from "./components/ReproducibilityDashboard";
 
 type TabId =
   | "overview"
@@ -324,6 +326,7 @@ export default function App() {
                 </tbody>
               </table>
             )}
+            <DesignStudio />
             {result && <pre className="json">{JSON.stringify(result, null, 2)}</pre>}
           </div>
         )}
@@ -522,6 +525,7 @@ export default function App() {
               </table>
             )}
             {result?.runs && <pre className="json">{JSON.stringify(result.runs, null, 2)}</pre>}
+            <ReproducibilityDashboard />
           </div>
         )}
       </main>
