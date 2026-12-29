@@ -1,0 +1,40 @@
+{
+  "benchmark_id": "esm2_650m_lora_ppi_v38_local",
+  "provenance": {
+    "git_commit": "fbe5664b9c24e102bf01d71d107ada8b8b961311",
+    "git_dirty": false,
+    "run_grade": "release_clean",
+    "script_path": "scripts/train_esm2_650m_lora_ppi.py",
+    "script_sha256": "7678484e79bf80fe9f9cb9f5274676519cbabed84dd2b411bc6d5743266c75b0",
+    "requirements_lock_sha256": "924605885d365459b2c07b3849f7f6f663af073aa6f13bceaac351980fe1f80d",
+    "captured_at": "2026-12-29T15:19:04.114508+00:00",
+    "python_version": "3.14.3",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "model": "ESM-2 650M fp16 LoRA (end-to-end, local RTX 5050)",
+  "seed": 42,
+  "n_proteins": 1000,
+  "max_len_aa": 512,
+  "split": "unseen_unseen_node_disjoint_20pct",
+  "negative_sampling": "degree_matched_8_quantile_bins",
+  "uniform_fallbacks": {
+    "train": 0,
+    "test": 0
+  },
+  "n_train_pos": 1339,
+  "n_test_pos": 93,
+  "steps": 600,
+  "batch_pairs": 4,
+  "trainable_params": 824833,
+  "total_params": 651865494,
+  "loss_start": 0.7079,
+  "loss_end": 0.6315,
+  "peak_vram_gb": 2.2,
+  "roc_auc": 0.695,
+  "pr_auc": 0.6812,
+  "checkpoint_path": "training/checkpoints/esm2_650m_lora_ppi_v38.pt",
+  "checkpoint_sha256": "07e641d9786b28174948ae1a4a01e58fc23c3c7d95df5e3e398d35d529c94150",
+  "runtime_seconds": 1353.0,
+  "in_silico_only": true,
+  "experimentally_validated": false
+}

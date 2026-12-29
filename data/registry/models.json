@@ -332,35 +332,40 @@
     "architecture": "LayerNorm + Residual MLP + Cosine Skip + Temp Scaling",
     "base_model_id": "facebook/esm2_t33_650M_UR50D",
     "category": "task_specific",
-    "checkpoint_path": null,
-    "checkpoint_sha256": null,
+    "checkpoint_path": "training/checkpoints/ppi_inductive_head_esm2_650m_ppi4.pt",
+    "checkpoint_sha256": "f79af4a8e9a417093f0119e15c66ae48fa4f6f0c3aab2b1ce736c7b42dbe5da3",
     "engine": "protein_engine",
     "extra": {
-      "artifact": "research/results/manifests/ppi4_full_human_proteome.json"
+      "artifact": "research/results/manifests/v38_production_closure_suite.json",
+      "run_grade": "release_clean",
+      "temperature": 1.0738,
+      "in_silico_only": true,
+      "experimentally_validated": false
     },
-    "intended_use": "Research PPI prediction benchmark",
+    "intended_use": "Research PPI prediction benchmark (production Engine 02 predict_ppi_calibrated adapter).",
     "license": "Apache-2.0",
     "limitations": [
-      "In-distribution STRING v12 differs sharply from zero-shot BioPlex 3.0 AP-MS (0.5943 novel).",
+      "Cold-start unseen BioPlex 3.0 AP-MS (both unseen: 293T=0.6238, HCT116=0.6435) matches seen proteins (0.6235/0.6400), confirming assay shift vs STRING v12.",
       "Strictly in-silico; not experimentally validated."
     ],
     "metrics": {
-      "bioplex3_novel_zero_shot_roc_auc": 0.5943,
-      "calibrated_ece": 0.0376,
-      "cluster_disjoint_roc_auc": 0.9168,
-      "node_disjoint_roc_auc": 0.9223,
-      "physical_roc_auc": 0.9371
+      "bioplex3_293t_cold_start_both_unseen_roc_auc": 0.6238,
+      "bioplex3_hct116_cold_start_both_unseen_roc_auc": 0.6435,
+      "calibrated_ece": 0.0335,
+      "cluster_disjoint_roc_auc": 0.9152,
+      "node_disjoint_roc_auc": 0.9215,
+      "physical_roc_auc": 0.9342
     },
     "model_id": "ppi_inductive_head_esm2_650m_ppi4",
-    "name": "InductivePPIHead (ESM-2 650M, PPI-4 Full Proteome)",
-    "registered_at": "2026-12-29T12:06:34.356928+00:00",
+    "name": "InductivePPIHead (ESM-2 650M, PPI-4 Full Proteome, release_clean)",
+    "registered_at": "2026-12-29T15:42:00+00:00",
     "split_strategy": "strict_node_and_cluster_disjoint_degree_matched_3seeds",
     "status": "current_verified",
     "training_dataset_ids": [
       "uniprot_human_ppi4_19243",
       "string_human_ppi4_700"
     ],
-    "version": "3.3.0"
+    "version": "3.8.0"
   },
   "ppi_inductive_head_esm2_650m_superseded_v21": {
     "architecture": "LayerNorm + Residual MLP + Cosine Skip",
@@ -487,5 +492,78 @@
       "uniprot_human_ppi4_19243"
     ],
     "version": "3.7.0"
+  },
+  "esm2_650m_fp16_lora_local_v38": {
+    "architecture": "ESM-2 650M fp16 End-to-End LoRA (r=8, last 4 attn layers, grad ckpt) + pair MLP head",
+    "base_model_id": "facebook/esm2_t33_650M_UR50D",
+    "category": "task_specific",
+    "checkpoint_path": "training/checkpoints/esm2_650m_lora_ppi_v38.pt",
+    "checkpoint_sha256": "07e641d9786b28174948ae1a4a01e58fc23c3c7d95df5e3e398d35d529c94150",
+    "engine": "protein_engine",
+    "extra": {
+      "artifact": "research/results/manifests/esm2_650m_lora_v38.json",
+      "run_grade": "release_clean",
+      "in_silico_only": true,
+      "experimentally_validated": false
+    },
+    "intended_use": "Reproducible local end-to-end LoRA PPI research (replaces reported_external_colab_run).",
+    "license": "Apache-2.0",
+    "limitations": [
+      "Single seed (42), 512-AA truncation, 1,000-protein PPI-2 subset; lower than full-proteome frozen PPI-4 head due to smaller training graph (1,339 train pos)."
+    ],
+    "metrics": {
+      "peak_vram_gb": 2.2,
+      "pr_auc": 0.6812,
+      "roc_auc": 0.695,
+      "steps": 600,
+      "uniform_fallbacks_train": 0,
+      "uniform_fallbacks_test": 0
+    },
+    "model_id": "esm2_650m_fp16_lora_local_v38",
+    "name": "ESM-2 650M End-to-End fp16 LoRA (Local RTX 5050, release_clean)",
+    "registered_at": "2026-12-29T15:42:00+00:00",
+    "split_strategy": "unseen_unseen_node_disjoint_8bin_degree_matched",
+    "status": "current_verified",
+    "training_dataset_ids": [
+      "uniprot_human_ppi2_1000"
+    ],
+    "version": "3.8.0"
+  },
+  "clinvar_missense_esm2_650m_llr_v38": {
+    "architecture": "Residue-specific ESM-2 650M masked-marginal LLR (251/512-AA local window) + Platt gene-disjoint calibration",
+    "base_model_id": "facebook/esm2_t33_650M_UR50D",
+    "category": "task_specific",
+    "checkpoint_path": null,
+    "checkpoint_sha256": null,
+    "engine": "genome_engine",
+    "extra": {
+      "artifact": "research/results/manifests/v38_production_closure_suite.json",
+      "run_grade": "release_clean",
+      "in_silico_only": true,
+      "experimentally_validated": false
+    },
+    "intended_use": "Full exact UniProt-verified missense LLR benchmark (production Engine 01 score_missense_llr adapter).",
+    "license": "Apache-2.0",
+    "limitations": [
+      "817 exact UniProt-verified ClinVar missense SNVs across 22 genes; clinical pathogenicity != biochemical stability."
+    ],
+    "metrics": {
+      "zero_shot_raw_roc_auc": 0.9095,
+      "zero_shot_raw_ece": 0.1344,
+      "platt_5fold_roc_auc": 0.9077,
+      "platt_5fold_ece": 0.038,
+      "win_251_subset_roc_auc": 0.9172,
+      "win_512_subset_roc_auc": 0.9237
+    },
+    "model_id": "clinvar_missense_esm2_650m_llr_v38",
+    "name": "Residue-Specific ESM-2 650M LLR (Full 817 UniProt Missense, release_clean)",
+    "registered_at": "2026-12-29T15:42:00+00:00",
+    "split_strategy": "zero_shot_and_5fold_gene_disjoint",
+    "status": "current_verified",
+    "training_dataset_ids": [
+      "clinvar_grch38_large_balanced",
+      "uniprot_human_ppi4_19243"
+    ],
+    "version": "3.8.0"
   }
 }

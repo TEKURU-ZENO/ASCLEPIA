@@ -72,3 +72,12 @@ On **`19,243` reviewed human Swiss-Prot proteins** (`94.3%` proteome coverage; `
 - Unobserved AP-MS/STRING pairs are not experimentally confirmed non-interactions.
 - End-to-end 600-step `ESM-2 650M` fp16 LoRA (`0.7233`) remains labeled `reported_external_colab_run` (template notebook uses 180-step defaults).
 - `ESM-3`, `AlphaFold 3`, and `RFdiffusion` remain gated/licensed external models; `HuRI` TLS hostname mismatch prevents automated fetch; official upstream raw-weight CLI runs of `D-SCRIPT`/`Topsy-Turvy`/`PIPR`, pathologist-annotated `DLPFC` histology slides, and live API-keyed LLM runtime evaluations remain outside local offline execution.
+
+## 7. `v3.8.0-production` Release-Clean Closure Extensions
+- **Provenance:** `v38_production_closure_suite.json` (`git_commit=af98b6cdabd36b1c8230dce1842df9d5b0983cf3`, `git_dirty=False`, `run_grade=release_clean`); `esm2_650m_lora_v38.json` (`git_commit=fbe5664b9c24e102bf01d71d107ada8b8b961311`, `git_dirty=False`).
+- **Full Exact UniProt ClinVar Missense `ESM-2 650M` LLR (`n=817`, `22` genes):** Zero-shot raw **`0.9095`** (ECE `0.1344`) → Platt-calibrated 5-fold gene-disjoint **`0.9077`** (**ECE `0.0380`**); window ablation (`n=400`): `251-AA=0.9172` vs `512-AA=0.9237`.
+- **Local `release_clean` `ESM-2 650M` End-to-End fp16 LoRA (`600` steps, `2.20 GB` VRAM, `0` fallbacks):** ROC-AUC **`0.6950`**, PR-AUC **`0.6812`** (ckpt SHA-256 `07e641d9786b2817...`).
+- **Clean-Commit `PPI-4` (`19,243` proteins, 3 seeds):** `node_disjoint=0.9215±0.0012`, `cluster_disjoint=0.9152±0.0046`, `physical=0.9342±0.0021`.
+- **Strict Pairwise `BioPlex 3.0` Cold-Start Unseen Proteins:** `293T` both-unseen **`0.6238`** vs all-mapped `0.6235`; `HCT116` both-unseen **`0.6435`** vs all-mapped `0.6400`.
+- **Cellular `e_coli_core` M9 Essentiality (`n=50` classic Keio/Orth genes):** Acc **`0.9200`**, MCC **`0.7597`**, ROC-AUC **`0.9347`**.
+- **4-State Gut-Absorption vs 3-State Bergman OGTT ODE (`clinical_use_permitted=False`):** Healthy fit RMSE `3-state=20.15 mg/dL` → **`4-state=4.87 mg/dL`**; held-out IGT/T2D RMSE `4-state=48.21/108.07 mg/dL`.
